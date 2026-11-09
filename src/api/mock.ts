@@ -49,7 +49,7 @@ export const DEMO_USERS: User[] = [
   {
     id: 'user-01',
     tenant_id: 'tenant-demo-01',
-    name: 'Budi Santoso (Owner)',
+    name: 'Imam Al Qordlowi (Owner)',
     email: 'owner@ngasiran.id',
     role: 'owner',
     is_active: true,
@@ -58,7 +58,7 @@ export const DEMO_USERS: User[] = [
   {
     id: 'user-02',
     tenant_id: 'tenant-demo-01',
-    name: 'Siti Rahma (Admin)',
+    name: 'Wahyu Candra Triawan (Admin)',
     email: 'admin@ngasiran.id',
     role: 'admin',
     is_active: true,
@@ -67,7 +67,7 @@ export const DEMO_USERS: User[] = [
   {
     id: 'user-03',
     tenant_id: 'tenant-demo-01',
-    name: 'Dimas Kasir (Staff)',
+    name: 'Imut Rizman (Staff)',
     email: 'staff@ngasiran.id',
     role: 'staff',
     is_active: true,
