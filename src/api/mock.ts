@@ -39,7 +39,7 @@ const STORAGE_KEY_PREFIX = 'ngasiran_db_';
 const DEFAULT_TENANT: Tenant = {
   id: 'tenant-demo-01',
   code: 'NGASIR-KOP1',
-  name: 'Kopi & Cerita Kemang',
+  name: 'Kopi Muwanis',
   owner_email: 'owner@ngasiran.id',
   spreadsheet_id: '1AbCdEfGhIjKlMnOpQrStUvWxYz-demo-sheet',
   created_at: new Date().toISOString(),
@@ -189,7 +189,7 @@ const DEFAULT_CHECKLIST_LOGS: ChecklistLog[] = [
 ];
 
 const DEFAULT_PENGATURAN: Pengaturan = {
-  nama_usaha: 'Kopi & Cerita Kemang',
+  nama_usaha: 'Kopi Muwanis',
   alamat: 'Jl. Kemang Raya No. 42B, Jakarta Selatan',
   telepon: '0812-3456-7890',
   pajak_persen: 10,
