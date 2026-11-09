@@ -1,0 +1,82 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * NGASIRAN Main Application Entry Point with React Router and Auth Provider
+ * Supports Phase 1 POS & Phase 2 Stok + Public QR Customer Self-Order
+ */
+
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AppLayout } from './components/layout/AppLayout';
+import { Login } from './pages/Login';
+import { Kasir } from './pages/Kasir';
+import { Orders } from './pages/Orders';
+import { Stok } from './pages/Stok';
+import { QrCustomer } from './pages/QrCustomer';
+import { QrMeja } from './pages/QrMeja';
+import { MenuManagement } from './pages/MenuManagement';
+import { Settings } from './pages/Settings';
+import { Lainnya } from './pages/Lainnya';
+import { Rekap } from './pages/Rekap';
+import { StaffManagement } from './pages/StaffManagement';
+import { JadwalShift } from './pages/JadwalShift';
+import { ChecklistOperasional } from './pages/ChecklistOperasional';
+import { Chatbot } from './pages/Chatbot';
+
+const AppRoutes: React.FC = () => {
+  const { user, isLoading } = useAuth();
+  const location = useLocation();
+
+  // Public route: /order (QR customer table ordering does NOT require staff login)
+  if (location.pathname === '/order') {
+    return <QrCustomer />;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#FFFDF5] flex flex-col items-center justify-center p-4">
+        <div className="w-14 h-14 bg-[#FFE600] rounded-[8px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] flex items-center justify-center font-display font-black text-2xl animate-pulse">
+          NG!
+        </div>
+        <p className="font-display font-black text-xs uppercase tracking-wider text-[#111111] mt-3">
+          Memuat NGASIRAN POS...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login />;
+  }
+
+  return (
+    <AppLayout>
+      <Routes>
+        <Route path="/" element={<Kasir />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/stok" element={<Stok />} />
+        <Route path="/qr-meja" element={<QrMeja />} />
+        <Route path="/menu" element={<MenuManagement />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/rekap" element={<Rekap />} />
+        <Route path="/staff" element={<StaffManagement />} />
+        <Route path="/jadwal" element={<JadwalShift />} />
+        <Route path="/checklist" element={<ChecklistOperasional />} />
+        <Route path="/chatbot" element={<Chatbot />} />
+        <Route path="/lainnya" element={<Lainnya />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppLayout>
+  );
+};
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}

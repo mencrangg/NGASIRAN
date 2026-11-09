@@ -1,0 +1,518 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * Pengaturan (Settings Screen) - Business profile, Tax, Receipt format, Bluetooth Printer, and Master PIN
+ */
+
+import React, { useState, useEffect } from 'react';
+import {
+  Settings as SettingsIcon,
+  Store,
+  Receipt,
+  Percent,
+  Bluetooth,
+  Lock,
+  Printer,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck,
+} from 'lucide-react';
+import { apiRequest } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { Pengaturan } from '../types';
+import { bluetoothPrinter } from '../lib/bluetoothPrinter';
+import { Button } from '../components/common/Button';
+import { Input } from '../components/common/Input';
+import { Modal } from '../components/common/Modal';
+
+export const Settings: React.FC = () => {
+  const { user, isOwner, canChangePin } = useAuth();
+  const [settings, setSettings] = useState<Pengaturan>({
+    nama_usaha: '',
+    alamat: '',
+    telepon: '',
+    pajak_persen: 10,
+    pajak_aktif: true,
+    header_struk: '',
+    footer_struk: '',
+    ukuran_kertas: '58mm',
+    pin_configured: true,
+  });
+
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [saveSuccess, setSaveSuccess] = useState<string>('');
+  const [saveError, setSaveError] = useState<string>('');
+
+  // Bluetooth Printer status
+  const [isPrinterConnected, setIsPrinterConnected] = useState<boolean>(bluetoothPrinter.isConnected);
+  const [printerName, setPrinterName] = useState<string | null>(bluetoothPrinter.deviceName);
+  const [printerFeedback, setPrinterFeedback] = useState<string>('');
+
+  // Change PIN Modal
+  const [isPinModalOpen, setIsPinModalOpen] = useState<boolean>(false);
+  const [currentPassword, setCurrentPassword] = useState<string>('');
+  const [newPin, setNewPin] = useState<string>('');
+  const [confirmPin, setConfirmPin] = useState<string>('');
+  const [pinError, setPinError] = useState<string>('');
+  const [pinSuccess, setPinSuccess] = useState<string>('');
+  const [isSubmittingPin, setIsSubmittingPin] = useState<boolean>(false);
+
+  useEffect(() => {
+    async function loadSettings() {
+      setIsLoading(true);
+      try {
+        const res = await apiRequest('get_pengaturan');
+        if (res.ok && res.data?.settings) {
+          setSettings(res.data.settings);
+        }
+      } catch (err) {
+        console.error('Failed to load settings', err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadSettings();
+  }, []);
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setSaveSuccess('');
+    setSaveError('');
+
+    try {
+      const res = await apiRequest('update_pengaturan', { settings });
+      if (res.ok) {
+        setSaveSuccess('Pengaturan berhasil disimpan!');
+        setTimeout(() => setSaveSuccess(''), 3000);
+      } else {
+        setSaveError(res.error || 'Gagal menyimpan pengaturan');
+      }
+    } catch (err: any) {
+      setSaveError(err.message || 'Error simpan pengaturan');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleConnectPrinter = async () => {
+    setPrinterFeedback('Mencari printer bluetooth...');
+    const res = await bluetoothPrinter.connect();
+    if (res.success) {
+      setIsPrinterConnected(true);
+      setPrinterName(res.deviceName || 'Thermal Printer');
+      setPrinterFeedback('Printer Bluetooth terhubung!');
+    } else {
+      setPrinterFeedback(`Gagal: ${res.error}`);
+    }
+  };
+
+  const handleDisconnectPrinter = () => {
+    bluetoothPrinter.disconnect();
+    setIsPrinterConnected(false);
+    setPrinterName(null);
+    setPrinterFeedback('Printer terputus');
+  };
+
+  const handleTestPrint = async () => {
+    setPrinterFeedback('Mengirim test print...');
+    const res = await bluetoothPrinter.printTest(settings);
+    if (res.success) {
+      setPrinterFeedback('Test print sukses tercetak!');
+    } else {
+      setPrinterFeedback(`Error: ${res.error}`);
+    }
+  };
+
+  const handleChangePin = async () => {
+    if (!currentPassword) {
+      setPinError('Password akun diperlukan untuk verifikasi.');
+      return;
+    }
+    if (newPin.length < 4 || newPin.length > 6) {
+      setPinError('PIN harus 4 sampai 6 digit angka.');
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setPinError('Konfirmasi PIN baru tidak cocok.');
+      return;
+    }
+
+    setIsSubmittingPin(true);
+    setPinError('');
+    setPinSuccess('');
+
+    try {
+      const res = await apiRequest('change_pin', {
+        current_password: currentPassword,
+        new_pin: newPin,
+      });
+
+      if (res.ok) {
+        setPinSuccess('PIN Supervisor berhasil diubah!');
+        setTimeout(() => {
+          setIsPinModalOpen(false);
+          setCurrentPassword('');
+          setNewPin('');
+          setConfirmPin('');
+          setPinSuccess('');
+        }, 1500);
+      } else {
+        setPinError(res.error || 'Gagal mengubah PIN');
+      }
+    } catch (err: any) {
+      setPinError(err.message || 'Error ubah PIN');
+    } finally {
+      setIsSubmittingPin(false);
+    }
+  };
+
+  return (
+    <div className="flex-1 max-w-4xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
+      {/* Page Title */}
+      <div>
+        <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+          <SettingsIcon size={26} strokeWidth={2.5} />
+          <span>Pengaturan Usaha & Kasir</span>
+        </h2>
+        <p className="text-xs font-medium text-neutral-600 mt-0.5">
+          Atur profil kafe, konfigurasi pajak struk, printer bluetooth thermal, dan PIN otorisasi.
+        </p>
+      </div>
+
+      {saveSuccess && (
+        <div className="p-3 bg-[#BBF7D0] border-[2px] border-[#111111] rounded-[6px] shadow-[2px_2px_0_#111111] flex items-center gap-2 text-xs font-bold">
+          <CheckCircle2 size={18} />
+          <span>{saveSuccess}</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="p-3 bg-red-50 border-[2px] border-[#BA1A1A] rounded-[6px] text-xs font-bold text-[#BA1A1A] flex items-center gap-2">
+          <AlertCircle size={18} />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSaveSettings} className="space-y-5">
+        {/* SECTION 1: Profil Usaha */}
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
+            <Store size={20} className="text-[#2563EB]" strokeWidth={2.5} />
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              1. Profil Usaha (Tampil Di Struk)
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Nama Usaha / Kafe"
+              required
+              value={settings.nama_usaha}
+              onChange={(e) => setSettings({ ...settings, nama_usaha: e.target.value })}
+              placeholder="Contoh: Kopi & Cerita Kemang"
+            />
+
+            <Input
+              label="Nomor Telepon / WhatsApp"
+              value={settings.telepon}
+              onChange={(e) => setSettings({ ...settings, telepon: e.target.value })}
+              placeholder="Contoh: 0812-3456-7890"
+            />
+          </div>
+
+          <Input
+            label="Alamat Lengkap"
+            value={settings.alamat}
+            onChange={(e) => setSettings({ ...settings, alamat: e.target.value })}
+            placeholder="Contoh: Jl. Kemang Raya No. 42B, Jakarta Selatan"
+          />
+        </div>
+
+        {/* SECTION 2: Pajak Restoran */}
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
+            <Percent size={20} className="text-[#FFE600]" strokeWidth={2.5} />
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              2. Pajak Penjualan / Restoran (PB1)
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Persentase Pajak (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value={settings.pajak_persen}
+                onChange={(e) =>
+                  setSettings({ ...settings, pajak_persen: parseInt(e.target.value, 10) || 0 })
+                }
+                className="w-full h-12 px-3 bg-white text-[#111111] font-bold text-sm rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+              />
+            </div>
+
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Status Default Pajak
+              </label>
+              <button
+                type="button"
+                onClick={() => setSettings({ ...settings, pajak_aktif: !settings.pajak_aktif })}
+                className={`w-full h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                  settings.pajak_aktif
+                    ? 'bg-[#A3E635] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    : 'bg-neutral-200 text-neutral-600'
+                }`}
+              >
+                <span>{settings.pajak_aktif ? 'Aktif Otomatis' : 'Nonaktif'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* SECTION 3: Format & Ukuran Struk */}
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
+            <Receipt size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              3. Format Kertas & Pesan Struk
+            </h3>
+          </div>
+
+          <div>
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1.5">
+              Lebar Kertas Printer Thermal
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setSettings({ ...settings, ukuran_kertas: '58mm' })}
+                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
+                  settings.ukuran_kertas === '58mm'
+                    ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    : 'bg-white text-neutral-600'
+                }`}
+              >
+                58 mm (Standar Mini POS)
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSettings({ ...settings, ukuran_kertas: '80mm' })}
+                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
+                  settings.ukuran_kertas === '80mm'
+                    ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    : 'bg-white text-neutral-600'
+                }`}
+              >
+                80 mm (Printer Besar)
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Catatan Header Struk"
+              value={settings.header_struk}
+              onChange={(e) => setSettings({ ...settings, header_struk: e.target.value })}
+              placeholder="Contoh: Selamat Menikmati Racikan Kami"
+            />
+
+            <Input
+              label="Catatan Footer Struk"
+              value={settings.footer_struk}
+              onChange={(e) => setSettings({ ...settings, footer_struk: e.target.value })}
+              placeholder="Contoh: IG: @kafe • WiFi Password"
+            />
+          </div>
+        </div>
+
+        {/* SECTION 4: Printer Bluetooth Hardware */}
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
+            <div className="flex items-center gap-2">
+              <Bluetooth size={20} className="text-[#2563EB]" strokeWidth={2.5} />
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+                4. Printer Bluetooth Thermal (ESC/POS)
+              </h3>
+            </div>
+            {isPrinterConnected && (
+              <span className="text-[10px] font-black uppercase bg-[#A3E635] text-[#111111] px-2 py-0.5 rounded-full border border-[#111111]">
+                Terhubung: {printerName}
+              </span>
+            )}
+          </div>
+
+          <p className="text-xs text-neutral-600">
+            Hubungkan printer bluetooth thermal langsung dari browser (Chrome Android / Windows / macOS).
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            {!isPrinterConnected ? (
+              <Button
+                type="button"
+                variant="cobalt"
+                onClick={handleConnectPrinter}
+                leftIcon={<Bluetooth size={16} />}
+              >
+                Sambungkan Printer Bluetooth
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="lime"
+                  onClick={handleTestPrint}
+                  leftIcon={<Printer size={16} />}
+                >
+                  Kirim Test Print
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleDisconnectPrinter}
+                >
+                  Putuskan Sambungan
+                </Button>
+              </>
+            )}
+          </div>
+
+          {printerFeedback && (
+            <p className="text-xs font-bold text-[#111111] bg-neutral-100 p-2 rounded border border-neutral-300">
+              ℹ️ {printerFeedback}
+            </p>
+          )}
+        </div>
+
+        {/* SECTION 5: PIN Supervisor (Owner Only) */}
+        <div className="bg-[#FFFDF5] rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center justify-between border-b border-neutral-300 pb-2">
+            <div className="flex items-center gap-2">
+              <Lock size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+                5. PIN Supervisor (Void & Refund)
+              </h3>
+            </div>
+            <span className="text-[10px] font-mono-code font-bold uppercase bg-[#FFE600] text-[#111111] px-2 py-0.5 rounded border border-[#111111]">
+              Khusus Owner
+            </span>
+          </div>
+
+          <p className="text-xs text-neutral-600">
+            PIN 4-6 digit digunakan saat kasir ingin melakukan Void pesanan belum dibayar atau Refund pesanan lunas.
+            Hanya Owner yang dapat mengubah PIN ini.
+          </p>
+
+          <div>
+            {canChangePin ? (
+              <Button
+                type="button"
+                variant="coral"
+                onClick={() => setIsPinModalOpen(true)}
+                leftIcon={<ShieldCheck size={16} />}
+              >
+                Ubah PIN Supervisor
+              </Button>
+            ) : (
+              <p className="text-xs font-bold text-neutral-500 italic">
+                Akses terbatas: Anda login sebagai {user?.role}. Hanya akun Owner yang dapat mengubah PIN.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Submit Form Button */}
+        <div className="pt-2">
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={isSaving}
+            className="font-black"
+          >
+            {isSaving ? 'Menyimpan Pengaturan...' : 'Simpan Semua Pengaturan'}
+          </Button>
+        </div>
+      </form>
+
+      {/* Change PIN Modal */}
+      <Modal
+        isOpen={isPinModalOpen}
+        onClose={() => setIsPinModalOpen(false)}
+        title="Ubah PIN Supervisor"
+        subtitle="PIN ini dirahasiakan dari staff kasir untuk otorisasi void & refund."
+        maxWidth="md"
+      >
+        <div className="flex flex-col gap-3.5">
+          <Input
+            label="Password Akun Owner"
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Masukkan password akun Anda saat ini"
+          />
+
+          <Input
+            label="PIN Baru (4-6 Digit)"
+            type="password"
+            maxLength={6}
+            required
+            value={newPin}
+            onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
+            placeholder="Contoh: 123456"
+          />
+
+          <Input
+            label="Ulangi PIN Baru"
+            type="password"
+            maxLength={6}
+            required
+            value={confirmPin}
+            onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ''))}
+            placeholder="Ketik ulang PIN baru"
+          />
+
+          {pinError && (
+            <p className="text-xs font-bold text-[#BA1A1A]">
+              ⚠️ {pinError}
+            </p>
+          )}
+
+          {pinSuccess && (
+            <p className="text-xs font-bold text-green-700">
+              ✓ {pinSuccess}
+            </p>
+          )}
+
+          <div className="flex gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsPinModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="coral"
+              onClick={handleChangePin}
+              className="flex-1 font-black"
+              disabled={isSubmittingPin}
+            >
+              {isSubmittingPin ? 'Memverifikasi...' : 'Ganti PIN Sekarang'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};

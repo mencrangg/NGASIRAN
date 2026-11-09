@@ -1,0 +1,1015 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * Stok Screen (Phase 2) - Manajemen Stok Bahan, Komposisi Resep Menu, dan Audit Log
+ */
+
+import React, { useState, useEffect } from 'react';
+import {
+  Boxes,
+  Layers,
+  Plus,
+  RefreshCw,
+  Search,
+  AlertTriangle,
+  History,
+  TrendingDown,
+  TrendingUp,
+  Settings2,
+  CheckCircle2,
+  Trash2,
+  Edit,
+  ArrowRight,
+  Filter,
+} from 'lucide-react';
+import { apiRequest } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import {
+  Bahan,
+  KategoriBahan,
+  Komposisi,
+  MenuItem,
+  StokLog,
+} from '../types';
+import { formatDateTime, formatRupiah } from '../lib/currency';
+import { Button } from '../components/common/Button';
+import { Chip } from '../components/common/Chip';
+import { Badge } from '../components/common/Badge';
+import { Modal } from '../components/common/Modal';
+import { Input } from '../components/common/Input';
+
+export const Stok: React.FC = () => {
+  const { user, canManageSettings } = useAuth();
+  const [activeTab, setActiveTab] = useState<'bahan' | 'menu_komposisi' | 'log'>('bahan');
+  const [bahanList, setBahanList] = useState<Bahan[]>([]);
+  const [kategoriBahanList, setKategoriBahanList] = useState<KategoriBahan[]>([]);
+  const [menuList, setMenuList] = useState<MenuItem[]>([]);
+  const [komposisiList, setKomposisiList] = useState<Komposisi[]>([]);
+  const [stokLogs, setStokLogs] = useState<StokLog[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Filters & search
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedBahanCategory, setSelectedBahanCategory] = useState<string>('all');
+
+  // Modals state
+  const [isBahanModalOpen, setIsBahanModalOpen] = useState<boolean>(false);
+  const [editingBahan, setEditingBahan] = useState<Partial<Bahan> | null>(null);
+
+  const [isAdjustModalOpen, setIsAdjustModalOpen] = useState<boolean>(false);
+  const [adjustTargetBahan, setAdjustTargetBahan] = useState<Bahan | null>(null);
+  const [adjustAmount, setAdjustAmount] = useState<string>('');
+  const [adjustType, setAdjustType] = useState<'masuk' | 'penyesuaian'>('masuk');
+  const [adjustNote, setAdjustNote] = useState<string>('');
+  const [adjustError, setAdjustError] = useState<string>('');
+
+  const [isKomposisiModalOpen, setIsKomposisiModalOpen] = useState<boolean>(false);
+  const [selectedMenuForRecipe, setSelectedMenuForRecipe] = useState<MenuItem | null>(null);
+  const [recipeItems, setRecipeItems] = useState<{ bahan_id: string; jumlah: number; satuan: string }[]>([]);
+
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
+  const [newCategoryName, setNewCategoryName] = useState<string>('');
+
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [stokRes, menuRes] = await Promise.all([
+        apiRequest('get_stok_bahan'),
+        apiRequest('get_menu'),
+      ]);
+
+      if (stokRes.ok && stokRes.data) {
+        setBahanList(stokRes.data.bahan || []);
+        setKategoriBahanList(stokRes.data.categories || []);
+        setKomposisiList(stokRes.data.komposisi || []);
+        setStokLogs(stokRes.data.logs || []);
+      }
+
+      if (menuRes.ok && menuRes.data?.menu) {
+        setMenuList(menuRes.data.menu || []);
+      }
+    } catch (err) {
+      console.error('Failed to load stock data', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // Filter Bahan
+  const filteredBahan = bahanList.filter((b) => {
+    const matchesCat = selectedBahanCategory === 'all' || b.kategori_id === selectedBahanCategory;
+    const matchesSearch = b.nama.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCat && matchesSearch;
+  });
+
+  // Filter Menu
+  const filteredMenu = menuList.filter((m) =>
+    m.nama.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Open add / edit Bahan
+  const handleOpenAddBahan = () => {
+    setEditingBahan({
+      id: '',
+      nama: '',
+      kategori_id: kategoriBahanList[0]?.id || 'kb-1',
+      satuan: 'gram',
+      stok_saat_ini: 1000,
+      batas_minimum: 200,
+    });
+    setIsBahanModalOpen(true);
+  };
+
+  const handleOpenEditBahan = (bahan: Bahan) => {
+    setEditingBahan({ ...bahan });
+    setIsBahanModalOpen(true);
+  };
+
+  const handleSaveBahan = async () => {
+    if (!editingBahan?.nama?.trim() || !editingBahan?.satuan?.trim()) {
+      alert('Nama bahan dan satuan wajib diisi.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest('save_bahan', { bahan: editingBahan });
+      if (res.ok) {
+        setIsBahanModalOpen(false);
+        fetchData();
+      } else {
+        alert(res.error || 'Gagal menyimpan bahan');
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteBahan = async (id: string, name: string) => {
+    if (confirm(`Yakin ingin menghapus bahan "${name}"? Pastikan tidak digunakan di resep menu.`)) {
+      try {
+        await apiRequest('delete_bahan', { id });
+        fetchData();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // Open stock adjustment
+  const handleOpenAdjust = (bahan: Bahan) => {
+    setAdjustTargetBahan(bahan);
+    setAdjustAmount('');
+    setAdjustType('masuk');
+    setAdjustNote('Restock pembelian supplier');
+    setAdjustError('');
+    setIsAdjustModalOpen(true);
+  };
+
+  const handleSaveAdjust = async () => {
+    const num = Number(adjustAmount);
+    if (!num || num <= 0) {
+      setAdjustError('Jumlah penyesuaian harus lebih dari 0.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setAdjustError('');
+    try {
+      const finalDelta = adjustType === 'masuk' ? num : -num;
+      const res = await apiRequest('adjust_stok_bahan', {
+        bahan_id: adjustTargetBahan?.id,
+        perubahan: finalDelta,
+        tipe: adjustType,
+        keterangan: adjustNote || (adjustType === 'masuk' ? 'Penerimaan stok' : 'Penyesuaian stok'),
+        petugas_nama: user?.name || 'Petugas',
+      });
+
+      if (res.ok) {
+        setIsAdjustModalOpen(false);
+        fetchData();
+      } else {
+        setAdjustError(res.error || 'Gagal mengubah stok');
+      }
+    } catch (err: any) {
+      setAdjustError(err.message || 'Error simpan penyesuaian');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Open Recipe Composition modal
+  const handleOpenRecipe = (menu: MenuItem) => {
+    setSelectedMenuForRecipe(menu);
+    const existing = komposisiList.filter((k) => k.menu_id === menu.id);
+    setRecipeItems(
+      existing.length > 0
+        ? existing.map((k) => ({ bahan_id: k.bahan_id, jumlah: k.jumlah, satuan: k.satuan }))
+        : [{ bahan_id: bahanList[0]?.id || '', jumlah: 10, satuan: bahanList[0]?.satuan || 'gram' }]
+    );
+    setIsKomposisiModalOpen(true);
+  };
+
+  const handleAddRecipeIngredient = () => {
+    const defaultBahan = bahanList[0];
+    setRecipeItems([
+      ...recipeItems,
+      { bahan_id: defaultBahan?.id || '', jumlah: 1, satuan: defaultBahan?.satuan || 'pcs' },
+    ]);
+  };
+
+  const handleRemoveRecipeIngredient = (index: number) => {
+    setRecipeItems(recipeItems.filter((_, idx) => idx !== index));
+  };
+
+  const handleSaveRecipe = async () => {
+    if (!selectedMenuForRecipe) return;
+
+    // Filter out invalid items
+    const validItems = recipeItems.filter((item) => item.bahan_id && item.jumlah > 0);
+
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest('save_komposisi', {
+        menu_id: selectedMenuForRecipe.id,
+        items: validItems,
+      });
+
+      if (res.ok) {
+        setIsKomposisiModalOpen(false);
+        fetchData();
+      } else {
+        alert(res.error || 'Gagal menyimpan resep komposisi');
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSaveNewCategory = async () => {
+    if (!newCategoryName.trim()) return;
+    try {
+      const res = await apiRequest('save_kategori_bahan', { nama: newCategoryName.trim() });
+      if (res.ok) {
+        setNewCategoryName('');
+        setIsCategoryModalOpen(false);
+        fetchData();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="flex-1 max-w-6xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+            <Boxes size={26} strokeWidth={2.5} />
+            <span>Manajemen Stok & Komposisi</span>
+          </h2>
+          <p className="text-xs font-medium text-neutral-600 mt-0.5">
+            Kelola inventaris bahan baku, formula resep, stok menu otomatis, dan riwayat mutasi.
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={fetchData}
+            className="h-10 px-3 bg-white hover:bg-neutral-50 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-1.5 text-xs font-bold font-display uppercase tracking-wider cursor-pointer"
+          >
+            <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+            <span>Muat Ulang</span>
+          </button>
+
+          {canManageSettings && (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={handleOpenAddBahan}
+              leftIcon={<Plus size={16} strokeWidth={3} />}
+              className="font-black"
+            >
+              Tambah Bahan
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Segmented Sub-View Navigation Tabs */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="flex bg-white p-1 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setActiveTab('bahan')}
+            className={`px-3 sm:px-4 py-2 rounded-[6px] text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'bahan'
+                ? 'bg-[#FFE600] text-[#111111] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]'
+                : 'text-neutral-600 hover:text-[#111111]'
+            }`}
+          >
+            <Boxes size={15} />
+            <span>Stok Bahan Baku ({bahanList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('menu_komposisi')}
+            className={`px-3 sm:px-4 py-2 rounded-[6px] text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'menu_komposisi'
+                ? 'bg-[#2563EB] text-white border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]'
+                : 'text-neutral-600 hover:text-[#111111]'
+            }`}
+          >
+            <Layers size={15} />
+            <span>Stok Menu & Resep ({menuList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('log')}
+            className={`px-3 sm:px-4 py-2 rounded-[6px] text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'log'
+                ? 'bg-[#A3E635] text-[#111111] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]'
+                : 'text-neutral-600 hover:text-[#111111]'
+            }`}
+          >
+            <History size={15} />
+            <span>Audit Mutasi Log</span>
+          </button>
+        </div>
+
+        {/* Search Bar */}
+        <div className="relative min-w-[240px]">
+          <Search
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
+            strokeWidth={2.5}
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari bahan / menu..."
+            className="w-full h-10 pl-9 pr-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+          />
+        </div>
+      </div>
+
+      {/* TAB 1: STOK BAHAN BAKU */}
+      {activeTab === 'bahan' && (
+        <div className="space-y-3">
+          {/* Category Chips for Bahan */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+            <Chip
+              label="Semua Kategori"
+              count={bahanList.length}
+              active={selectedBahanCategory === 'all'}
+              activeColor="yellow"
+              onClick={() => setSelectedBahanCategory('all')}
+            />
+            {kategoriBahanList.map((cat) => {
+              const count = bahanList.filter((b) => b.kategori_id === cat.id).length;
+              return (
+                <Chip
+                  key={cat.id}
+                  label={cat.nama}
+                  count={count}
+                  active={selectedBahanCategory === cat.id}
+                  activeColor="cobalt"
+                  onClick={() => setSelectedBahanCategory(cat.id)}
+                />
+              );
+            })}
+
+            {canManageSettings && (
+              <button
+                type="button"
+                onClick={() => setIsCategoryModalOpen(true)}
+                className="h-9 px-3 rounded-full border-[1.5px] border-dashed border-[#111111] bg-white text-xs font-bold font-display uppercase tracking-wider text-[#111111] hover:bg-neutral-100 whitespace-nowrap cursor-pointer"
+              >
+                + Kategori Bahan
+              </button>
+            )}
+          </div>
+
+          {/* Bahan Grid Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredBahan.map((bahan) => {
+              const isLow = bahan.stok_saat_ini <= bahan.batas_minimum && bahan.stok_saat_ini > 0;
+              const isNegative = bahan.stok_saat_ini < 0;
+              const isZero = bahan.stok_saat_ini === 0;
+
+              return (
+                <div
+                  key={bahan.id}
+                  className="bg-white rounded-[8px] border-[2px] border-[#111111] p-4 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-3 hover:shadow-[4px_4px_0_#111111] transition-all"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-[10px] font-extrabold uppercase bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-neutral-300">
+                        {bahan.kategori_nama || 'Bahan'}
+                      </span>
+
+                      {/* Stock Stickers */}
+                      {isNegative && (
+                        <span className="text-[10px] font-extrabold bg-[#BA1A1A] text-white px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
+                          MINUS ({bahan.stok_saat_ini})
+                        </span>
+                      )}
+                      {isZero && (
+                        <span className="text-[10px] font-extrabold bg-[#FF5C8A] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
+                          HABIS (0)
+                        </span>
+                      )}
+                      {isLow && (
+                        <span className="text-[10px] font-extrabold bg-[#FF5C8A] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider animate-pulse">
+                          MENIPIS
+                        </span>
+                      )}
+                      {!isLow && !isNegative && !isZero && (
+                        <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
+                          AMAN
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="font-display font-black text-sm text-[#111111] mt-2">
+                      {bahan.nama}
+                    </h3>
+
+                    <div className="mt-2.5 flex items-baseline justify-between p-2 bg-[#FFFDF5] rounded-[6px] border border-[#111111]">
+                      <span className="text-[11px] font-bold text-neutral-600 uppercase">
+                        Sisa Stok:
+                      </span>
+                      <span
+                        className={`font-display font-black text-lg tabular-nums ${
+                          isNegative ? 'text-[#BA1A1A]' : isLow ? 'text-[#FF5C8A]' : 'text-[#111111]'
+                        }`}
+                      >
+                        {bahan.stok_saat_ini} <span className="text-xs">{bahan.satuan}</span>
+                      </span>
+                    </div>
+
+                    <p className="text-[10px] text-neutral-500 mt-1.5 flex justify-between">
+                      <span>Batas Minimum: {bahan.batas_minimum} {bahan.satuan}</span>
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-1.5">
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleOpenAdjust(bahan)}
+                      leftIcon={<Plus size={13} />}
+                      className="font-black flex-1"
+                    >
+                      Atur / Restock
+                    </Button>
+
+                    {canManageSettings && (
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditBahan(bahan)}
+                          className="w-8 h-8 rounded border border-[#111111] bg-white hover:bg-neutral-100 flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111]"
+                          aria-label="Edit bahan"
+                        >
+                          <Edit size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBahan(bahan.id, bahan.nama)}
+                          className="w-8 h-8 rounded border border-[#111111] bg-white hover:bg-red-50 text-[#BA1A1A] flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111]"
+                          aria-label="Hapus bahan"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: STOK MENU & KOMPOSISI RESEP */}
+      {activeTab === 'menu_komposisi' && (
+        <div className="space-y-3">
+          <div className="p-3.5 bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[8px] shadow-[3px_3px_0_#111111] flex items-start gap-2.5 text-xs">
+            <Layers className="text-[#2563EB] shrink-0 mt-0.5" size={20} />
+            <div>
+              <p className="font-display font-black uppercase text-[#111111]">
+                Perhitungan Stok Menu Otomatis Berdasarkan Resep
+              </p>
+              <p className="text-neutral-700 mt-0.5">
+                Stok menu dihitung dari sisa <strong>Stok Bahan Baku</strong>. Jika satu bahan digunakan di beberapa menu, sisa bahan akan ditampilkan pada tiap menu secara independen. Setiap kali pesanan disimpan di Kasir, bahan baku akan berkurang otomatis.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {filteredMenu.map((menu) => {
+              const comps = komposisiList.filter((k) => k.menu_id === menu.id);
+              const isNegative = typeof menu.stok === 'number' && menu.stok < 0;
+              const isZero = typeof menu.stok === 'number' && menu.stok === 0;
+              const isLow = typeof menu.stok === 'number' && menu.stok > 0 && menu.stok <= 10;
+
+              return (
+                <div
+                  key={menu.id}
+                  className="bg-white rounded-[8px] border-[2px] border-[#111111] p-4 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">{menu.gambar || '☕'}</span>
+                        <div>
+                          <h3 className="font-display font-black text-sm text-[#111111]">
+                            {menu.nama}
+                          </h3>
+                          <p className="text-[11px] font-mono-code font-bold text-[#2563EB]">
+                            {formatRupiah(menu.harga)} • {menu.kategori_nama || 'Menu'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Computed Stock Pill */}
+                      <div className="text-right">
+                        <span
+                          className={`font-display font-black text-xs px-2.5 py-1 rounded-[5px] border-[1.5px] border-[#111111] shadow-[1.5px_1.5px_0_#111111] inline-block uppercase tracking-wider ${
+                            isNegative
+                              ? 'bg-[#BA1A1A] text-white'
+                              : isZero
+                              ? 'bg-[#FF5C8A] text-[#111111]'
+                              : isLow
+                              ? 'bg-[#FF5C8A] text-[#111111]'
+                              : 'bg-[#A3E635] text-[#111111]'
+                          }`}
+                        >
+                          {isNegative ? `STOK ${menu.stok}` : `${menu.stok ?? 0} PORSI`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Ingredients list in this menu */}
+                    <div className="mt-3 bg-[#FFFDF5] p-2.5 rounded-[6px] border border-neutral-300">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-600 mb-1">
+                        Komposisi Resep ({comps.length} Bahan):
+                      </p>
+                      {comps.length === 0 ? (
+                        <p className="text-xs text-neutral-500 italic">
+                          Resep belum diatur (menggunakan kuota manual).
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {comps.map((c, idx) => (
+                            <span
+                              key={idx}
+                              className="text-[10px] font-bold bg-white text-[#111111] px-2 py-0.5 rounded border border-[#111111]"
+                            >
+                              {c.bahan_nama || 'Bahan'}: {c.jumlah} {c.satuan}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-neutral-100 flex items-center justify-end">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleOpenRecipe(menu)}
+                      leftIcon={<Settings2 size={13} />}
+                    >
+                      {comps.length > 0 ? 'Ubah Komposisi Resep' : '+ Pasang Komposisi Resep'}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: AUDIT MUTASI LOG */}
+      {activeTab === 'log' && (
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
+          <div className="p-3.5 bg-[#FFFDF5] border-b-[2px] border-[#111111] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <History size={18} className="text-[#111111]" />
+              <h3 className="font-display font-black text-xs sm:text-sm uppercase tracking-wide">
+                Riwayat Keluar / Masuk Inventaris Bahan
+              </h3>
+            </div>
+            <span className="font-mono-code text-xs font-bold bg-[#111111] text-white px-2 py-0.5 rounded">
+              {stokLogs.length} Catatan
+            </span>
+          </div>
+
+          <div className="divide-y divide-neutral-200 overflow-x-auto">
+            {stokLogs.length === 0 ? (
+              <div className="p-6 text-center text-xs text-neutral-500">
+                Belum ada log mutasi stok tercatat.
+              </div>
+            ) : (
+              stokLogs.map((log) => {
+                const isPositive = log.perubahan > 0;
+                return (
+                  <div key={log.id} className="p-3 hover:bg-[#FFFDF5] flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-[5px] border border-[#111111] flex items-center justify-center shrink-0 ${
+                          isPositive ? 'bg-[#A3E635]' : 'bg-[#FF5C8A]'
+                        }`}
+                      >
+                        {isPositive ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
+                      </div>
+
+                      <div>
+                        <p className="font-bold text-[#111111]">
+                          {log.bahan_nama || 'Bahan'}
+                        </p>
+                        <p className="text-neutral-600 text-[11px]">
+                          {log.keterangan} • Oleh: {log.petugas_nama || 'Petugas'}
+                        </p>
+                        <p className="text-[10px] text-neutral-400">
+                          {formatDateTime(log.waktu)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`font-display font-black text-sm tabular-nums ${
+                          isPositive ? 'text-green-700' : 'text-[#BA1A1A]'
+                        }`}
+                      >
+                        {isPositive ? `+${log.perubahan}` : log.perubahan}
+                      </span>
+                      <p className="text-[10px] text-neutral-500 font-mono-code">
+                        Sisa: {log.stok_akhir}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Tambah / Edit Bahan */}
+      <Modal
+        isOpen={isBahanModalOpen}
+        onClose={() => setIsBahanModalOpen(false)}
+        title={editingBahan?.id ? 'Ubah Bahan Baku' : 'Tambah Bahan Baku Baru'}
+        subtitle="Bahan baku akan digunakan untuk menghitung porsi menu secara otomatis."
+        maxWidth="md"
+      >
+        <div className="flex flex-col gap-3.5">
+          <Input
+            label="Nama Bahan"
+            required
+            value={editingBahan?.nama || ''}
+            onChange={(e) => setEditingBahan({ ...editingBahan, nama: e.target.value })}
+            placeholder="Contoh: Biji Kopi Arabika Gayo"
+          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Kategori
+              </label>
+              <select
+                value={editingBahan?.kategori_id || ''}
+                onChange={(e) => setEditingBahan({ ...editingBahan, kategori_id: e.target.value })}
+                className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none"
+              >
+                {kategoriBahanList.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Satuan Ukuran <span className="text-[#FF5C8A]">*</span>
+              </label>
+              <select
+                value={editingBahan?.satuan || 'gram'}
+                onChange={(e) => setEditingBahan({ ...editingBahan, satuan: e.target.value })}
+                className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none"
+              >
+                <option value="gram">gram (g)</option>
+                <option value="ml">mililiter (ml)</option>
+                <option value="pcs">pieces (pcs)</option>
+                <option value="lembar">lembar</option>
+                <option value="porsi">porsi</option>
+                <option value="shot">shot</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Stok Saat Ini"
+              type="number"
+              value={editingBahan?.stok_saat_ini ?? 1000}
+              onChange={(e) =>
+                setEditingBahan({ ...editingBahan, stok_saat_ini: Number(e.target.value) || 0 })
+              }
+            />
+
+            <Input
+              label="Batas Minimum Peringatan"
+              type="number"
+              value={editingBahan?.batas_minimum ?? 200}
+              onChange={(e) =>
+                setEditingBahan({ ...editingBahan, batas_minimum: Number(e.target.value) || 0 })
+              }
+            />
+          </div>
+
+          <div className="flex gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsBahanModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSaveBahan}
+              className="flex-1 font-black"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan Bahan'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* MODAL: Penyesuaian / Restock Stok Bahan */}
+      <Modal
+        isOpen={isAdjustModalOpen}
+        onClose={() => setIsAdjustModalOpen(false)}
+        title="Penyesuaian Stok Bahan"
+        subtitle={`${adjustTargetBahan?.nama} • Stok saat ini: ${adjustTargetBahan?.stok_saat_ini} ${adjustTargetBahan?.satuan}`}
+        maxWidth="md"
+      >
+        <div className="flex flex-col gap-3.5">
+          <div>
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+              Jenis Mutasi
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setAdjustType('masuk')}
+                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase flex items-center justify-center gap-1.5 cursor-pointer ${
+                  adjustType === 'masuk'
+                    ? 'bg-[#A3E635] text-[#111111] shadow-[2px_2px_0_#111111]'
+                    : 'bg-white text-neutral-600'
+                }`}
+              >
+                <TrendingUp size={15} />
+                <span>+ Stok Masuk (Restock)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdjustType('penyesuaian')}
+                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase flex items-center justify-center gap-1.5 cursor-pointer ${
+                  adjustType === 'penyesuaian'
+                    ? 'bg-[#FF5C8A] text-[#111111] shadow-[2px_2px_0_#111111]'
+                    : 'bg-white text-neutral-600'
+                }`}
+              >
+                <TrendingDown size={15} />
+                <span>- Kurang (Opname/Tumpah)</span>
+              </button>
+            </div>
+          </div>
+
+          <Input
+            label={`Jumlah ${adjustType === 'masuk' ? 'Penambahan' : 'Pengurangan'} (${adjustTargetBahan?.satuan})`}
+            type="number"
+            required
+            value={adjustAmount}
+            onChange={(e) => setAdjustAmount(e.target.value)}
+            placeholder="Contoh: 1000"
+          />
+
+          <Input
+            label="Keterangan / Alasan"
+            required
+            value={adjustNote}
+            onChange={(e) => setAdjustNote(e.target.value)}
+            placeholder="Contoh: Belanja fresh milk dari supplier"
+          />
+
+          {adjustError && (
+            <p className="text-xs font-bold text-[#BA1A1A]">⚠️ {adjustError}</p>
+          )}
+
+          <div className="flex gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsAdjustModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSaveAdjust}
+              className="flex-1 font-black"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Memproses...' : 'Simpan Mutasi'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* MODAL: Pengaturan Komposisi Resep Menu */}
+      <Modal
+        isOpen={isKomposisiModalOpen}
+        onClose={() => setIsKomposisiModalOpen(false)}
+        title="Formula Resep Komposisi"
+        subtitle={`Atur takaran bahan untuk 1 porsi "${selectedMenuForRecipe?.nama}"`}
+        maxWidth="lg"
+      >
+        <div className="flex flex-col gap-3.5">
+          <p className="text-xs text-neutral-600">
+            Setiap kali pesanan <strong>{selectedMenuForRecipe?.nama}</strong> disimpan di kasir, stok bahan di bawah akan dipotong sesuai jumlah takaran per porsinya.
+          </p>
+
+          <div className="space-y-2 max-h-[50vh] overflow-y-auto">
+            {recipeItems.map((item, index) => {
+              const selectedBahan = bahanList.find((b) => b.id === item.bahan_id);
+              return (
+                <div
+                  key={index}
+                  className="p-3 bg-white rounded-[6px] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center gap-2"
+                >
+                  <div className="flex-1">
+                    <label className="text-[10px] font-bold uppercase text-neutral-500 block mb-0.5">
+                      Bahan Baku
+                    </label>
+                    <select
+                      value={item.bahan_id}
+                      onChange={(e) => {
+                        const newBahanId = e.target.value;
+                        const b = bahanList.find((x) => x.id === newBahanId);
+                        const updated = [...recipeItems];
+                        updated[index] = {
+                          ...updated[index],
+                          bahan_id: newBahanId,
+                          satuan: b?.satuan || 'gram',
+                        };
+                        setRecipeItems(updated);
+                      }}
+                      className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-bold rounded border border-[#111111] outline-none"
+                    >
+                      {bahanList.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.nama} (Stok: {b.stok_saat_ini} {b.satuan})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="w-28">
+                    <label className="text-[10px] font-bold uppercase text-neutral-500 block mb-0.5">
+                      Takaran
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={item.jumlah}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value) || 0;
+                        const updated = [...recipeItems];
+                        updated[index] = { ...updated[index], jumlah: val };
+                        setRecipeItems(updated);
+                      }}
+                      className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-black rounded border border-[#111111] outline-none"
+                    />
+                  </div>
+
+                  <div className="w-20 pt-4 text-xs font-bold text-neutral-700">
+                    {selectedBahan?.satuan || item.satuan}
+                  </div>
+
+                  <div className="pt-4">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRecipeIngredient(index)}
+                      className="w-8 h-8 rounded border border-[#111111] bg-red-50 text-[#BA1A1A] hover:bg-red-100 flex items-center justify-center cursor-pointer"
+                      aria-label="Hapus bahan dari resep"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={handleAddRecipeIngredient}
+            leftIcon={<Plus size={14} />}
+          >
+            + Tambah Bahan Ke Resep
+          </Button>
+
+          <div className="flex gap-2.5 pt-2 border-t border-neutral-200">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsKomposisiModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSaveRecipe}
+              className="flex-1 font-black"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan Resep Komposisi'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* MODAL: Tambah Kategori Bahan */}
+      <Modal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title="Tambah Kategori Bahan"
+        maxWidth="sm"
+      >
+        <div className="flex flex-col gap-3">
+          <Input
+            label="Nama Kategori Baru"
+            required
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            placeholder="Contoh: Saus & Topping"
+          />
+          <div className="flex gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsCategoryModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSaveNewCategory}
+              className="flex-1 font-black"
+            >
+              Simpan
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};

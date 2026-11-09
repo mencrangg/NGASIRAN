@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-primary: #FFE600;
+    --color-cobalt: #2563EB;
+    --color-coral: #FF5C8A;
+    --color-lime: #A3E635;
+    --color-lime-light: #BBF7D0;
+    --color-ink: #111111;
+    --color-canvas: #FFFDF5;
+    --color-card: #FFFFFF;
+    --color-error: #BA1A1A;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  .font-mono-code {
+    font-family: 'Space Mono', monospace;
+  }
+}
+
+/* Neo-Brutalist Kinetic Elevation & Shadows */
+.shadow-brutal-1 {
+  box-shadow: 3px 3px 0 #111111;
+}
+
+.shadow-brutal-2 {
+  box-shadow: 4px 4px 0 #111111;
+}
+
+.shadow-brutal-3 {
+  box-shadow: 6px 6px 0 #111111;
+}
+
+.shadow-brutal-sm {
+  box-shadow: 2px 2px 0 #111111;
+}
+
+/* Kinetic Interaction Classes */
+.kinetic-btn {
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.08s cubic-bezier(0.2, 0, 0, 1);
+  transform: translate(0, 0);
+}
+
+.kinetic-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111111;
+}
+
+.kinetic-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.kinetic-card {
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.kinetic-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+
+.kinetic-selected {
+  transform: translate(4px, 4px) !important;
+  box-shadow: 0 0 0 #111111 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-btn, .kinetic-card, .kinetic-selected {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Receipt paper serrated / dashed border styling */
+.receipt-serrated {
+  background: #FFFDF8;
+  position: relative;
+}
+
+.receipt-zigzag-bottom {
+  background: radial-gradient(circle, transparent, transparent 50%, #111111 50%, #111111 100%);
+  background-size: 16px 16px;
+}
+
+/* Print specific styles for receipts */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-receipt, #printable-receipt * {
+    visibility: visible;
+  }
+  #printable-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    margin: 0;
+    padding: 10px;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "NGASIRAN - Neo-Brutalist Multi-Tenant POS & Kasir",
+  "description": "Aplikasi POS kasir multi-tenant modern untuk cafe dan resto kecil dengan desain Neo-Brutalist Kinetic, manajemen pesanan, struk thermal, dan integrasi Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

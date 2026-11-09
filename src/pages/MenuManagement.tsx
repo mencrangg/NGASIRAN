@@ -1,0 +1,361 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ * Kelola Menu (Menu Management) - Add, edit, delete menu items
+ */
+
+import React, { useState, useEffect } from 'react';
+import { UtensilsCrossed, Plus, Edit2, Trash2, CheckCircle2, XCircle } from 'lucide-react';
+import { apiRequest } from '../api/client';
+import { KategoriMenu, MenuItem } from '../types';
+import { formatRupiah, parseRupiahInput } from '../lib/currency';
+import { Button } from '../components/common/Button';
+import { Input } from '../components/common/Input';
+import { Modal } from '../components/common/Modal';
+
+const POPULAR_EMOJIS = ['☕', '🍵', '🧋', '🥤', '🧊', '🥐', '🍞', '🍳', '🍝', '🥪', '🍰', '🍔', '🥩', '🥗', '🍲', '🍿'];
+
+export const MenuManagement: React.FC = () => {
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [categories, setCategories] = useState<KategoriMenu[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [editingItem, setEditingItem] = useState<Partial<MenuItem> | null>(null);
+  const [priceInput, setPriceInput] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+
+  const fetchMenu = async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest('get_menu');
+      if (res.ok && res.data) {
+        setCategories(res.data.categories || []);
+        setMenuItems(res.data.menu || []);
+      }
+    } catch (err) {
+      console.error('Failed to load menu', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMenu();
+  }, []);
+
+  const handleOpenAdd = () => {
+    setEditingItem({
+      id: '',
+      nama: '',
+      harga: 20000,
+      kategori_id: categories[0]?.id || 'cat-1',
+      deskripsi: '',
+      gambar: '☕',
+      tersedia: true,
+      stok: 25,
+    });
+    setPriceInput('20000');
+    setErrorMsg('');
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (item: MenuItem) => {
+    setEditingItem({ ...item });
+    setPriceInput(String(item.harga));
+    setErrorMsg('');
+    setIsModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!editingItem?.nama?.trim()) {
+      setErrorMsg('Nama menu wajib diisi.');
+      return;
+    }
+
+    const numericPrice = parseRupiahInput(priceInput);
+    if (numericPrice <= 0) {
+      setErrorMsg('Harga menu harus lebih dari 0.');
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMsg('');
+
+    try {
+      const itemToSave: MenuItem = {
+        id: editingItem.id || '',
+        nama: editingItem.nama.trim(),
+        harga: numericPrice,
+        kategori_id: editingItem.kategori_id || categories[0]?.id || 'cat-1',
+        deskripsi: editingItem.deskripsi || '',
+        gambar: editingItem.gambar || '☕',
+        tersedia: editingItem.tersedia ?? true,
+        stok: typeof editingItem.stok === 'number' ? editingItem.stok : 20,
+      };
+
+      const res = await apiRequest('save_menu_item', { item: itemToSave });
+      if (res.ok) {
+        setIsModalOpen(false);
+        fetchMenu();
+      } else {
+        setErrorMsg(res.error || 'Gagal menyimpan menu');
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error simpan menu');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string, name: string) => {
+    if (confirm(`Yakin ingin menghapus menu "${name}"?`)) {
+      try {
+        await apiRequest('delete_menu_item', { id });
+        fetchMenu();
+      } catch (err) {
+        console.error('Delete menu failed', err);
+      }
+    }
+  };
+
+  return (
+    <div className="flex-1 max-w-5xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+            <UtensilsCrossed size={26} strokeWidth={2.5} />
+            <span>Kelola Daftar Menu</span>
+          </h2>
+          <p className="text-xs font-medium text-neutral-600 mt-0.5">
+            Tambah, perbarui harga, foto/emoji, dan ketersediaan menu resto Anda.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          onClick={handleOpenAdd}
+          leftIcon={<Plus size={18} strokeWidth={3} />}
+          className="font-black"
+        >
+          Tambah Menu Baru
+        </Button>
+      </div>
+
+      {/* Menu Items Table / Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        {menuItems.map((item) => (
+          <div
+            key={item.id}
+            className="bg-white rounded-[8px] border-[2px] border-[#111111] p-3.5 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-2.5"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-12 h-12 rounded-[6px] bg-[#FFFDF5] border-[1.5px] border-[#111111] flex items-center justify-center text-2xl shadow-[1.5px_1.5px_0_#111111] shrink-0">
+                {item.gambar || '☕'}
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-extrabold uppercase bg-neutral-100 text-neutral-700 px-1.5 py-0.5 rounded border border-neutral-300">
+                    {item.kategori_nama || 'Menu'}
+                  </span>
+                  {item.tersedia ? (
+                    <span className="text-[10px] font-extrabold text-[#111111] bg-[#A3E635] px-1.5 py-0.5 rounded border border-[#111111]">
+                      Tersedia
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-extrabold text-white bg-neutral-600 px-1.5 py-0.5 rounded border border-[#111111]">
+                      Nonaktif
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="font-display font-black text-sm text-[#111111] mt-1 truncate">
+                  {item.nama}
+                </h3>
+                <p className="font-mono-code font-bold text-xs text-[#2563EB] mt-0.5">
+                  {formatRupiah(item.harga)}
+                </p>
+                {item.deskripsi && (
+                  <p className="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">
+                    {item.deskripsi}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
+              <span className="text-[11px] font-bold text-neutral-600">
+                Stok: {item.stok ?? 0}
+              </span>
+              <div className="flex gap-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => handleOpenEdit(item)}
+                  leftIcon={<Edit2 size={13} />}
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="coral"
+                  size="sm"
+                  onClick={() => handleDelete(item.id, item.nama)}
+                  leftIcon={<Trash2 size={13} />}
+                >
+                  Hapus
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add / Edit Menu Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingItem?.id ? 'Ubah Data Menu' : 'Tambah Menu Baru'}
+        subtitle="Pastikan harga dan kategori sudah sesuai dengan operasional kasir."
+        maxWidth="md"
+      >
+        <div className="flex flex-col gap-3.5">
+          {/* Quick Emoji Picker */}
+          <div>
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+              Pilih Icon Emoji / Simbol
+            </label>
+            <div className="flex flex-wrap gap-1.5 bg-[#FFFDF5] p-2 rounded-[6px] border-[1.5px] border-[#111111]">
+              {POPULAR_EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => setEditingItem({ ...editingItem, gambar: emoji })}
+                  className={`w-9 h-9 text-lg rounded-[5px] border-[1.5px] flex items-center justify-center cursor-pointer transition-all ${
+                    editingItem?.gambar === emoji
+                      ? 'bg-[#FFE600] border-[#111111] shadow-[2px_2px_0_#111111]'
+                      : 'bg-white border-neutral-300 hover:border-black'
+                  }`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Input
+            label="Nama Menu"
+            required
+            value={editingItem?.nama || ''}
+            onChange={(e) => setEditingItem({ ...editingItem, nama: e.target.value })}
+            placeholder="Contoh: Kopi Susu Aren Spesial"
+          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Kategori <span className="text-[#FF5C8A]">*</span>
+              </label>
+              <select
+                value={editingItem?.kategori_id || ''}
+                onChange={(e) => setEditingItem({ ...editingItem, kategori_id: e.target.value })}
+                className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nama}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Input
+              label="Harga Jual (Rp)"
+              required
+              value={priceInput}
+              onChange={(e) => setPriceInput(e.target.value)}
+              placeholder="Contoh: 25000"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Stok Tersedia"
+              type="number"
+              value={editingItem?.stok ?? 20}
+              onChange={(e) =>
+                setEditingItem({ ...editingItem, stok: parseInt(e.target.value, 10) || 0 })
+              }
+            />
+
+            <div>
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+                Status Ketersediaan
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditingItem({ ...editingItem, tersedia: !editingItem?.tersedia })
+                }
+                className={`w-full h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                  editingItem?.tersedia
+                    ? 'bg-[#A3E635] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    : 'bg-neutral-200 text-neutral-600'
+                }`}
+              >
+                {editingItem?.tersedia ? (
+                  <>
+                    <CheckCircle2 size={16} strokeWidth={2.5} />
+                    <span>Menu Aktif</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle size={16} strokeWidth={2.5} />
+                    <span>Nonaktif / Habis</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <Input
+            label="Deskripsi Menu (Opsional)"
+            value={editingItem?.deskripsi || ''}
+            onChange={(e) => setEditingItem({ ...editingItem, deskripsi: e.target.value })}
+            placeholder="Deskripsi singkat rasa, komposisi, atau catatan porsi"
+          />
+
+          {errorMsg && (
+            <p className="text-xs font-bold text-[#BA1A1A]">
+              ⚠️ {errorMsg}
+            </p>
+          )}
+
+          <div className="flex gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsModalOpen(false)}
+              className="flex-1"
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={handleSave}
+              className="flex-1 font-black"
+              disabled={isSaving}
+            >
+              {isSaving ? 'Menyimpan...' : 'Simpan Menu'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+};
