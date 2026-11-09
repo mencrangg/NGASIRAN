@@ -54,7 +54,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setTenant({
               id: 'tenant-demo-01',
               code: 'NGASIR-KOP1',
-              name: 'Kopi & Cerita Kemang',
+              name: 'Kopi Muwanis',
               owner_email: 'owner@ngasiran.id',
               spreadsheet_id: 'sheet-demo',
               created_at: new Date().toISOString(),
@@ -70,7 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setTenant({
           id: 'tenant-demo-01',
           code: 'NGASIR-KOP1',
-          name: 'Kopi & Cerita Kemang',
+          name: 'Kopi Muwanis',
           owner_email: 'owner@ngasiran.id',
           spreadsheet_id: 'sheet-demo',
           created_at: new Date().toISOString(),

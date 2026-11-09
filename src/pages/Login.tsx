@@ -235,7 +235,7 @@ export const Login: React.FC = () => {
                     </div>
                     <div>
                       <p className="font-display font-black text-xs text-[#111111]">
-                        Budi Santoso (Owner)
+                        Imam Al Qordlowi (Owner)
                       </p>
                       <p className="text-[10px] text-neutral-600">Akses Penuh + Ubah PIN</p>
                     </div>
@@ -256,7 +256,7 @@ export const Login: React.FC = () => {
                     </div>
                     <div>
                       <p className="font-display font-black text-xs text-[#111111] group-hover:text-white">
-                        Siti Rahma (Admin)
+                        Wahyu Candra Triawan (Admin)
                       </p>
                       <p className="text-[10px] text-neutral-600 group-hover:text-neutral-200">
                         Kelola Menu & Pengaturan
@@ -279,7 +279,7 @@ export const Login: React.FC = () => {
                     </div>
                     <div>
                       <p className="font-display font-black text-xs text-[#111111]">
-                        Dimas Kasir (Staff)
+                        Imut Rizman (Staff)
                       </p>
                       <p className="text-[10px] text-neutral-600">Kasir & Transaksi POS</p>
                     </div>
