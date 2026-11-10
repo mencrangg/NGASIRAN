@@ -2,7 +2,7 @@
  * NGASIRAN POS - Google Apps Script Backend (Finance.gs)
  * Phase 3: Rekap Penjualan, Tren Harian, Rush Hour & Laporan Laba/Rugi
  *
- * Reads Orders, VoidLogs, and Pengeluaran sheets from the tenant spreadsheet.
+ * Reads Orders, OrderItems, Pembayaran, VoidRefundLog, and Pengeluaran sheets.
  */
 
 /**
@@ -10,9 +10,11 @@
  * Accessible by all roles (Owner, Admin, Kasir/Staff)
  */
 function getRekapPenjualanAction(session, payload) {
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var ordersSheet = ss.getSheetByName("Orders");
-  var voidSheet = ss.getSheetByName("VoidLogs");
+  var itemsSheet = ss.getSheetByName("OrderItems");
+  var paySheet = ss.getSheetByName("Pembayaran");
+  var voidSheet = ss.getSheetByName("VoidRefundLog") || ss.getSheetByName("VoidLogs");
 
   var period = (payload && payload.period) || "today";
   var now = new Date();
@@ -28,26 +30,35 @@ function getRekapPenjualanAction(session, payload) {
     cutoff = new Date(now.getFullYear(), now.getMonth(), 1);
   }
 
-  var orders = [];
-  if (ordersSheet && ordersSheet.getLastRow() > 1) {
-    var rawOrders = getSheetDataAsObjects(ordersSheet);
-    orders = rawOrders.map(function(row) {
-      if (typeof row.items === "string") {
-        try { row.items = JSON.parse(row.items); } catch(e) { row.items = []; }
-      }
-      return row;
-    });
-  }
+  var rawOrders = (ordersSheet && ordersSheet.getLastRow() > 1) ? getSheetDataAsObjects(ordersSheet) : [];
+  var rawItems = (itemsSheet && itemsSheet.getLastRow() > 1) ? getSheetDataAsObjects(itemsSheet) : [];
+  var rawPayments = (paySheet && paySheet.getLastRow() > 1) ? getSheetDataAsObjects(paySheet) : [];
+  var voidLogs = (voidSheet && voidSheet.getLastRow() > 1) ? getSheetDataAsObjects(voidSheet) : [];
 
-  var voidLogs = [];
-  if (voidSheet && voidSheet.getLastRow() > 1) {
-    voidLogs = getSheetDataAsObjects(voidSheet);
-  }
+  var itemsByOrder = {};
+  rawItems.forEach(function(it) {
+    var oId = it.order_id;
+    if (!itemsByOrder[oId]) itemsByOrder[oId] = [];
+    itemsByOrder[oId].push(it);
+  });
+
+  var payByOrder = {};
+  rawPayments.forEach(function(p) {
+    payByOrder[p.order_id] = p;
+  });
+
+  var orders = rawOrders.map(function(row) {
+    row.items = itemsByOrder[row.id] || [];
+    row.pembayaran = payByOrder[row.id] || null;
+    row.metode_pembayaran = (row.pembayaran && row.pembayaran.metode) || "tunai";
+    return row;
+  });
 
   // Filter completed orders in period
   var completedOrders = orders.filter(function(o) {
     if (o.status !== "selesai") return false;
-    var d = new Date(o.waktu_pesan || o.waktu_bayar);
+    var payTime = o.pembayaran && o.pembayaran.waktu_bayar;
+    var d = new Date(o.waktu_pesan || payTime);
     return d >= cutoff;
   });
 
@@ -137,7 +148,8 @@ function getRekapPenjualanAction(session, payload) {
     hourly[h] = { count: 0, omzet: 0 };
   }
   completedOrders.forEach(function(o) {
-    var orderHour = new Date(o.waktu_pesan).getHours();
+    var orderDate = new Date(o.waktu_pesan || (o.pembayaran && o.pembayaran.waktu_bayar));
+    var orderHour = orderDate.getHours();
     if (hourly[orderHour]) {
       hourly[orderHour].count += 1;
       hourly[orderHour].omzet += (Number(o.total) || 0);
@@ -164,7 +176,8 @@ function getRekapPenjualanAction(session, payload) {
     var dayLabel = dayNames[d.getDay()];
 
     var dayOrders = orders.filter(function(o) {
-      return o.status === "selesai" && (o.waktu_pesan || "").indexOf(ymd) === 0;
+      var oDate = (o.waktu_pesan || (o.pembayaran && o.pembayaran.waktu_bayar) || "");
+      return o.status === "selesai" && oDate.indexOf(ymd) === 0;
     });
 
     var dayTotal = dayOrders.reduce(function(sum, o) {
@@ -210,9 +223,10 @@ function getLaporanKeuanganAction(session, payload) {
     };
   }
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var ordersSheet = ss.getSheetByName("Orders");
-  var voidSheet = ss.getSheetByName("VoidLogs");
+  var paySheet = ss.getSheetByName("Pembayaran");
+  var voidSheet = ss.getSheetByName("VoidRefundLog") || ss.getSheetByName("VoidLogs");
   var expSheet = ss.getSheetByName("Pengeluaran");
   var catSheet = ss.getSheetByName("KategoriPengeluaran");
 
@@ -232,8 +246,16 @@ function getLaporanKeuanganAction(session, payload) {
 
   // 1. Orders / Gross Sales
   var orders = (ordersSheet && ordersSheet.getLastRow() > 1) ? getSheetDataAsObjects(ordersSheet) : [];
+  var rawPayments = (paySheet && paySheet.getLastRow() > 1) ? getSheetDataAsObjects(paySheet) : [];
+  var payByOrder = {};
+  rawPayments.forEach(function(p) {
+    payByOrder[p.order_id] = p;
+  });
+
   var completedOrders = orders.filter(function(o) {
-    return o.status === "selesai" && new Date(o.waktu_pesan || o.waktu_bayar) >= cutoff;
+    var payTime = payByOrder[o.id] && payByOrder[o.id].waktu_bayar;
+    var orderDate = new Date(o.waktu_pesan || payTime);
+    return o.status === "selesai" && orderDate >= cutoff;
   });
   var grossSales = completedOrders.reduce(function(sum, o) {
     return sum + (Number(o.total) || 0);
@@ -331,7 +353,7 @@ function savePengeluaranAction(session, payload) {
     return { ok: false, error: "Keterangan dan nominal pengeluaran wajib diisi." };
   }
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var expSheet = ss.getSheetByName("Pengeluaran");
   if (!expSheet) {
     expSheet = ss.insertSheet("Pengeluaran");
@@ -372,7 +394,7 @@ function deletePengeluaranAction(session, payload) {
   var id = payload && payload.id;
   if (!id) return { ok: false, error: "ID pengeluaran tidak disertakan." };
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var expSheet = ss.getSheetByName("Pengeluaran");
   if (!expSheet) return { ok: true, data: { id: id } };
 
@@ -396,7 +418,7 @@ function saveKategoriPengeluaranAction(session, payload) {
     return { ok: false, error: "Nama kategori pengeluaran wajib diisi." };
   }
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var catSheet = ss.getSheetByName("KategoriPengeluaran");
   if (!catSheet) {
     catSheet = ss.insertSheet("KategoriPengeluaran");

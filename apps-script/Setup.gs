@@ -154,3 +154,51 @@ function getOrCreateSheet(spreadsheet, name) {
   }
   return sheet;
 }
+
+/**
+ * Helper to safely resolve and open a Tenant Spreadsheet.
+ * Accepts either a spreadsheet ID string or a session object.
+ */
+function getTenantSpreadsheet(idOrSession) {
+  if (!idOrSession) {
+    throw new Error("ID Spreadsheet tenant tidak ditemukan.");
+  }
+  var id = (typeof idOrSession === "object" && idOrSession !== null)
+    ? (idOrSession.tenantSpreadsheetId || (idOrSession.tenant && idOrSession.tenant.spreadsheet_id))
+    : idOrSession;
+  if (!id) {
+    throw new Error("Spreadsheet ID tidak valid.");
+  }
+  return SpreadsheetApp.openById(id);
+}
+
+/**
+ * Reads all rows from a sheet as an array of objects keyed by the headers in row 1.
+ */
+function getSheetDataAsObjects(sheet) {
+  if (!sheet) return [];
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return [];
+
+  var data = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var headers = data[0].map(function(h) { return String(h).trim(); });
+  var rows = [];
+
+  for (var r = 1; r < data.length; r++) {
+    var rowObj = {};
+    var hasValue = false;
+    for (var c = 0; c < headers.length; c++) {
+      var val = data[r][c];
+      if (val !== "" && val !== null && val !== undefined) {
+        hasValue = true;
+      }
+      rowObj[headers[c]] = val;
+    }
+    if (hasValue) {
+      rows.push(rowObj);
+    }
+  }
+  return rows;
+}
+

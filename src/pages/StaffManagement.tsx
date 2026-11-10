@@ -23,6 +23,9 @@ import {
   UserX,
   RotateCcw,
   Sparkles,
+  KeyRound,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../api/client';
@@ -50,6 +53,8 @@ export const StaffManagement: React.FC = () => {
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formRole, setFormRole] = useState<UserRole>('staff');
+  const [formPassword, setFormPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isOwner = currentUser?.role === 'owner';
@@ -90,6 +95,8 @@ export const StaffManagement: React.FC = () => {
     setFormName('');
     setFormEmail('');
     setFormRole('staff');
+    setFormPassword('');
+    setShowPassword(false);
     setIsFormModalOpen(true);
   };
 
@@ -98,6 +105,8 @@ export const StaffManagement: React.FC = () => {
     setFormName(staff.name);
     setFormEmail(staff.email);
     setFormRole(staff.role);
+    setFormPassword('');
+    setShowPassword(false);
     setIsFormModalOpen(true);
   };
 
@@ -115,6 +124,7 @@ export const StaffManagement: React.FC = () => {
         name: formName.trim(),
         email: formEmail.trim().toLowerCase(),
         role: formRole,
+        password: formPassword.trim() || undefined,
       };
 
       const res = await apiRequest('save_staff', { staff: payload });
@@ -497,6 +507,31 @@ export const StaffManagement: React.FC = () => {
             hint="Email ini digunakan staff saat masuk ke sistem POS kasir."
           />
 
+          <Input
+            label={editingStaff ? 'Password Login (Opsional)' : 'Password Login Staff'}
+            placeholder={editingStaff ? 'Biarkan kosong jika tidak diubah' : 'Minimal 6 karakter (Default: password123)'}
+            type={showPassword ? 'text' : 'password'}
+            value={formPassword}
+            onChange={(e) => setFormPassword(e.target.value)}
+            leftIcon={<KeyRound size={16} />}
+            rightIcon={
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-neutral-500 hover:text-black focus:outline-none cursor-pointer p-1"
+                tabIndex={-1}
+                title={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            }
+            hint={
+              editingStaff
+                ? 'Kosongkan jika tidak ingin mengganti password staff ini.'
+                : 'Kata sandi awal untuk staff login. Jika dikosongkan, default adalah "password123".'
+            }
+          />
+
           <div>
             <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
               Peran Akun (Role)
@@ -513,11 +548,20 @@ export const StaffManagement: React.FC = () => {
             </select>
           </div>
 
-          <div className="bg-[#FFFDF5] p-3 rounded-[6px] border border-[#111111] text-[11px] text-neutral-600 space-y-1">
-            <p className="font-bold text-[#111111] uppercase">Panduan Hak Akses:</p>
-            <p>&bull; <b>Staff</b>: Akses Kasir POS, Pesanan, Stok & Resep, Checklist Harian.</p>
-            <p>&bull; <b>Admin</b>: Hak akses Staff + Laporan Keuangan, Void/Refund, Pengaturan, Kelola Staff.</p>
-            <p>&bull; <b>Owner</b>: Kontrol penuh sistem, ubah PIN Supervisor, hapus user, spreadsheet database.</p>
+          {/* Info Card: Perbedaan Password Akun vs PIN Supervisor */}
+          <div className="bg-[#FFFDF5] p-3 rounded-[6px] border border-[#111111] text-[11px] text-neutral-600 space-y-1.5">
+            <p className="font-bold text-[#111111] uppercase">Catatan Login & Otorisasi PIN:</p>
+            <p>
+              &bull; <b>Login Kasir</b>: Staff dan Admin masuk menggunakan <b>Email</b> dan <b>Password</b> di atas.
+            </p>
+            <p>
+              &bull; <b>PIN Supervisor (6-Digit)</b>: Bukan PIN akun per orang, melainkan <b>PIN Otorisasi Toko</b> yang digunakan saat kasir ingin melakukan <b>Void</b> atau <b>Refund</b> pesanan. PIN ini dikelola oleh Owner di menu <b>Pengaturan Usaha</b>.
+            </p>
+            <p className="pt-1 border-t border-neutral-200">
+              &bull; <b>Staff</b>: Akses Kasir POS, Pesanan, Stok & Resep, Checklist Harian.
+              <br />
+              &bull; <b>Admin</b>: Hak akses Staff + Laporan Keuangan, Void/Refund, Pengaturan, Kelola Staff.
+            </p>
           </div>
 
           <div className="pt-2 flex items-center justify-end gap-2">

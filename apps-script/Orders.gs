@@ -264,9 +264,11 @@ function payOrderAction(session, payload) {
 
     var ordersData = ordersSheet.getDataRange().getValues();
     var rowIndex = -1;
+    var matchedRow = null;
     for (var i = 1; i < ordersData.length; i++) {
       if (ordersData[i][0] === orderId) {
         rowIndex = i + 1;
+        matchedRow = ordersData[i];
         break;
       }
     }
@@ -277,10 +279,17 @@ function payOrderAction(session, payload) {
 
     // Update status to 'selesai'
     ordersSheet.getRange(rowIndex, 6).setValue("selesai");
+    if (pembayaran.pajak_nominal !== undefined) ordersSheet.getRange(rowIndex, 8).setValue(pembayaran.pajak_nominal);
+    if (pembayaran.diskon_nominal !== undefined) ordersSheet.getRange(rowIndex, 9).setValue(pembayaran.diskon_nominal);
+    if (pembayaran.total_bayar !== undefined) ordersSheet.getRange(rowIndex, 10).setValue(pembayaran.total_bayar);
 
     // Add Pembayaran record
+    var payId = pembayaran.id || "pay-" + Utilities.getUuid().substring(0, 8);
+    var payTime = pembayaran.waktu_bayar || new Date().toISOString();
+    var kasirNama = session.user ? session.user.name : "Kasir";
+
     paySheet.appendRow([
-      pembayaran.id || "pay-" + Utilities.getUuid().substring(0, 8),
+      payId,
       orderId,
       pembayaran.metode,
       pembayaran.subtotal,
@@ -290,11 +299,68 @@ function payOrderAction(session, payload) {
       pembayaran.total_bayar,
       pembayaran.uang_diterima,
       pembayaran.kembalian,
-      new Date().toISOString(),
-      session.user ? session.user.name : "Kasir"
+      payTime,
+      kasirNama
     ]);
 
-    return { ok: true, data: { order_id: orderId, status: "selesai" } };
+    // Build complete updated order object for frontend state
+    var itemsSheet = ss.getSheetByName("OrderItems");
+    var itemsData = itemsSheet ? itemsSheet.getDataRange().getValues() : [];
+    var orderItems = [];
+    for (var it = 1; it < itemsData.length; it++) {
+      if (itemsData[it][1] === orderId) {
+        orderItems.push({
+          id: itemsData[it][0],
+          order_id: orderId,
+          menu_id: itemsData[it][2],
+          menu_nama: itemsData[it][3],
+          harga: itemsData[it][4],
+          qty: itemsData[it][5],
+          subtotal: itemsData[it][6],
+          catatan: itemsData[it][7]
+        });
+      }
+    }
+
+    var fullOrder = {
+      id: orderId,
+      nomor_struk: matchedRow[1],
+      tipe: matchedRow[2],
+      nomor_meja: matchedRow[3],
+      nama_pelanggan: matchedRow[4],
+      status: "selesai",
+      subtotal: matchedRow[6],
+      pajak_nominal: pembayaran.pajak_nominal !== undefined ? pembayaran.pajak_nominal : matchedRow[7],
+      diskon_nominal: pembayaran.diskon_nominal !== undefined ? pembayaran.diskon_nominal : matchedRow[8],
+      total: pembayaran.total_bayar !== undefined ? pembayaran.total_bayar : matchedRow[9],
+      waktu_pesan: matchedRow[10],
+      kasir_nama: kasirNama,
+      sumber: matchedRow[12],
+      items: orderItems,
+      pembayaran: {
+        id: payId,
+        order_id: orderId,
+        metode: pembayaran.metode,
+        subtotal: pembayaran.subtotal,
+        pajak_persen: pembayaran.pajak_persen,
+        pajak_nominal: pembayaran.pajak_nominal,
+        diskon_nominal: pembayaran.diskon_nominal,
+        total_bayar: pembayaran.total_bayar,
+        uang_diterima: pembayaran.uang_diterima,
+        kembalian: pembayaran.kembalian,
+        waktu_bayar: payTime,
+        kasir_nama: kasirNama
+      }
+    };
+
+    return {
+      ok: true,
+      data: {
+        order_id: orderId,
+        status: "selesai",
+        order: fullOrder
+      }
+    };
   } finally {
     lock.releaseLock();
   }

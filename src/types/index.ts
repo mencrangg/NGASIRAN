@@ -14,6 +14,7 @@ export interface User {
   role: UserRole;
   is_active: boolean;
   created_at: string;
+  password?: string;
 }
 
 export interface Tenant {

@@ -34,6 +34,7 @@ import {
 import { formatDateTime, formatRupiah } from '../lib/currency';
 import { Button } from '../components/common/Button';
 import { Chip } from '../components/common/Chip';
+import { CategoryScroll } from '../components/common/CategoryScroll';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 import { Input } from '../components/common/Input';
@@ -372,8 +373,8 @@ export const Stok: React.FC = () => {
       {/* TAB 1: STOK BAHAN BAKU */}
       {activeTab === 'bahan' && (
         <div className="space-y-3">
-          {/* Category Chips for Bahan */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+          {/* Category Chips for Bahan with Mouse Drag, Wheel & Arrow support for PC */}
+          <CategoryScroll>
             <Chip
               label="Semua Kategori"
               count={bahanList.length}
@@ -404,7 +405,7 @@ export const Stok: React.FC = () => {
                 + Kategori Bahan
               </button>
             )}
-          </div>
+          </CategoryScroll>
 
           {/* Bahan Grid Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

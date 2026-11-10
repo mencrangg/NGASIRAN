@@ -1979,6 +1979,7 @@ export async function handleMockAction(
           email: staffData.email.trim().toLowerCase(),
           role: staffData.role || target.role,
           is_active: staffData.is_active !== undefined ? staffData.is_active : target.is_active,
+          ...(staffData.password ? { password: staffData.password.trim() } : {}),
         };
         newUsers = users.map((u) => (u.id === updatedUser.id ? updatedUser : u));
       } else {
@@ -1996,6 +1997,7 @@ export async function handleMockAction(
           role: staffData.role || 'staff',
           is_active: true,
           created_at: new Date().toISOString(),
+          password: staffData.password?.trim() || 'password123',
         };
         newUsers = [...users, updatedUser];
       }

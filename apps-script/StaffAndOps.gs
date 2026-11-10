@@ -19,13 +19,13 @@ function getStaffListAction(session) {
     return u.tenant_id === session.tenant.id;
   }).map(function(u) {
     return {
-      id: u.id,
+      id: u.user_id || u.id,
       tenant_id: u.tenant_id,
       name: u.name,
       email: u.email,
       role: u.role,
       is_active: u.is_active === true || u.is_active === "true",
-      created_at: u.created_at
+      created_at: u.created_at || ""
     };
   });
 
@@ -54,26 +54,37 @@ function saveStaffAction(session, payload) {
   var usersSheet = masterSS.getSheetByName("Users");
   var data = usersSheet.getDataRange().getValues();
 
-  var id = staff.id || "user-" + new Date().getTime();
+  var id = staff.id || "usr-" + Utilities.getUuid().substring(0, 8);
   var email = staff.email.trim().toLowerCase();
   var name = staff.name.trim();
   var role = staff.role || "staff";
   var isActive = staff.is_active !== undefined ? staff.is_active : true;
   var createdAt = staff.created_at || new Date().toISOString();
+  var initialPassword = (staff.password && staff.password.trim()) ? staff.password.trim() : "password123";
 
   if (staff.id) {
     for (var r = 1; r < data.length; r++) {
       if (data[r][0] === staff.id) {
-        if (data[r][4] === "owner" && session.user.role !== "owner") {
+        if (data[r][6] === "owner" && session.user.role !== "owner") {
           return { ok: false, error: "Tidak dapat mengubah data Owner." };
         }
-        // Update row
-        usersSheet.getRange(r + 1, 3, 1, 4).setValues([[
-          name, email, role, isActive
-        ]]);
+        // Update row: name (col 3), email (col 4), role (col 7), is_active (col 8)
+        usersSheet.getRange(r + 1, 3).setValue(name);
+        usersSheet.getRange(r + 1, 4).setValue(email);
+        usersSheet.getRange(r + 1, 7).setValue(role);
+        usersSheet.getRange(r + 1, 8).setValue(isActive);
+
+        // Update password if provided
+        if (staff.password && staff.password.trim()) {
+          var newSalt = generateRandomSalt();
+          var newHash = hashWithSalt(staff.password.trim(), newSalt);
+          usersSheet.getRange(r + 1, 5).setValue(newHash);
+          usersSheet.getRange(r + 1, 6).setValue(newSalt);
+        }
+
         return {
           ok: true,
-          data: { user: { id: id, tenant_id: session.tenant.id, name: name, email: email, role: role, is_active: isActive, created_at: createdAt } }
+          data: { user: { id: staff.id, tenant_id: session.tenant.id, name: name, email: email, role: role, is_active: isActive, created_at: createdAt } }
         };
       }
     }
@@ -86,8 +97,10 @@ function saveStaffAction(session, payload) {
     }
   }
 
-  // Append new user: [id, tenant_id, name, email, role, is_active, password_hash, created_at]
-  usersSheet.appendRow([id, session.tenant.id, name, email, role, isActive, "", createdAt]);
+  // Append new user: [user_id, tenant_id, name, email, password_hash, password_salt, role, is_active]
+  var salt = generateRandomSalt();
+  var passwordHash = hashWithSalt(initialPassword, salt);
+  usersSheet.appendRow([id, session.tenant.id, name, email, passwordHash, salt, role, isActive]);
 
   return {
     ok: true,
@@ -112,12 +125,12 @@ function toggleStaffStatusAction(session, payload) {
 
   for (var r = 1; r < data.length; r++) {
     if (data[r][0] === id) {
-      if (data[r][4] === "owner") {
+      if (data[r][6] === "owner") {
         return { ok: false, error: "Akun Owner tidak dapat dinonaktifkan." };
       }
-      var currentStatus = data[r][5] === true || data[r][5] === "true";
+      var currentStatus = data[r][7] === true || data[r][7] === "true";
       var newStatus = !currentStatus;
-      usersSheet.getRange(r + 1, 6).setValue(newStatus);
+      usersSheet.getRange(r + 1, 8).setValue(newStatus);
       return { ok: true, data: { id: id, is_active: newStatus } };
     }
   }
@@ -142,7 +155,7 @@ function deleteStaffAction(session, payload) {
 
   for (var r = 1; r < data.length; r++) {
     if (data[r][0] === id) {
-      if (data[r][4] === "owner") return { ok: false, error: "Tidak dapat menghapus Owner." };
+      if (data[r][6] === "owner") return { ok: false, error: "Tidak dapat menghapus Owner." };
       usersSheet.deleteRow(r + 1);
       return { ok: true, data: { id: id } };
     }
@@ -155,8 +168,8 @@ function deleteStaffAction(session, payload) {
  * Action: get_jadwal_data
  */
 function getJadwalDataAction(session) {
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
-  var shiftSheet = ss.getSheetByName("Shifts");
+  var ss = getTenantSpreadsheet(session);
+  var shiftSheet = ss.getSheetByName("Shift") || ss.getSheetByName("Shifts");
   var jadwalSheet = ss.getSheetByName("JadwalMinggu");
   var tugasSheet = ss.getSheetByName("TugasMasak");
 
@@ -191,7 +204,7 @@ function saveJadwalItemAction(session, payload) {
     return { ok: false, error: "Data jadwal shift tidak lengkap." };
   }
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var jadwalSheet = ss.getSheetByName("JadwalMinggu");
   if (!jadwalSheet) {
     jadwalSheet = ss.insertSheet("JadwalMinggu");
@@ -211,7 +224,7 @@ function deleteJadwalItemAction(session, payload) {
   var id = payload && payload.id;
   if (!id) return { ok: false, error: "ID jadwal tidak valid." };
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var sheet = ss.getSheetByName("JadwalMinggu");
   if (!sheet) return { ok: true, data: { id: id } };
 
@@ -234,7 +247,7 @@ function saveTugasMasakAction(session, payload) {
     return { ok: false, error: "Data tugas masak tidak lengkap." };
   }
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var sheet = ss.getSheetByName("TugasMasak");
   if (!sheet) {
     sheet = ss.insertSheet("TugasMasak");
@@ -254,7 +267,7 @@ function deleteTugasMasakAction(session, payload) {
   var id = payload && payload.id;
   if (!id) return { ok: false, error: "ID tugas tidak valid." };
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
   var sheet = ss.getSheetByName("TugasMasak");
   if (!sheet) return { ok: true, data: { id: id } };
 
@@ -273,11 +286,11 @@ function deleteTugasMasakAction(session, payload) {
  */
 function getChecklistDataAction(session, payload) {
   var tanggal = (payload && payload.tanggal) || new Date().toISOString().split("T")[0];
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
+  var ss = getTenantSpreadsheet(session);
 
   var catSheet = ss.getSheetByName("ChecklistKategori");
   var taskSheet = ss.getSheetByName("ChecklistTugas");
-  var logSheet = ss.getSheetByName("ChecklistLogs");
+  var logSheet = ss.getSheetByName("ChecklistLog") || ss.getSheetByName("ChecklistLogs");
 
   var categories = (catSheet && catSheet.getLastRow() > 1) ? getSheetDataAsObjects(catSheet) : [
     { id: "chk-cat-1", nama: "Opening (Buka Kafe)" },
@@ -322,10 +335,10 @@ function toggleChecklistTaskAction(session, payload) {
   var tanggal = (payload && payload.tanggal) || new Date().toISOString().split("T")[0];
   if (!taskId) return { ok: false, error: "ID tugas tidak valid." };
 
-  var ss = getTenantSpreadsheet(session.tenant.spreadsheet_id);
-  var logSheet = ss.getSheetByName("ChecklistLogs");
+  var ss = getTenantSpreadsheet(session);
+  var logSheet = ss.getSheetByName("ChecklistLog") || ss.getSheetByName("ChecklistLogs");
   if (!logSheet) {
-    logSheet = ss.insertSheet("ChecklistLogs");
+    logSheet = ss.insertSheet("ChecklistLog");
     logSheet.appendRow(["id", "tugas_id", "tanggal", "selesai", "petugas_nama", "waktu_selesai"]);
   }
 

@@ -20,6 +20,7 @@ import {
 } from '../types';
 import { formatRupiah, generateReceiptNumber } from '../lib/currency';
 import { Chip } from '../components/common/Chip';
+import { CategoryScroll } from '../components/common/CategoryScroll';
 import { Docket } from '../components/common/Docket';
 import { PaymentModal } from './PaymentModal';
 import { ReceiptModal } from './ReceiptModal';
@@ -258,8 +259,8 @@ export const Kasir: React.FC = () => {
           )}
         </div>
 
-        {/* Category Horizontal Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none no-scrollbar">
+        {/* Category Horizontal Filter Chips with Mouse Drag, Wheel & Arrow support for PC */}
+        <CategoryScroll>
           <Chip
             label="Semua Menu"
             count={menuItems.length}
@@ -280,7 +281,7 @@ export const Kasir: React.FC = () => {
               />
             );
           })}
-        </div>
+        </CategoryScroll>
 
         {/* Menu Cards Grid: 2 cols on small mobile, 3 cols on tablet, 3-4 cols on desktop */}
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">

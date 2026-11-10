@@ -26,6 +26,7 @@ import { CartItem, KategoriMenu, MenuItem, Order } from '../types';
 import { formatRupiah, generateReceiptNumber } from '../lib/currency';
 import { Button } from '../components/common/Button';
 import { Chip } from '../components/common/Chip';
+import { CategoryScroll } from '../components/common/CategoryScroll';
 import { Stepper } from '../components/common/Stepper';
 
 export const QrCustomer: React.FC = () => {
@@ -297,8 +298,8 @@ export const QrCustomer: React.FC = () => {
             />
           </div>
 
-          {/* Categories Horizontal Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+          {/* Categories Horizontal Chips with Mouse Drag, Wheel & Arrow support for PC */}
+          <CategoryScroll>
             <Chip
               label="Semua Menu"
               count={menuList.length}
@@ -319,7 +320,7 @@ export const QrCustomer: React.FC = () => {
                 />
               );
             })}
-          </div>
+          </CategoryScroll>
 
           {/* Menu Cards Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">

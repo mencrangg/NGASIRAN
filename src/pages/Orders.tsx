@@ -117,12 +117,22 @@ export const Orders: React.FC = () => {
         pembayaran,
       });
 
-      if (res.ok && res.data?.order) {
+      if (res.ok) {
+        const updatedOrder: Order = res.data?.order || {
+          ...selectedOrder,
+          status: 'selesai',
+          pembayaran,
+          diskon_nominal: pembayaran.diskon_nominal,
+          pajak_nominal: pembayaran.pajak_nominal,
+          total: pembayaran.total_bayar,
+        };
         setIsPaymentOpen(false);
         setIsDetailOpen(false);
-        setSelectedOrder(res.data.order);
+        setSelectedOrder(updatedOrder);
         setIsReceiptOpen(true);
-        fetchOrders();
+        await fetchOrders();
+      } else {
+        throw new Error(res.error || 'Gagal memproses pembayaran pesanan.');
       }
     } catch (err) {
       console.error('Payment error', err);
