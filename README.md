@@ -47,7 +47,39 @@ VITE_API_URL="https://script.google.com/macros/s/AKfycb.../exec"
 VITE_USE_MOCK="false"
 ```
 
-> **Catatan Mode Mock**: Secara default (`VITE_USE_MOCK="true"` atau jika URL belum diset), NGASIRAN berjalan 100% interaktif dalam browser menggunakan **Mock Mode (LocalStorage)** lengkap dengan demo login Owner, Admin, dan Staff.
+> **Catatan Penting - Vercel**: Jika deploy ke Vercel, set environment variables di **Vercel Dashboard → Settings → Environment Variables**, bukan hanya di file `.env` lokal (file `.env` tidak ikut di-push ke GitHub).
+
+> **Setelah update file `.gs`**: Selalu buat **New Version** di GAS (Deploy → Manage deployments → Edit → New version → Deploy) agar perubahan backend aktif.
+
+---
+
+## 🎭 Demo Mode (Mock Mode)
+
+NGASIRAN hadir dengan **Mock Mode** penuh — semua data tersimpan di LocalStorage browser tanpa butuh koneksi ke Google Sheets sama sekali. Cocok untuk promosi, demo ke klien, atau testing offline.
+
+### Cara Mengaktifkan Demo Mode
+
+**Opsi A — URL Parameter (Rekomendasikan untuk promosi):**
+```
+https://your-app.vercel.app/?demo=true
+```
+Bagikan link ini ke calon pengguna → aplikasi otomatis masuk Mock Mode dengan akun demo siap pakai.
+
+**Opsi B — Tombol di Halaman Login:**
+Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah form login.
+
+**Kembali ke Mode Live:**
+- Tambahkan `?live=true` ke URL, **atau**
+- Klik tombol **"← Kembali ke Live"** di halaman Login (muncul saat dalam Mock Mode)
+
+### Akun Demo Bawaan (Mock Mode)
+| Role | Email | PIN / Password |
+|:---|:---|:---|
+| Owner | `owner@demo.com` | PIN: `1234` |
+| Admin | `admin@demo.com` | PIN: `1234` |
+| Staff Kasir | `kasir@demo.com` | PIN: `1234` |
+
+> **Mock Mode 100% Offline** — tidak ada request ke GAS, tidak ada data yang dikirim ke server. Data demo sepenuhnya di-reset jika cache browser dibersihkan.
 
 ---
 
@@ -63,9 +95,9 @@ VITE_USE_MOCK="false"
 - **Tipografi**: Space Grotesk (display, nomor struk, angka harga, tombol) dan Plus Jakarta Sans (body, rincian, deskripsi).
 - **Hard Shadows (L0-L3)**:
   - L0: Flat canvas.
-  - L1: 2px border, shadow 3px 3px 0 `#111111` (kartu, input).
-  - L2: 2.5px border, shadow 4px 4px 0 `#111111` (tombol utama, popover).
-  - L3: 3px border, shadow 6px 6px 0 `#111111` (modal, doket cart, keypad).
+  - L1: 2px border, shadow 3px 3px 0 `#111111` (kartu, input)
+  - L2: 2.5px border, shadow 4px 4px 0 `#111111` (tombol utama, popover)
+  - L3: 3px border, shadow 6px 6px 0 `#111111` (modal, doket cart, keypad)
 - **Kinetic Press**: Setiap tombol dan kartu memiliki interaksi tactile: `translate(2px, 2px)` dengan shadow mengecil saat ditekan.
 
 ---
@@ -79,10 +111,11 @@ VITE_USE_MOCK="false"
 │   └── manifest.json        # PWA Web App Manifest
 ├── src/
 │   ├── api/
-│   │   ├── client.ts        # Unified API Client (POST text/plain bypass CORS preflight)
-│   │   └── mock.ts          # LocalStorage mock database & logic
+│   │   ├── client.ts        # Unified API Client — deteksi mock mode (URL param, localStorage, env)
+│   │   └── mock.ts          # LocalStorage mock database & logic (Demo Mode lengkap)
 │   ├── components/
 │   │   ├── common/          # Button, Card, Chip, Badge, Input, Keypad, Stepper, Docket, Modal, PinPadModal
+│   │   │   └── CategoryScroll.tsx  # Horizontal scroll dengan mouse drag, wheel, & arrow button (PC)
 │   │   └── layout/          # Header, BottomNav, AppLayout
 │   ├── context/
 │   │   └── AuthContext.tsx  # Multi-tenant Auth state & role checking
@@ -95,10 +128,10 @@ VITE_USE_MOCK="false"
 │   │   ├── ReceiptModal.tsx # Struk kertas, Web Bluetooth ESC/POS print, PDF print
 │   │   ├── Orders.tsx       # Tab Aktif & Riwayat, Void & Refund dengan PIN Supervisor
 │   │   ├── MenuManagement.tsx # Tambah/edit menu, harga, status, icon emoji
+│   │   ├── StaffManagement.tsx # Kelola staff: tambah (nama, email, role, password), toggle aktif, hapus
 │   │   ├── Settings.tsx     # Profil kafe, pajak PB1, format struk, bluetooth, PIN
 │   │   ├── Lainnya.tsx      # Hub navigasi & roadmap fase
-│   │   ├── StokPlaceholder.tsx   # Preview Fase 2
-│   │   └── RekapPlaceholder.tsx  # Preview Fase 3
+│   │   └── ...              # Stok, Rekap, Laporan, Jadwal, Checklist, QrCustomer, QrMeja, Chatbot
 │   ├── types/
 │   │   └── index.ts         # TypeScript models untuk semua 18 sheet tenant & master
 │   ├── App.tsx              # Router & layout entry point
@@ -140,6 +173,7 @@ VITE_USE_MOCK="false"
   - Pengaturan Usaha (profil kafe, pajak persen + aktif/nonaktif, ukuran kertas, ubah PIN dengan password)
   - File teks backend Google Apps Script lengkap di `/apps-script/`
   - Konfigurasi `vercel.json` dan `manifest.json` PWA
+
 - [x] **Fase 2 (Selesai)**:
   - Manajemen **Stok Bahan** terpisah (nama, kategori bahan, satuan `gram`/`ml`/`pcs`, stok saat ini, batas minimum).
   - Mutasi stok: Restock (masuk) & Opname (penyesuaian/kurang) manual dengan pencatatan log.
@@ -156,6 +190,11 @@ VITE_USE_MOCK="false"
     - Menghasilkan QR code offline beresolusi tinggi untuk setiap meja (1 s/d N meja).
     - Desain kartu tenda meja Neo-Brutalist siap cetak (`window.print()`).
     - Tombol salin link & tombol preview instan untuk uji coba di browser.
+  - **Scroll Kategori Responsif** (`CategoryScroll`):
+    - Chip kategori menu dapat digeser horizontal di semua perangkat.
+    - PC/Desktop: drag dengan mouse, scroll dengan mouse wheel, dan tombol panah kiri/kanan.
+    - Mobile: swipe touch gesture native.
+
 - [x] **Fase 3 (Selesai)**:
   - **Rekap Penjualan** (dapat diakses oleh semua peran: Owner, Admin, Kasir):
     - Filter periode cepat: Hari Ini (`today`), 7 Hari Terakhir (`7days`), 30 Hari Terakhir (`30days`), Bulan Ini (`month`).
@@ -172,11 +211,12 @@ VITE_USE_MOCK="false"
     - Buku Catatan Kas Keluar (tabel transaksi pengeluaran, tanggal, kategori, keterangan, petugas).
     - Form modal "+ Catat Pengeluaran" dan "+ Kategori Baru".
     - **Export CSV** kompatibel Microsoft Excel (dengan UTF-8 BOM `\uFEFF`) & **Cetak / PDF** (`window.print()`).
-  - File backend Google Apps Script: `/apps-script/Finance.gs` dan pembaruan `Code.gs`.
+  - Backend GAS: `Finance.gs` — JOIN data dari sheet `Orders`, `OrderItems`, dan `Pembayaran` secara otomatis.
+
 - [x] **Fase 4 (Selesai)**:
   - **Kelola Staff & Hak Akses** (`/staff`):
     - Manajemen user staff (Owner, Admin, Kasir/Staff) terhubung dengan database tenant.
-    - Tambah staff baru (Nama, Email login, Role).
+    - Tambah staff baru dengan **Nama, Email login, Role, dan Password** (field password dengan toggle show/hide).
     - Status toggle aktif / nonaktif instan untuk menonaktifkan akun kasir yang tidak bertugas.
     - Proteksi keamanan RBAC (Staff tidak dapat membuka halaman kelola staff, hanya Owner yang dapat menaikkan hak akses menjadi Admin).
     - Hapus staff permanen (khusus Owner) dengan proteksi anti-hapus akun sendiri atau akun Owner.
@@ -191,7 +231,8 @@ VITE_USE_MOCK="false"
     - Bar progress dinamis (misal: "8 dari 13 Tugas Selesai (62%)").
     - Stempel audit digital: nama petugas yang menyelesaikan dan jam selesai tercatat otomatis.
     - Fitur tambah butir checklist kustom dan tombol reset checklist per tanggal.
-  - File backend Google Apps Script: `/apps-script/StaffAndOps.gs` dan pembaruan `Code.gs`.
+  - Backend GAS: `StaffAndOps.gs` — mapping kolom Users sheet yang benar, dukungan update password, dan penggunaan `getTenantSpreadsheet()`.
+
 - [x] **Fase 5 (Selesai)**:
   - **AI Chatbot Assistant Groq dengan Real Tool Calling** (`/chatbot`):
     - Antarmuka percakapan modern bergaya Neo-Brutalist Kinetic POS dengan gelembung chat kuning/putih, avatar bot `NG! BOT`, dan stempel waktu.
@@ -208,3 +249,40 @@ VITE_USE_MOCK="false"
     - **Pengaturan API & Model**: Modal konfigurasi untuk memasukkan Groq API Key pribadi (`gsk_...`), pemilihan model, dan uji koneksi satu klik.
     - **Perekam Suara (Speech-to-Text)**: Tombol mikrofon Web Speech API untuk berbicara langsung dengan asisten kasir.
     - **Akses Cepat 1-Klik**: Tombol kuning `AI Bot` di header navigasi atas untuk membuka asisten dari halaman mana pun.
+
+---
+
+## 🏗️ Arsitektur Backend (Google Apps Script)
+
+```
+NGASIRAN_MASTER_DATABASE (1 spreadsheet)
+├── Tenants    — daftar cafe/restoran yang terdaftar
+├── Users      — akun login semua user (semua tenant)
+└── Sessions   — token autentikasi aktif
+
+Per-Tenant Spreadsheet (1 spreadsheet per cafe)
+├── Orders / OrderItems / Pembayaran
+├── Menu / Categories
+├── Stock / StokLog / Recipes
+├── Expenses / ExpenseCategories
+├── Users (Staff) / Shifts / ChecklistTemplates / ChecklistLog
+└── VoidRefundLog / Settings
+```
+
+> **Helper Functions (`Setup.gs`)**: `getTenantSpreadsheet(idOrSession)` dan `getSheetDataAsObjects(sheet)` digunakan oleh semua modul GAS untuk mengakses spreadsheet tenant dengan aman.
+
+---
+
+## ⚡ Alur "Simpan (Belum Bayar)" → "Bayar Sekarang"
+
+1. Kasir menekan **Simpan (Belum Bayar)** → pesanan tersimpan dengan status `BELUM_DIBAYAR` di sheet `Orders`.
+2. Di halaman **Orders** tab Aktif → pilih pesanan → klik **Lanjut Bayar**.
+3. Modal pembayaran muncul → kasir pilih metode & masukkan nominal.
+4. Klik **Konfirmasi Bayar** → GAS `pay_order` action dipanggil.
+5. Status pesanan berubah menjadi `LUNAS` → struk muncul → pesanan pindah ke tab Riwayat.
+
+---
+
+## 🤝 Kontribusi & Lisensi
+
+Proyek ini dikembangkan sebagai showcase aplikasi kasir modern berbasis web. Silakan fork dan modifikasi sesuai kebutuhan usaha Anda.
