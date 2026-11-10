@@ -9,11 +9,48 @@ import { ApiResponse } from '../types';
 import { handleMockAction } from './mock';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
-// In preview, default to mock mode if VITE_USE_MOCK is not explicitly "false" or if no API_URL is set
-export const IS_MOCK_MODE =
-  import.meta.env.VITE_USE_MOCK === 'true' ||
-  import.meta.env.VITE_USE_MOCK === undefined ||
-  !API_URL;
+
+function resolveIsMockMode(): boolean {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('demo') === 'true' || params.get('mock') === 'true') {
+      localStorage.setItem('ngasiran_force_mock', 'true');
+      return true;
+    }
+    if (params.get('demo') === 'false' || params.get('mock') === 'false' || params.get('live') === 'true') {
+      localStorage.removeItem('ngasiran_force_mock');
+      return false;
+    }
+    if (localStorage.getItem('ngasiran_force_mock') === 'true') {
+      return true;
+    }
+  }
+
+  // Fallback to env var: default to mock if VITE_USE_MOCK is not explicitly "false" or no API_URL
+  return (
+    import.meta.env.VITE_USE_MOCK === 'true' ||
+    import.meta.env.VITE_USE_MOCK === undefined ||
+    !API_URL
+  );
+}
+
+export const IS_MOCK_MODE = resolveIsMockMode();
+
+export function toggleForceMockMode(enable: boolean) {
+  if (typeof window === 'undefined') return;
+  if (enable) {
+    localStorage.setItem('ngasiran_force_mock', 'true');
+    localStorage.setItem('ngasiran_auth_token', 'mock-token-user-01');
+  } else {
+    localStorage.removeItem('ngasiran_force_mock');
+    localStorage.removeItem('ngasiran_auth_token');
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.delete('demo');
+  url.searchParams.delete('mock');
+  url.searchParams.delete('live');
+  window.location.href = url.pathname;
+}
 
 export async function apiRequest<T = any>(
   action: string,

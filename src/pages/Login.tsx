@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { DEMO_USERS } from '../api/mock';
+import { toggleForceMockMode } from '../api/client';
 import { UserRole } from '../types';
 import { Store, User, Lock, ArrowRight, Sparkles, Shield, UserCheck } from 'lucide-react';
 import { Button } from '../components/common/Button';
@@ -211,13 +212,23 @@ export const Login: React.FC = () => {
           )}
 
           {/* MOCK MODE DEMO LOGIN BUTTONS */}
-          {isMockMode && (
+          {isMockMode ? (
             <div className="pt-3 border-t-[2px] border-neutral-200">
-              <div className="flex items-center gap-1.5 mb-2 text-[#111111]">
-                <Sparkles size={14} className="text-[#2563EB]" />
-                <span className="font-display font-black text-xs uppercase tracking-wider">
-                  Quick Login Demo (Mock Mode)
-                </span>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5 text-[#111111]">
+                  <Sparkles size={14} className="text-[#2563EB]" />
+                  <span className="font-display font-black text-xs uppercase tracking-wider">
+                    Quick Login Demo (Mock Mode)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleForceMockMode(false)}
+                  className="text-[10px] font-bold text-neutral-500 hover:text-black underline cursor-pointer"
+                  title="Kembali ke mode database Google Sheets"
+                >
+                  Kembali ke Live
+                </button>
               </div>
               <p className="text-[11px] text-neutral-500 mb-2.5">
                 Klik salah satu akun di bawah untuk mencoba langsung dengan hak akses peran masing-masing:
@@ -289,6 +300,22 @@ export const Login: React.FC = () => {
                   </span>
                 </button>
               </div>
+            </div>
+          ) : (
+            <div className="pt-3 border-t-[2px] border-neutral-200 text-center">
+              <button
+                type="button"
+                onClick={() => toggleForceMockMode(true)}
+                className="w-full p-2.5 bg-[#FFFDF5] hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <Sparkles size={15} className="text-[#2563EB]" />
+                <span className="font-display font-black text-xs uppercase tracking-wider text-[#111111]">
+                  Coba Demo Instan (Mock Mode)
+                </span>
+              </button>
+              <p className="text-[10px] text-neutral-500 mt-1.5">
+                Eksplorasi seluruh fitur kasir, menu, stok, dan laporan tanpa perlu login spreadsheet.
+              </p>
             </div>
           )}
         </div>
