@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   CheckSquare,
   Square,
@@ -22,6 +23,7 @@ import {
   Moon,
   Sun,
   ShieldCheck,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../api/client';
@@ -37,6 +39,7 @@ import { Input } from '../components/common/Input';
 import { Chip } from '../components/common/Chip';
 
 export const ChecklistOperasional: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [categories, setCategories] = useState<ChecklistKategori[]>([]);
   const [tasks, setTasks] = useState<ChecklistTugas[]>([]);
@@ -216,21 +219,31 @@ export const ChecklistOperasional: React.FC = () => {
 
       {/* Header Banner */}
       <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
-              Fase 4: Standar Operasional Kafe
-            </span>
-            <span className="text-xs text-neutral-500 font-mono">
-              Audit Petugas
-            </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/lainnya')}
+            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            title="Kembali ke Lainnya"
+          >
+            <ArrowLeft size={20} strokeWidth={2.8} />
+          </button>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
+                Fase 4: Standar Operasional Kafe
+              </span>
+              <span className="text-xs text-neutral-500 font-mono">
+                Audit Petugas
+              </span>
+            </div>
+            <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#111111] mt-1">
+              Checklist Operasional
+            </h1>
+            <p className="text-xs text-neutral-600 mt-0.5">
+              Daftar periksa harian pembukaan kafe, sanitasi bar, dan penutupan resto.
+            </p>
           </div>
-          <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#111111] mt-1">
-            Checklist Operasional
-          </h1>
-          <p className="text-xs text-neutral-600 mt-0.5">
-            Daftar periksa harian pembukaan kafe, sanitasi bar, dan penutupan resto.
-          </p>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">

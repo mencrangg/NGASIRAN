@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Settings as SettingsIcon,
   Store,
@@ -16,6 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ShieldCheck,
+  ArrowLeft,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +28,7 @@ import { Input } from '../components/common/Input';
 import { Modal } from '../components/common/Modal';
 
 export const Settings: React.FC = () => {
+  const navigate = useNavigate();
   const { user, isOwner, canChangePin } = useAuth();
   const [settings, setSettings] = useState<Pengaturan>({
     nama_usaha: '',
@@ -171,14 +174,24 @@ export const Settings: React.FC = () => {
   return (
     <div className="flex-1 max-w-4xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
       {/* Page Title */}
-      <div>
-        <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
-          <SettingsIcon size={26} strokeWidth={2.5} />
-          <span>Pengaturan Usaha & Kasir</span>
-        </h2>
-        <p className="text-xs font-medium text-neutral-600 mt-0.5">
-          Atur profil kafe, konfigurasi pajak struk, printer bluetooth thermal, dan PIN otorisasi.
-        </p>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => navigate('/lainnya')}
+          className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+          title="Kembali ke Lainnya"
+        >
+          <ArrowLeft size={20} strokeWidth={2.8} />
+        </button>
+        <div>
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+            <SettingsIcon size={26} strokeWidth={2.5} />
+            <span>Pengaturan Usaha & Kasir</span>
+          </h2>
+          <p className="text-xs font-medium text-neutral-600 mt-0.5">
+            Atur profil kafe, konfigurasi pajak struk, printer bluetooth thermal, dan PIN otorisasi.
+          </p>
+        </div>
       </div>
 
       {saveSuccess && (

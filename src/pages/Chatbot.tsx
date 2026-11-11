@@ -6,6 +6,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Bot,
   Send,
@@ -28,6 +29,7 @@ import {
   MicOff,
   Copy,
   Check,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
@@ -51,6 +53,7 @@ const SUGGESTIONS = [
 ];
 
 export const Chatbot: React.FC = () => {
+  const navigate = useNavigate();
   const { user, tenant } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
@@ -273,8 +276,16 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
     <div className="flex-1 max-w-4xl mx-auto w-full h-[calc(100vh-60px)] flex flex-col p-2 sm:p-4 gap-3">
       {/* Top Header Card */}
       <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-3 sm:p-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[6px] bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-xl text-[#111111]">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/lainnya')}
+            className="w-9 h-9 sm:w-10 sm:h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            title="Kembali ke Lainnya"
+          >
+            <ArrowLeft size={18} strokeWidth={2.8} />
+          </button>
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[6px] bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-xl text-[#111111] shrink-0">
             <Bot size={22} strokeWidth={2.5} />
           </div>
           <div>

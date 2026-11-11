@@ -5,6 +5,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
   QrCode,
@@ -16,6 +17,7 @@ import {
   Settings,
   Plus,
   Minus,
+  ArrowLeft,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +31,7 @@ interface TableQrData {
 }
 
 export const QrMeja: React.FC = () => {
+  const navigate = useNavigate();
   const { tenant } = useAuth();
   const [tableCount, setTableCount] = useState<number>(10);
   const [tableQrs, setTableQrs] = useState<TableQrData[]>([]);
@@ -116,14 +119,24 @@ export const QrMeja: React.FC = () => {
     <div className="flex-1 max-w-6xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
       {/* Header & Print Control (Hidden when printing) */}
       <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
-        <div>
-          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
-            <QrCode size={26} strokeWidth={2.5} />
-            <span>Generator QR Code Meja</span>
-          </h2>
-          <p className="text-xs font-medium text-neutral-600 mt-0.5">
-            Cetak kartu meja berdesain Neo-Brutalist untuk pemesanan mandiri oleh pelanggan.
-          </p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/lainnya')}
+            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            title="Kembali ke Lainnya"
+          >
+            <ArrowLeft size={20} strokeWidth={2.8} />
+          </button>
+          <div>
+            <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+              <QrCode size={26} strokeWidth={2.5} />
+              <span>Generator QR Code Meja</span>
+            </h2>
+            <p className="text-xs font-medium text-neutral-600 mt-0.5">
+              Cetak kartu meja berdesain Neo-Brutalist untuk pemesanan mandiri oleh pelanggan.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
