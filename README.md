@@ -111,7 +111,7 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
 
 ```
 /
-├── apps-script/             # Kode Google Apps Script (Code.gs, Setup.gs, Auth.gs, ...)
+├── apps-script/             # Kode Google Apps Script (Code.gs, Setup.gs, Auth.gs, Chatbot.gs, ...)
 ├── public/
 │   └── manifest.json        # PWA Web App Manifest
 ├── src/
@@ -123,8 +123,10 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
 │   │   │   └── CategoryScroll.tsx  # Horizontal scroll dengan mouse drag, wheel, & arrow button (PC)
 │   │   └── layout/          # Header, BottomNav, AppLayout
 │   ├── context/
-│   │   └── AuthContext.tsx  # Multi-tenant Auth state & role checking
+│   │   ├── AuthContext.tsx  # Multi-tenant Auth state & role checking
+│   │   └── OrderNotificationContext.tsx # Polling pesanan baru, nada dering lonceng kasir & alert banner
 │   ├── lib/
+│   │   ├── notificationSound.ts # Web Audio API service bell chime & Web Notification API driver
 │   │   ├── bluetoothPrinter.ts # Web Bluetooth ESC/POS 58mm/80mm driver & fallback
 │   │   └── currency.ts      # formatRupiah (id-ID) & date formatting
 │   ├── pages/
@@ -132,14 +134,16 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
 │   │   ├── PaymentModal.tsx # Checkout modal, cash keypad, change calc, QRIS, Transfer
 │   │   ├── ReceiptModal.tsx # Struk kertas, Web Bluetooth ESC/POS print, PDF print
 │   │   ├── Orders.tsx       # Tab Aktif & Riwayat, Void & Refund dengan PIN Supervisor
-│   │   ├── MenuManagement.tsx # Tambah/edit menu, harga, status, icon emoji
+│   │   ├── MenuManagement.tsx # Tambah/edit menu, harga, status, icon emoji, & tambah kategori baru
 │   │   ├── StaffManagement.tsx # Kelola staff: tambah (nama, email, role, password), toggle aktif, hapus
-│   │   ├── Settings.tsx     # Profil kafe, pajak PB1, format struk, bluetooth, PIN
-│   │   ├── Lainnya.tsx      # Hub navigasi & roadmap fase
-│   │   └── ...              # Stok, Rekap, Laporan, Jadwal, Checklist, QrCustomer, QrMeja, Chatbot
+│   │   ├── JadwalShift.tsx  # Jadwal rotasi mingguan, master jam kerja shift, & tugas masak prep dapur
+│   │   ├── ChecklistOperasional.tsx # Checklist harian buka/tutup resto & tambah kategori checklist
+│   │   ├── Settings.tsx     # Profil kafe, pajak PB1, format struk, bluetooth, bel suara, PIN
+│   │   ├── Lainnya.tsx      # Hub navigasi & profil outlet
+│   │   └── ...              # Stok, Rekap, Laporan, QrCustomer, QrMeja, Chatbot
 │   ├── types/
-│   │   └── index.ts         # TypeScript models untuk semua 18 sheet tenant & master
-│   ├── App.tsx              # Router & layout entry point
+│   │   └── index.ts         # TypeScript models untuk semua sheet tenant & master
+│   ├── App.tsx              # Router, layout entry point, & notification provider
 │   ├── index.css            # Tailwind CSS & Neo-Brutalist tokens
 │   └── main.tsx
 ├── vercel.json              # Vercel SPA rewrite ke index.html
@@ -195,10 +199,24 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
     - Menghasilkan QR code offline beresolusi tinggi untuk setiap meja (1 s/d N meja).
     - Desain kartu tenda meja Neo-Brutalist siap cetak (`window.print()`).
     - Tombol salin link & tombol preview instan untuk uji coba di browser.
+  - **Notifikasi Pesanan Masuk Real-Time ke Perangkat Kasir**:
+    - **Nada Lonceng Kasir (Web Audio API)**: Suara bel layanan (*service chime ding*) yang disintesis native tanpa perlu file MP3 eksternal.
+    - **Notifikasi Sistem / Browser (Web Notification API)**: Pop-up notifikasi native di layar HP, tablet, atau PC kasir saat pesanan masuk, lengkap dengan nama pemesan, nomor meja, dan nominal.
+    - **Getar Haptic (Vibration API)**: HP atau tablet kasir bergetar otomatis saat menerima pesanan baru.
+    - **Banner Alert Kinetik Melayang**: Banner kuning Neo-Brutalist di bagian atas layar POS dengan tombol cepat *[Buka Pesanan]* menuju tab Orders.
+    - **Auto-Sync & Background Polling**: Pengecekan otomatis setiap 7 detik dan sinkronisasi instan antar-tab browser.
   - **Scroll Kategori Responsif** (`CategoryScroll`):
-    - Chip kategori menu dapat digeser horizontal di semua perangkat.
+    - Chip kategori menu & checklist dapat digeser horizontal di semua perangkat.
     - PC/Desktop: drag dengan mouse, scroll dengan mouse wheel, dan tombol panah kiri/kanan.
     - Mobile: swipe touch gesture native.
+  - **Manajemen Kategori & Master Terintegrasi**:
+    - Tambah Kategori Menu baru langsung dari modal tambah menu.
+    - Tambah Kategori Bahan Baku baru langsung dari halaman stok inventaris.
+    - Master Jam Kerja Shift: atur jam operasional shift kustom (Pagi, Middle, Malam, dll.) dan hapus shift nonaktif.
+    - Tambah Kategori Checklist baru langsung dari modal operasional.
+  - **Navigasi & UX Responsif**:
+    - Tombol *[Kembali]* konsisten di samping kiri judul pada seluruh sub-halaman *Lainnya*.
+    - Bottom navigation bar fixed responsif di mobile/tablet/desktop dengan proteksi area aman (`safe-area-inset-bottom`).
 
 - [x] **Fase 3 (Selesai)**:
   - **Rekap Penjualan** (dapat diakses oleh semua peran: Owner, Admin, Kasir):
