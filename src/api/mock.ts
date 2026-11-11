@@ -2307,6 +2307,97 @@ export async function handleMockAction(
       return { ok: true, data: { tanggal } };
     }
 
+    // -------------------------------------------------------------
+    // PHASE 5: CHATBOT (MOCK MODE CANNED ANSWERS)
+    // -------------------------------------------------------------
+    case 'chat': {
+      const { message } = payload || {};
+      const q = String(message || '').toLowerCase();
+      const userId = token ? token.split('-')[2] : '';
+      const user = DEMO_USERS.find((u) => u.id === userId) || DEMO_USERS[0];
+
+      // Role protection: Block financial/omzet data for Staff
+      if (
+        (q.includes('omzet') || q.includes('penjualan') || q.includes('laba') || q.includes('untung') || q.includes('keuangan')) &&
+        user.role === 'staff'
+      ) {
+        return {
+          ok: true,
+          data: {
+            reply: '⚠️ **Akses Ditolak**: Akun dengan peran **Staff Kasir** tidak diizinkan untuk melihat data omzet penjualan atau laporan keuangan. Informasi ini hanya dapat diakses oleh **Owner** dan **Admin**.',
+            tools_used: ['get_rekap_penjualan'],
+          },
+        };
+      }
+
+      // Financial query for Owner/Admin
+      if (q.includes('omzet') || q.includes('penjualan') || q.includes('laba') || q.includes('untung')) {
+        const orders = db.getOrders().filter((o) => o.status === 'selesai');
+        const total = orders.reduce((acc, o) => acc + (o.pembayaran?.total_bayar || o.total), 0);
+        const aov = orders.length > 0 ? Math.round(total / orders.length) : 0;
+        return {
+          ok: true,
+          data: {
+            reply: `📊 **Rekap Penjualan Hari Ini (Mock Mode)**:\n\n• **Total Omzet**: Rp ${total.toLocaleString('id-ID')}\n• **Transaksi Lunas**: ${orders.length} struk\n• **Rata-Rata Transaksi (AOV)**: Rp ${aov.toLocaleString('id-ID')}\n• **Status**: Data aktual dari simulasi kasir.`,
+            tools_used: ['get_rekap_penjualan'],
+          },
+        };
+      }
+
+      // Stock Query
+      if (q.includes('stok') && (q.includes('bahan') || q.includes('menipis') || q.includes('habis') || q.includes('gudang'))) {
+        const bahan = db.getBahan();
+        const low = bahan.filter((b) => b.stok_saat_ini <= b.batas_minimum);
+        return {
+          ok: true,
+          data: {
+            reply: low.length > 0
+              ? `⚠️ **Peringatan Stok Bahan Baku (Mock Mode)**:\n\n` +
+                low.map((b) => `• **${b.nama}**: Sisa **${b.stok_saat_ini} ${b.satuan}** (Batas min: ${b.batas_minimum} ${b.satuan}) — *${b.stok_saat_ini <= 0 ? 'HABIS' : 'MENIPIS'}*`).join('\n') +
+                `\n\n💡 *Disarankan segera melakukan restock bahan baku ke supplier.*`
+              : '✅ Seluruh stok bahan baku di gudang kafe saat ini berada dalam kondisi aman.',
+            tools_used: ['get_stok_bahan'],
+          },
+        };
+      }
+
+      // Menu / Sisa Porsi Query
+      if (q.includes('menu') || q.includes('porsi') || q.includes('terlaris') || q.includes('resep')) {
+        const menu = db.computeAllMenuStock();
+        return {
+          ok: true,
+          data: {
+            reply: `☕ **Ketersediaan Porsi Menu (Mock Mode)**:\n\n` +
+              menu.slice(0, 6).map((m) => `• **${m.nama}**: Sisa **${m.stok ?? 0} porsi** (Rp ${m.harga.toLocaleString('id-ID')}) — ${m.tersedia ? 'Tersedia' : 'Nonaktif'}`).join('\n') +
+              `\n\n*Porsi dihitung otomatis dari sisa stok bahan baku pembatas.*`,
+            tools_used: ['get_stok_menu'],
+          },
+        };
+      }
+
+      // Recent Orders Query
+      if (q.includes('order') || q.includes('pesanan') || q.includes('struk') || q.includes('transaksi')) {
+        const orders = db.getOrders().slice(0, 5);
+        return {
+          ok: true,
+          data: {
+            reply: `📋 **5 Pesanan Transaksi Terbaru (Mock Mode)**:\n\n` +
+              orders.map((o) => `• **Struk #${o.nomor_struk}** (${o.tipe.toUpperCase()} - Meja ${o.nomor_meja || '-'}): Rp ${o.total.toLocaleString('id-ID')} • *Status: ${o.status.toUpperCase()}*`).join('\n'),
+            tools_used: ['get_order_terbaru'],
+          },
+        };
+      }
+
+      // General fallback
+      return {
+        ok: true,
+        data: {
+          reply: `Halo! Saya adalah **NGASIRAN AI Assistant** (Mode Demo Mock) 🤖.\n\nSaya dapat membantu Anda mengecek:\n• *"Berapa omzet kasir hari ini?"*\n• *"Stok bahan apa saja yang menipis?"*\n• *"Berapa sisa porsi menu yang bisa dibuat?"*\n• *"Tampilkan pesanan transaksi terbaru."*\n\nSilakan tanyakan hal seputar operasional kafe Anda!`,
+          tools_used: [],
+        },
+      };
+    }
+
     default:
       return { ok: false, error: `Action '${action}' tidak dikenali di mock API.` };
   }

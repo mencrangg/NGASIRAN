@@ -39,9 +39,9 @@ import { Chip } from '../components/common/Chip';
 import {
   ChatMessage,
   ToolResult,
-  callGroqChatCompletion,
   executeSmartLocalAssistant,
 } from '../services/groqService';
+import { apiRequest } from '../api/client';
 
 const SUGGESTIONS = [
   { icon: '💰', text: 'Berapa total omzet kasir hari ini?' },
@@ -70,12 +70,19 @@ export const Chatbot: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedToolIds, setExpandedToolIds] = useState<Record<string, boolean>>({});
 
-  // Settings Modal State
+  // Scrub legacy keys from browser storage to ensure API key is NEVER stored locally
+  useEffect(() => {
+    localStorage.removeItem('ngasiran_groq_api_key');
+    localStorage.removeItem('ngasiran_groq_model');
+    localStorage.removeItem('ngasiran_use_local_ai');
+  }, []);
+
+  // Settings Modal State: choice between Asisten AI (Groq via backend) and Asisten Lokal
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [groqApiKey, setGroqApiKey] = useState(() => localStorage.getItem('ngasiran_groq_api_key') || '');
-  const [groqModel, setGroqModel] = useState(() => localStorage.getItem('ngasiran_groq_model') || 'llama-3.3-70b-versatile');
-  const [useLocalEngine, setUseLocalEngine] = useState(() => localStorage.getItem('ngasiran_use_local_ai') !== 'false');
-  const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [aiMode, setAiMode] = useState<'groq' | 'local'>(() => {
+    return localStorage.getItem('ngasiran_ai_mode') === 'local' ? 'local' : 'groq';
+  });
+  const [tempAiMode, setTempAiMode] = useState<'groq' | 'local'>(aiMode);
 
   // Speech Recognition support
   const [isListening, setIsListening] = useState(false);
@@ -168,39 +175,44 @@ export const Chatbot: React.FC = () => {
       let assistantReply = '';
       let toolResults: ToolResult[] = [];
 
-      // Determine whether to use Groq Cloud API or Smart Local AI Engine
-      if (!useLocalEngine && groqApiKey.trim()) {
-        // Construct system prompt and history for Groq
-        const systemPrompt = `Anda adalah "NGASIRAN AI Bot", asisten operasional kasir dan manajemen kafe/restoran untuk outlet "${tenant?.name || 'Kopi & Cerita'}" (${user?.name || 'Petugas'}).
-Gaya komunikasi: Ramah, profesional, ringkas, solutif, berbasis data nyata, dan menggunakan Bahasa Indonesia baku bercampur santun.
-Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu terlaris, sisa porsi, jadwal shift, checklist). Jangan menebak atau mengarang angka omzet/stok tanpa memanggil tool yang relevan!`;
-
-        const groqHistory = [
-          { role: 'system', content: systemPrompt },
-          ...messages.slice(-6).map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-          { role: 'user', content: messageContent },
-        ];
-
-        const groqRes = await callGroqChatCompletion(
-          groqApiKey,
-          groqModel,
-          groqHistory,
-          (toolCall) => {
-            setActiveToolName(toolCall.name);
-          }
-        );
-
-        assistantReply = groqRes.reply;
-        toolResults = groqRes.toolResults;
-      } else {
+      // Determine whether to use Groq Server-Side API or Smart Local AI Engine
+      if (aiMode === 'local') {
         // Use Built-in Smart Local AI Engine with intent parsing & tool calls
-        setActiveToolName('Menganalisis data...');
+        setActiveToolName('Menganalisis data (Asisten Lokal)...');
         const localRes = await executeSmartLocalAssistant(messageContent);
         assistantReply = localRes.reply;
         toolResults = localRes.toolResults;
+      } else {
+        // Send user's message to Apps Script action "chat" (Server-side tool calling)
+        setActiveToolName('Menghubungi Asisten AI Server...');
+        const historyPayload = messages.slice(-8).map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
+
+        const res = await apiRequest('chat', {
+          message: messageContent,
+          history: historyPayload,
+        });
+
+        if (!res.ok) {
+          const errText = res.error || 'Gagal memproses pesan.';
+          if (errText.includes('GROQ_API_KEY')) {
+            assistantReply = `⚠️ **Kunci API Groq Belum Dikonfigurasi di Server Backend**\n\n${errText}\n\n💡 **Petunjuk Pengaturan (Owner/Admin)**:\n1. Buka editor Google Apps Script backend Anda.\n2. Buka menu **Project Settings** (ikon gerigi) > **Script Properties**.\n3. Tambahkan properti **GROQ_API_KEY** dengan nilai Kunci API Groq Anda.\n4. *(Opsional)* Tambahkan properti **GROQ_MODEL** (default: \`openai/gpt-oss-120b\`).\n\n*Anda juga dapat beralih ke mode **Asisten Lokal** melalui tombol Konfigurasi di kanan atas.*`;
+          } else {
+            assistantReply = `⚠️ Terjadi kendala dari AI Assistant di server:\n\n${errText}\n\n*Tip: Anda juga dapat beralih ke mode Asisten Lokal melalui tombol Konfigurasi di atas.*`;
+          }
+        } else {
+          assistantReply = res.data?.reply || 'Tidak ada balasan dari asisten.';
+          if (res.data?.tools_used && res.data.tools_used.length > 0) {
+            toolResults = res.data.tools_used.map((tName: string) => ({
+              toolCallId: `tool-${Date.now()}-${tName}`,
+              name: tName,
+              result: {},
+              summary: `Tool dieksekusi di server: ${tName}`,
+            }));
+          }
+        }
       }
 
       const botMessage: ChatMessage = {
@@ -216,7 +228,7 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
       const errorMessage: ChatMessage = {
         id: `msg-err-${Date.now()}`,
         role: 'assistant',
-        content: `⚠️ Terjadi kendala saat menghubungi AI Assistant:\n\n${err.message || 'Koneksi gagal.'}\n\n*Tip: Anda dapat beralih ke Smart Local Engine di menu Pengaturan API.*`,
+        content: `⚠️ Terjadi kendala saat menghubungi AI Assistant:\n\n${err.message || 'Koneksi gagal.'}\n\n*Tip: Anda dapat beralih ke mode Asisten Lokal di menu Konfigurasi.*`,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -233,33 +245,16 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
     }
   };
 
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    localStorage.setItem('ngasiran_groq_api_key', groqApiKey.trim());
-    localStorage.setItem('ngasiran_groq_model', groqModel);
-    localStorage.setItem('ngasiran_use_local_ai', String(useLocalEngine));
-    setIsSettingsModalOpen(false);
+  const handleOpenSettings = () => {
+    setTempAiMode(aiMode);
+    setIsSettingsModalOpen(true);
   };
 
-  const handleTestGroqConnection = async () => {
-    if (!groqApiKey.trim()) {
-      setTestResult({ ok: false, msg: 'Masukkan Kunci API Groq terlebih dahulu.' });
-      return;
-    }
-
-    setTestResult(null);
-    try {
-      const res = await fetch('https://api.groq.com/openai/v1/models', {
-        headers: { Authorization: `Bearer ${groqApiKey.trim()}` },
-      });
-      if (res.ok) {
-        setTestResult({ ok: true, msg: 'Koneksi ke Groq Cloud API Berhasil! Model Llama siap dipakai.' });
-      } else {
-        setTestResult({ ok: false, msg: `Gagal: Kunci API tidak valid (${res.status}).` });
-      }
-    } catch (e: any) {
-      setTestResult({ ok: false, msg: `Gagal koneksi: ${e.message}` });
-    }
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAiMode(tempAiMode);
+    localStorage.setItem('ngasiran_ai_mode', tempAiMode);
+    setIsSettingsModalOpen(false);
   };
 
   const toggleExpandTool = (toolId: string) => {
@@ -300,9 +295,9 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
             <p className="text-[11px] text-neutral-500 font-mono flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
               <span>
-                {useLocalEngine || !groqApiKey
-                  ? 'Mode: Smart Local Engine (Tool Calling POS)'
-                  : `Groq: ${groqModel}`}
+                {aiMode === 'local'
+                  ? 'Mode: Asisten Lokal (Offline Fallback)'
+                  : 'Mode: Asisten AI (Groq Server)'}
               </span>
             </p>
           </div>
@@ -311,9 +306,9 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setIsSettingsModalOpen(true)}
+            onClick={handleOpenSettings}
             className="px-2.5 py-1.5 bg-[#FFFDF5] hover:bg-neutral-100 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-bold text-xs uppercase flex items-center gap-1 text-[#111111] transition-transform active:translate-x-0.5 active:translate-y-0.5"
-            title="Konfigurasi Groq API Key & Model"
+            title="Pilih Mesin Asisten AI"
           >
             <Key size={14} />
             <span className="hidden sm:inline">Konfigurasi</span>
@@ -514,106 +509,83 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
       </form>
 
       {/* ============================================================== */}
-      {/* MODAL: PENGATURAN GROQ API & MODEL                             */}
+      {/* MODAL: PILIHAN MESIN ASISTEN                                   */}
       {/* ============================================================== */}
       <Modal
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
-        title="Konfigurasi Groq AI Assistant"
+        title="Pilihan Mesin Asisten"
+        maxWidth="md"
       >
         <form onSubmit={handleSaveSettings} className="space-y-4">
-          <div className="bg-[#FFFDF5] p-3 rounded-[8px] border-[1.5px] border-[#111111] space-y-2">
-            <span className="font-display font-black text-xs uppercase text-[#111111] block">
-              Pilihan Mesin AI:
-            </span>
-            <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-2 text-xs font-bold text-[#111111] cursor-pointer">
-                <input
-                  type="radio"
-                  name="engine"
-                  checked={useLocalEngine}
-                  onChange={() => setUseLocalEngine(true)}
-                  className="accent-[#2563EB]"
-                />
-                <span>Smart Local AI Engine (Gratis, Cepat, Tanpa API Key)</span>
-              </label>
-              <label className="flex items-center gap-2 text-xs font-bold text-[#111111] cursor-pointer">
-                <input
-                  type="radio"
-                  name="engine"
-                  checked={!useLocalEngine}
-                  onChange={() => setUseLocalEngine(false)}
-                  className="accent-[#2563EB]"
-                />
-                <span>Groq Cloud API (Llama 3.3 70B Versatile dengan Function Calling)</span>
-              </label>
-            </div>
-          </div>
+          <p className="text-xs text-neutral-600">
+            Pilih mesin yang digunakan untuk memproses percakapan dan pertanyaan operasional POS:
+          </p>
 
-          {!useLocalEngine && (
-            <div className="space-y-3 pt-1">
-              <div>
-                <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-                  Kunci API Groq (Groq API Key)
-                </label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxx"
-                    value={groqApiKey}
-                    onChange={(e) => setGroqApiKey(e.target.value)}
-                    className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono font-bold text-[#111111] focus:bg-[#FFFDF5] focus:outline-none"
-                  />
+          <div className="space-y-3">
+            {/* Opsi 1: Asisten AI (Groq) */}
+            <label
+              className={`p-3.5 rounded-[8px] border-[2px] border-[#111111] flex items-start gap-3 cursor-pointer transition-all ${
+                tempAiMode === 'groq'
+                  ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]'
+                  : 'bg-white hover:bg-neutral-50 shadow-[1px_1px_0_#111111]'
+              }`}
+            >
+              <input
+                type="radio"
+                name="aiEngineChoice"
+                checked={tempAiMode === 'groq'}
+                onChange={() => setTempAiMode('groq')}
+                className="mt-0.5 accent-[#2563EB]"
+              />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-display font-black text-xs uppercase tracking-tight text-[#111111]">
+                    Asisten AI (Groq)
+                  </span>
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-[#2563EB] text-white rounded">
+                    Rekomendasi
+                  </span>
                 </div>
-                <p className="text-[10px] text-neutral-500 mt-1">
-                  Dapatkan kunci API gratis di{' '}
-                  <a
-                    href="https://console.groq.com/keys"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#2563EB] font-bold underline inline-flex items-center gap-0.5"
-                  >
-                    console.groq.com <ExternalLink size={10} />
-                  </a>
+                <p className="text-xs text-neutral-700 leading-relaxed">
+                  Memproses pertanyaan melalui server backend dengan integrasi model AI Groq dan tool calling otomatis (stok bahan, sisa porsi menu, rekap omzet, dan pesanan terbaru).
+                </p>
+                <p className="text-[11px] text-neutral-500 font-mono">
+                  🔒 Kunci API tersimpan aman di server Google Apps Script (tidak pernah masuk ke browser).
                 </p>
               </div>
+            </label>
 
-              <div>
-                <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-                  Model AI Groq
-                </label>
-                <select
-                  value={groqModel}
-                  onChange={(e) => setGroqModel(e.target.value)}
-                  className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-bold text-[#111111] focus:bg-[#FFFDF5] focus:outline-none"
-                >
-                  <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Rekomendasi Terbaik)</option>
-                  <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Super Cepat)</option>
-                  <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
-                </select>
+            {/* Opsi 2: Asisten Lokal */}
+            <label
+              className={`p-3.5 rounded-[8px] border-[2px] border-[#111111] flex items-start gap-3 cursor-pointer transition-all ${
+                tempAiMode === 'local'
+                  ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]'
+                  : 'bg-white hover:bg-neutral-50 shadow-[1px_1px_0_#111111]'
+              }`}
+            >
+              <input
+                type="radio"
+                name="aiEngineChoice"
+                checked={tempAiMode === 'local'}
+                onChange={() => setTempAiMode('local')}
+                className="mt-0.5 accent-[#2563EB]"
+              />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-display font-black text-xs uppercase tracking-tight text-[#111111]">
+                    Asisten Lokal
+                  </span>
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-[#A3E635] text-[#111111] border border-[#111111] rounded">
+                    Offline Fallback
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-700 leading-relaxed">
+                  Berjalan 100% mandiri di dalam browser menggunakan analisis intent lokal. Cocok jika server belum memiliki kunci API atau perangkat sedang offline.
+                </p>
               </div>
-
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={handleTestGroqConnection}
-                  className="text-xs font-bold text-[#2563EB] hover:underline flex items-center gap-1"
-                >
-                  <Sparkles size={13} />
-                  <span>Uji Koneksi Kunci API</span>
-                </button>
-                {testResult && (
-                  <p
-                    className={`text-xs mt-1 font-bold ${
-                      testResult.ok ? 'text-[#16A34A]' : 'text-[#BA1A1A]'
-                    }`}
-                  >
-                    {testResult.msg}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
+            </label>
+          </div>
 
           <div className="pt-3 border-t border-neutral-200 flex items-center justify-end gap-2">
             <Button
@@ -627,6 +599,12 @@ Gunakan tools yang tersedia untuk mengambil data aktual (omzet, stok bahan, menu
               type="submit"
               variant="primary"
               className="font-black bg-[#FFE600]"
+            >
+              Simpan Pilihan
+            </Button>
+          </div>
+        </form>
+      </Modal>
             >
               Simpan Pengaturan
             </Button>

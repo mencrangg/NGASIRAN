@@ -21,6 +21,11 @@ Aplikasi NGASIRAN dirancang dengan arsitektur **Pure Client-Side SPA** (Vite + R
    - `Finance.gs`
    - `StaffAndOps.gs`
    - `Settings.gs`
+   - `Chatbot.gs`
+
+> **Konfigurasi AI Chatbot (Groq)**: Buka **Project Settings** (ikon gerigi) > **Script Properties**, lalu tambahkan properti:
+> - `GROQ_API_KEY`: Kunci API Groq Anda (`gsk_...`)
+> - `GROQ_MODEL`: *(Opsional)* Default: `openai/gpt-oss-120b` (atau model Groq lainnya seperti `llama-3.3-70b-versatile`). Kunci API 100% aman tersimpan di server dan tidak pernah terekspos ke browser pengguna.
 
 ### Langkah 2: Jalankan Initial Database Setup
 1. Pada dropdown fungsi di editor Apps Script, pilih fungsi `initialSetupMaster`.
@@ -234,19 +239,18 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
   - Backend GAS: `StaffAndOps.gs` — mapping kolom Users sheet yang benar, dukungan update password, dan penggunaan `getTenantSpreadsheet()`.
 
 - [x] **Fase 5 (Selesai)**:
-  - **AI Chatbot Assistant Groq dengan Real Tool Calling** (`/chatbot`):
+  - **Secure Server-Side AI Chatbot Assistant Groq dengan Real Tool Calling** (`/chatbot`):
     - Antarmuka percakapan modern bergaya Neo-Brutalist Kinetic POS dengan gelembung chat kuning/putih, avatar bot `NG! BOT`, dan stempel waktu.
-    - Integrasi **Groq Cloud API** (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `mixtral-8x7b-32768`) dengan dukungan *Function / Tool Calling* standar OpenAI.
-    - **6 Real-time Function Tools** yang terhubung langsung ke database dan API POS:
-      1. `cek_stok_bahan(nama_bahan, hanya_menipis)`: Deteksi stok bahan baku gudang, peringatan menipis, atau stok minus.
-      2. `cek_omzet_penjualan(periode)`: Menghitung total omzet, transaksi lunas, AOV, dan distribusi metode bayar (Tunai, QRIS, Transfer).
-      3. `cek_menu_terlaris(periode, limit)`: Ranking Best Sellers berdasarkan volume porsi dan omzet.
-      4. `cek_stok_menu_porsi(nama_menu)`: Kalkulasi sisa porsi menu yang dapat dibuat berdasarkan formula resep komposisi dan bahan pembatas.
-      5. `cek_jadwal_shift(hari)`: Menampilkan staff yang bertugas shift kasir/barista dan instruksi tugas masak dapur.
-      6. `cek_checklist_operasional(kategori)`: Audit real-time status checklist buka/tutup resto beserta nama petugas yang mencentang.
-    - **Visual Tool Cards**: Tampilan transparan yang memvisualisasikan eksekusi tool di dalam chat stream, lengkap dengan ringkasan status dan tombol ekspansi data JSON.
-    - **Smart Local AI Engine (Zero-Config Fallback)**: Berjalan 100% mulus tanpa perlu memasukkan API Key di awal menggunakan pengenal niat (*intent parser*) lokal yang memanggil tool yang sama.
-    - **Pengaturan API & Model**: Modal konfigurasi untuk memasukkan Groq API Key pribadi (`gsk_...`), pemilihan model, dan uji koneksi satu klik.
+    - **100% Keamanan Kunci API**: Kunci API Groq disimpan secara aman di backend Google Apps Script (`Script Properties`), tidak pernah disimpan di browser, localStorage, atau state frontend.
+    - Integrasi **Groq Cloud API** via backend GAS (`UrlFetchApp`) dengan model default `openai/gpt-oss-120b` (dapat dikustomisasi via `GROQ_MODEL`).
+    - **Proteksi Hak Akses (RBAC)**: Data keuangan dan omzet penjualan (`get_rekap_penjualan`) diblokir otomatis untuk peran Staff Kasir, hanya dapat diakses oleh Owner dan Admin.
+    - **Read-Only Tool Calling**:
+      1. `get_stok_bahan`: Cek sisa stok bahan baku gudang/dapur dan status menipis/habis.
+      2. `get_stok_menu`: Cek ketersediaan porsi menu, harga, dan status aktif.
+      3. `get_rekap_penjualan`: Cek omzet, transaksi lunas, dan AOV (khusus Owner & Admin).
+      4. `get_order_terbaru`: Cek daftar transaksi pesanan terbaru di kasir/meja.
+    - **Smart Local Engine (Offline Fallback)**: Berjalan 100% mulus di browser tanpa perlu server eksternal saat offline.
+    - **Pilihan Mesin Fleksibel**: Pengguna dapat beralih antara "Asisten AI (Groq)" dan "Asisten Lokal" dalam satu klik via modal Konfigurasi.
     - **Perekam Suara (Speech-to-Text)**: Tombol mikrofon Web Speech API untuk berbicara langsung dengan asisten kasir.
     - **Akses Cepat 1-Klik**: Tombol kuning `AI Bot` di header navigasi atas untuk membuka asisten dari halaman mana pun.
 

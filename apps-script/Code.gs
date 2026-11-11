@@ -142,6 +142,10 @@ function doPost(e) {
       case "toggle_checklist_task":
         return jsonResponse(toggleChecklistTaskAction(session, payload));
 
+      // Phase 5: Secure Server-Side AI Chatbot Endpoint
+      case "chat":
+        return jsonResponse(chatAction(session, payload));
+
       default:
         return jsonResponse({ ok: false, error: "Unknown action: " + action });
     }
