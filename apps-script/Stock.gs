@@ -244,3 +244,26 @@ function saveKomposisiAction(session, payload) {
     lock.releaseLock();
   }
 }
+
+function saveKategoriBahanAction(session, payload) {
+  if (session.role === "staff") {
+    return { ok: false, error: "Hanya Owner dan Admin yang dapat menambah kategori bahan." };
+  }
+
+  var nama = payload && payload.nama ? payload.nama.toString().trim() : "";
+  if (!nama) {
+    return { ok: false, error: "Nama kategori bahan wajib diisi." };
+  }
+
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var katSheet = ss.getSheetByName("KategoriBahan");
+  if (!katSheet) {
+    katSheet = ss.insertSheet("KategoriBahan");
+    katSheet.appendRow(["id", "nama"]);
+  }
+
+  var id = "kb-" + Utilities.getUuid().substring(0, 8);
+  katSheet.appendRow([id, nama]);
+
+  return { ok: true, data: { category: { id: id, nama: nama } } };
+}

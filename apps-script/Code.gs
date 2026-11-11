@@ -69,6 +69,8 @@ function doPost(e) {
         return jsonResponse(saveMenuItemAction(session, payload));
       case "delete_menu_item":
         return jsonResponse(deleteMenuItemAction(session, payload));
+      case "save_kategori_menu":
+        return jsonResponse(saveKategoriMenuAction(session, payload));
 
       // Phase 2: Stock & Recipe Endpoints
       case "get_stok_bahan":
@@ -77,6 +79,8 @@ function doPost(e) {
         return jsonResponse(saveBahanAction(session, payload));
       case "delete_bahan":
         return jsonResponse(deleteBahanAction(session, payload));
+      case "save_kategori_bahan":
+        return jsonResponse(saveKategoriBahanAction(session, payload));
       case "adjust_stok_bahan":
         return jsonResponse(adjustStokBahanAction(session, payload));
       case "save_komposisi":
@@ -115,6 +119,10 @@ function doPost(e) {
         return jsonResponse(deleteStaffAction(session, payload));
       case "get_jadwal_data":
         return jsonResponse(getJadwalDataAction(session));
+      case "save_shift":
+        return jsonResponse(saveShiftAction(session, payload));
+      case "delete_shift":
+        return jsonResponse(deleteShiftAction(session, payload));
       case "save_jadwal_item":
         return jsonResponse(saveJadwalItemAction(session, payload));
       case "delete_jadwal_item":
@@ -125,6 +133,12 @@ function doPost(e) {
         return jsonResponse(deleteTugasMasakAction(session, payload));
       case "get_checklist_data":
         return jsonResponse(getChecklistDataAction(session, payload));
+      case "save_checklist_kategori":
+        return jsonResponse(saveChecklistKategoriAction(session, payload));
+      case "save_checklist_task":
+        return jsonResponse(saveChecklistTaskAction(session, payload));
+      case "delete_checklist_task":
+        return jsonResponse(deleteChecklistTaskAction(session, payload));
       case "toggle_checklist_task":
         return jsonResponse(toggleChecklistTaskAction(session, payload));
 

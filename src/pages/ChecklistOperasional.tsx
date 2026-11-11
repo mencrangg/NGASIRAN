@@ -37,6 +37,7 @@ import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { Input } from '../components/common/Input';
 import { Chip } from '../components/common/Chip';
+import { CategoryScroll } from '../components/common/CategoryScroll';
 
 export const ChecklistOperasional: React.FC = () => {
   const navigate = useNavigate();
@@ -55,6 +56,11 @@ export const ChecklistOperasional: React.FC = () => {
   const [newTaskJudul, setNewTaskJudul] = useState('');
   const [newTaskCatId, setNewTaskCatId] = useState('');
   const [isSubmittingTask, setIsSubmittingTask] = useState(false);
+
+  // Category Modal
+  const [isAddCatModalOpen, setIsAddCatModalOpen] = useState(false);
+  const [newCatNama, setNewCatNama] = useState('');
+  const [isSubmittingCat, setIsSubmittingCat] = useState(false);
 
   const isOwnerOrAdmin = user?.role === 'owner' || user?.role === 'admin';
 
@@ -158,6 +164,39 @@ export const ChecklistOperasional: React.FC = () => {
     }
   };
 
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatNama.trim()) {
+      alert('Nama kategori checklist wajib diisi.');
+      return;
+    }
+
+    setIsSubmittingCat(true);
+    try {
+      const res: ApiResponse<{ category: ChecklistKategori }> = await apiRequest(
+        'save_checklist_kategori',
+        { nama: newCatNama.trim() }
+      );
+
+      if (res.ok && res.data) {
+        showToast('Kategori checklist berhasil dibuat!');
+        setNewCatNama('');
+        setIsAddCatModalOpen(false);
+        await fetchChecklist();
+        if (res.data.category?.id) {
+          setActiveCatId(res.data.category.id);
+          setNewTaskCatId(res.data.category.id);
+        }
+      } else {
+        alert(res.error || 'Gagal menyimpan kategori checklist.');
+      }
+    } catch (err: any) {
+      alert(err.message || 'Terjadi kesalahan sistem.');
+    } finally {
+      setIsSubmittingCat(false);
+    }
+  };
+
   // Delete task definition
   const handleDeleteTask = async (taskId: string) => {
     if (!confirm('Hapus butir tugas checklist ini?')) return;
@@ -246,17 +285,28 @@ export const ChecklistOperasional: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {isOwnerOrAdmin && (
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => setIsAddTaskModalOpen(true)}
-              leftIcon={<Plus size={16} />}
-              className="font-black text-xs bg-[#FFE600] w-full sm:w-auto"
-            >
-              + Butir Checklist
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setIsAddCatModalOpen(true)}
+                leftIcon={<Plus size={16} />}
+                className="font-bold text-xs w-full sm:w-auto"
+              >
+                + Kategori Checklist
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => setIsAddTaskModalOpen(true)}
+                leftIcon={<Plus size={16} />}
+                className="font-black text-xs bg-[#FFE600] w-full sm:w-auto"
+              >
+                + Butir Checklist
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -317,8 +367,8 @@ export const ChecklistOperasional: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Filter Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      {/* Category Filter Chips with PC Arrow Buttons & Drag/Wheel Scroll */}
+      <CategoryScroll>
         <Chip
           label="Semua Tugas"
           active={activeCatId === 'all'}
@@ -342,7 +392,17 @@ export const ChecklistOperasional: React.FC = () => {
             />
           );
         })}
-      </div>
+
+        {isOwnerOrAdmin && (
+          <button
+            type="button"
+            onClick={() => setIsAddCatModalOpen(true)}
+            className="h-9 px-3 rounded-full border-[1.5px] border-dashed border-[#111111] bg-white text-xs font-bold font-display uppercase tracking-wider text-[#111111] hover:bg-[#FFE600] whitespace-nowrap cursor-pointer transition-colors shrink-0"
+          >
+            + Kategori
+          </button>
+        )}
+      </CategoryScroll>
 
       {/* Checklist Task Cards */}
       {isLoading ? (
@@ -445,9 +505,19 @@ export const ChecklistOperasional: React.FC = () => {
       >
         <form onSubmit={handleSaveTask} className="space-y-4">
           <div>
-            <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-              Kategori Operasional
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-display font-bold uppercase text-[#111111]">
+                Kategori Operasional
+              </label>
+              <button
+                type="button"
+                onClick={() => setIsAddCatModalOpen(true)}
+                className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"
+              >
+                <Plus size={12} />
+                <span>Kategori Baru</span>
+              </button>
+            </div>
             <select
               value={newTaskCatId}
               onChange={(e) => setNewTaskCatId(e.target.value)}
@@ -486,6 +556,43 @@ export const ChecklistOperasional: React.FC = () => {
               className="font-black bg-[#FFE600]"
             >
               {isSubmittingTask ? 'Menyimpan...' : 'Simpan Butir Checklist'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* MODAL: TAMBAH KATEGORI CHECKLIST */}
+      <Modal
+        isOpen={isAddCatModalOpen}
+        onClose={() => setIsAddCatModalOpen(false)}
+        title="Tambah Kategori Checklist"
+        maxWidth="sm"
+      >
+        <form onSubmit={handleSaveCategory} className="space-y-4">
+          <Input
+            label="Nama Kategori Checklist"
+            placeholder="Contoh: Barista Opening, Dapur & Sanitasi, Closing Kasir"
+            value={newCatNama}
+            onChange={(e) => setNewCatNama(e.target.value)}
+            required
+            autoFocus
+          />
+
+          <div className="pt-2 flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsAddCatModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isSubmittingCat}
+              className="font-black bg-[#FFE600]"
+            >
+              {isSubmittingCat ? 'Menyimpan...' : 'Simpan Kategori'}
             </Button>
           </div>
         </form>

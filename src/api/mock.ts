@@ -1246,6 +1246,22 @@ export async function handleMockAction(
       return { ok: true, data: { id } };
     }
 
+    case 'save_kategori_menu':
+    case 'save_category': {
+      const { nama } = payload || {};
+      if (!nama || !nama.trim()) {
+        return { ok: false, error: 'Nama kategori menu wajib diisi.' };
+      }
+      const cats = db.getCategories();
+      const newCat: KategoriMenu = {
+        id: `cat-${Date.now()}`,
+        nama: nama.trim(),
+        urutan: cats.length + 1,
+      };
+      db.saveCategories([...cats, newCat]);
+      return { ok: true, data: { category: newCat, categories: db.getCategories() } };
+    }
+
     // -------------------------------------------------------------
     // PHASE 2: STOK BAHAN & KOMPOSISI
     // -------------------------------------------------------------
@@ -2085,6 +2101,13 @@ export async function handleMockAction(
       return { ok: true, data: { shift: shiftItem } };
     }
 
+    case 'delete_shift': {
+      const { id } = payload || {};
+      const shifts = db.getShifts().filter((s) => s.id !== id);
+      db.saveShifts(shifts);
+      return { ok: true, data: { id } };
+    }
+
     case 'save_jadwal_item': {
       const item: Partial<JadwalMinggu> = payload?.jadwal;
       if (!item || !item.hari || !item.shift_id || !item.user_id) {
@@ -2252,6 +2275,27 @@ export async function handleMockAction(
       const { id } = payload || {};
       const tasks = db.getChecklistTugas().filter((t) => t.id !== id);
       db.saveChecklistTugas(tasks);
+      return { ok: true, data: { id } };
+    }
+
+    case 'save_checklist_kategori': {
+      const { nama } = payload || {};
+      if (!nama || !nama.trim()) {
+        return { ok: false, error: 'Nama kategori checklist wajib diisi.' };
+      }
+      const cats = db.getChecklistKategori();
+      const newCat: ChecklistKategori = {
+        id: `chk-cat-${Date.now()}`,
+        nama: nama.trim(),
+      };
+      db.saveChecklistKategori([...cats, newCat]);
+      return { ok: true, data: { category: newCat, categories: db.getChecklistKategori() } };
+    }
+
+    case 'delete_checklist_kategori': {
+      const { id } = payload || {};
+      const cats = db.getChecklistKategori().filter((c) => c.id !== id);
+      db.saveChecklistKategori(cats);
       return { ok: true, data: { id } };
     }
 

@@ -108,3 +108,27 @@ function deleteMenuItemAction(session, payload) {
 
   return { ok: false, error: "Menu tidak ditemukan" };
 }
+
+function saveKategoriMenuAction(session, payload) {
+  if (session.role === "staff") {
+    return { ok: false, error: "Akses ditolak: Hanya Owner dan Admin yang dapat menambah kategori." };
+  }
+
+  var nama = payload && payload.nama ? payload.nama.toString().trim() : "";
+  if (!nama) {
+    return { ok: false, error: "Nama kategori menu wajib diisi." };
+  }
+
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var katSheet = ss.getSheetByName("KategoriMenu");
+  if (!katSheet) {
+    katSheet = ss.insertSheet("KategoriMenu");
+    katSheet.appendRow(["id", "nama", "urutan"]);
+  }
+
+  var id = "cat-" + Utilities.getUuid().substring(0, 8);
+  var urutan = katSheet.getLastRow();
+  katSheet.appendRow([id, nama, urutan]);
+
+  return { ok: true, data: { category: { id: id, nama: nama, urutan: urutan } } };
+}

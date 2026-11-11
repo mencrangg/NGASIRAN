@@ -245,6 +245,22 @@ export const JadwalShift: React.FC = () => {
     }
   };
 
+  const handleDeleteShift = async (shiftId: string, shiftName: string) => {
+    if (confirm(`Hapus master shift "${shiftName}"?`)) {
+      try {
+        const res = await apiRequest('delete_shift', { id: shiftId });
+        if (res.ok) {
+          showToast('Master shift berhasil dihapus!');
+          fetchData();
+        } else {
+          alert(res.error || 'Gagal menghapus shift.');
+        }
+      } catch (err: any) {
+        alert(err.message || 'Error hapus shift.');
+      }
+    }
+  };
+
   // Filtered schedules for selected day
   const currentDayJadwal = useMemo(() => {
     return jadwalList.filter((j) => j.hari === selectedDay);
@@ -294,8 +310,21 @@ export const JadwalShift: React.FC = () => {
           </div>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex bg-[#FFFDF5] p-1.5 rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          {isOwnerOrAdmin && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsShiftModalOpen(true)}
+              leftIcon={<Clock size={16} strokeWidth={2.5} />}
+              className="text-xs font-bold w-full sm:w-auto"
+            >
+              + Master Jam Shift
+            </Button>
+          )}
+
+          {/* Tab Switcher */}
+          <div className="flex bg-[#FFFDF5] p-1.5 rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('shift')}
@@ -614,9 +643,21 @@ export const JadwalShift: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-              Pilihan Shift
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-display font-bold uppercase text-[#111111]">
+                Pilihan Shift
+              </label>
+              {isOwnerOrAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setIsShiftModalOpen(true)}
+                  className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"
+                >
+                  <Plus size={12} />
+                  <span>Master Jam Shift</span>
+                </button>
+              )}
+            </div>
             <select
               value={jadwalShiftId}
               onChange={(e) => setJadwalShiftId(e.target.value)}
@@ -762,60 +803,98 @@ export const JadwalShift: React.FC = () => {
         onClose={() => setIsShiftModalOpen(false)}
         title="Master Jam Kerja Shift"
       >
-        <form onSubmit={handleSaveShiftDef} className="space-y-4">
-          <Input
-            label="Nama Shift"
-            placeholder="Contoh: Shift Pagi (Opening), Shift Sore (Closing)"
-            value={shiftNama}
-            onChange={(e) => setShiftNama(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-                Jam Mulai
-              </label>
-              <input
-                type="time"
-                value={shiftMulai}
-                onChange={(e) => setShiftMulai(e.target.value)}
-                required
-                className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono font-bold"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
-                Jam Selesai
-              </label>
-              <input
-                type="time"
-                value={shiftSelesai}
-                onChange={(e) => setShiftSelesai(e.target.value)}
-                required
-                className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono font-bold"
-              />
+        <div className="space-y-4">
+          <div>
+            <h4 className="text-xs font-display font-black uppercase tracking-wider text-[#111111] mb-2 flex items-center justify-between">
+              <span>Daftar Shift Aktif ({shifts.length})</span>
+            </h4>
+            <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+              {shifts.map((s) => (
+                <div
+                  key={s.id}
+                  className="bg-[#FFFDF5] p-2.5 rounded-[6px] border-[1.5px] border-[#111111] shadow-[1.5px_1.5px_0_#111111] flex items-center justify-between gap-2"
+                >
+                  <div>
+                    <p className="font-display font-bold text-xs text-[#111111]">{s.nama}</p>
+                    <p className="text-[11px] font-mono font-bold text-[#2563EB]">
+                      {s.jam_mulai} - {s.jam_selesai}
+                    </p>
+                  </div>
+                  {shifts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteShift(s.id, s.nama)}
+                      className="p-1.5 text-neutral-400 hover:text-[#BA1A1A] hover:bg-red-50 rounded cursor-pointer transition-colors"
+                      title="Hapus master shift"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsShiftModalOpen(false)}
-            >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              className="font-black bg-[#FFE600]"
-            >
-              Simpan Shift Baru
-            </Button>
+          <div className="border-t-[2px] border-neutral-200 pt-3">
+            <h4 className="text-xs font-display font-black uppercase tracking-wider text-[#111111] mb-2">
+              + Tambah Master Shift Baru
+            </h4>
+            <form onSubmit={handleSaveShiftDef} className="space-y-3">
+              <Input
+                label="Nama Shift"
+                placeholder="Contoh: Shift Pagi (Opening), Shift Sore (Closing)"
+                value={shiftNama}
+                onChange={(e) => setShiftNama(e.target.value)}
+                required
+                autoFocus
+              />
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
+                    Jam Mulai
+                  </label>
+                  <input
+                    type="time"
+                    value={shiftMulai}
+                    onChange={(e) => setShiftMulai(e.target.value)}
+                    required
+                    className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
+                    Jam Selesai
+                  </label>
+                  <input
+                    type="time"
+                    value={shiftSelesai}
+                    onChange={(e) => setShiftSelesai(e.target.value)}
+                    required
+                    className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setIsShiftModalOpen(false)}
+                >
+                  Tutup
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="font-black bg-[#FFE600]"
+                >
+                  Simpan Shift Baru
+                </Button>
+              </div>
+            </form>
           </div>
-        </form>
+        </div>
       </Modal>
     </div>
   );

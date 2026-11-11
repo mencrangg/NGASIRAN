@@ -27,6 +27,12 @@ export const MenuManagement: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
+  // Category modal states
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
+  const [newCategoryName, setNewCategoryName] = useState<string>('');
+  const [isSavingCategory, setIsSavingCategory] = useState<boolean>(false);
+  const [categoryError, setCategoryError] = useState<string>('');
+
   const fetchMenu = async () => {
     setIsLoading(true);
     try {
@@ -110,6 +116,34 @@ export const MenuManagement: React.FC = () => {
     }
   };
 
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCategoryName.trim()) {
+      setCategoryError('Nama kategori wajib diisi.');
+      return;
+    }
+    setIsSavingCategory(true);
+    setCategoryError('');
+    try {
+      const res = await apiRequest('save_kategori_menu', { nama: newCategoryName.trim() });
+      if (res.ok) {
+        const createdCatId = res.data?.category?.id;
+        setNewCategoryName('');
+        setIsCategoryModalOpen(false);
+        await fetchMenu();
+        if (createdCatId && editingItem) {
+          setEditingItem((prev) => (prev ? { ...prev, kategori_id: createdCatId } : null));
+        }
+      } else {
+        setCategoryError(res.error || 'Gagal menyimpan kategori');
+      }
+    } catch (err: any) {
+      setCategoryError(err.message || 'Error simpan kategori');
+    } finally {
+      setIsSavingCategory(false);
+    }
+  };
+
   const handleDelete = async (id: string, name: string) => {
     if (confirm(`Yakin ingin menghapus menu "${name}"?`)) {
       try {
@@ -145,15 +179,30 @@ export const MenuManagement: React.FC = () => {
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="primary"
-          onClick={handleOpenAdd}
-          leftIcon={<Plus size={18} strokeWidth={3} />}
-          className="font-black"
-        >
-          Tambah Menu Baru
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setNewCategoryName('');
+              setCategoryError('');
+              setIsCategoryModalOpen(true);
+            }}
+            leftIcon={<Plus size={16} strokeWidth={2.5} />}
+            className="font-bold text-xs"
+          >
+            + Kategori Menu
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleOpenAdd}
+            leftIcon={<Plus size={18} strokeWidth={3} />}
+            className="font-black"
+          >
+            Tambah Menu Baru
+          </Button>
+        </div>
       </div>
 
       {/* Menu Items Table / Grid */}
@@ -269,9 +318,23 @@ export const MenuManagement: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
-                Kategori <span className="text-[#FF5C8A]">*</span>
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  Kategori <span className="text-[#FF5C8A]">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewCategoryName('');
+                    setCategoryError('');
+                    setIsCategoryModalOpen(true);
+                  }}
+                  className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"
+                >
+                  <Plus size={12} />
+                  <span>Kategori Baru</span>
+                </button>
+              </div>
               <select
                 value={editingItem?.kategori_id || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, kategori_id: e.target.value })}
@@ -367,6 +430,47 @@ export const MenuManagement: React.FC = () => {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      {/* MODAL: Tambah Kategori Menu Baru */}
+      <Modal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title="Tambah Kategori Menu Baru"
+        maxWidth="sm"
+      >
+        <form onSubmit={handleSaveCategory} className="space-y-4">
+          {categoryError && (
+            <div className="p-2.5 bg-red-50 border-[1.5px] border-[#BA1A1A] rounded-[6px] text-xs font-bold text-[#BA1A1A]">
+              {categoryError}
+            </div>
+          )}
+          <Input
+            label="Nama Kategori Baru"
+            placeholder="Contoh: Signature Coffee, Non-Coffee, Snack"
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            required
+            autoFocus
+          />
+          <div className="flex gap-2 justify-end pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsCategoryModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={isSavingCategory}
+              className="font-black bg-[#FFE600]"
+            >
+              {isSavingCategory ? 'Menyimpan...' : 'Simpan Kategori'}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

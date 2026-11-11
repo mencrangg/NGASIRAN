@@ -366,3 +366,110 @@ function toggleChecklistTaskAction(session, payload) {
     data: { log: { id: logId, tugas_id: taskId, tanggal: tanggal, selesai: true, petugas_nama: petugas, waktu_selesai: waktu } }
   };
 }
+
+/**
+ * Action: save_shift
+ */
+function saveShiftAction(session, payload) {
+  var shift = payload && payload.shift;
+  if (!shift || !shift.nama || !shift.jam_mulai || !shift.jam_selesai) {
+    return { ok: false, error: "Nama shift dan jam operasional wajib diisi." };
+  }
+
+  var ss = getTenantSpreadsheet(session);
+  var sheet = ss.getSheetByName("Shift") || ss.getSheetByName("Shifts");
+  if (!sheet) {
+    sheet = ss.insertSheet("Shift");
+    sheet.appendRow(["id", "nama", "jam_mulai", "jam_selesai"]);
+  }
+
+  var id = shift.id || "sh-" + new Date().getTime();
+  sheet.appendRow([id, shift.nama, shift.jam_mulai, shift.jam_selesai]);
+  shift.id = id;
+  return { ok: true, data: { shift: shift } };
+}
+
+/**
+ * Action: delete_shift
+ */
+function deleteShiftAction(session, payload) {
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID shift tidak valid." };
+
+  var ss = getTenantSpreadsheet(session);
+  var sheet = ss.getSheetByName("Shift") || ss.getSheetByName("Shifts");
+  if (!sheet) return { ok: true, data: { id: id } };
+
+  var data = sheet.getDataRange().getValues();
+  for (var r = 1; r < data.length; r++) {
+    if (data[r][0] === id) {
+      sheet.deleteRow(r + 1);
+      return { ok: true, data: { id: id } };
+    }
+  }
+  return { ok: true, data: { id: id } };
+}
+
+/**
+ * Action: save_checklist_kategori
+ */
+function saveChecklistKategoriAction(session, payload) {
+  var nama = payload && payload.nama ? payload.nama.toString().trim() : "";
+  if (!nama) {
+    return { ok: false, error: "Nama kategori checklist wajib diisi." };
+  }
+
+  var ss = getTenantSpreadsheet(session);
+  var sheet = ss.getSheetByName("ChecklistKategori");
+  if (!sheet) {
+    sheet = ss.insertSheet("ChecklistKategori");
+    sheet.appendRow(["id", "nama"]);
+  }
+
+  var id = "chk-cat-" + new Date().getTime();
+  sheet.appendRow([id, nama]);
+  return { ok: true, data: { category: { id: id, nama: nama } } };
+}
+
+/**
+ * Action: save_checklist_task
+ */
+function saveChecklistTaskAction(session, payload) {
+  var task = payload && payload.task;
+  if (!task || !task.judul || !task.kategori_id) {
+    return { ok: false, error: "Judul tugas dan kategori wajib diisi." };
+  }
+
+  var ss = getTenantSpreadsheet(session);
+  var sheet = ss.getSheetByName("ChecklistTugas");
+  if (!sheet) {
+    sheet = ss.insertSheet("ChecklistTugas");
+    sheet.appendRow(["id", "kategori_id", "judul"]);
+  }
+
+  var id = task.id || "chk-t-" + new Date().getTime();
+  sheet.appendRow([id, task.kategori_id, task.judul]);
+  task.id = id;
+  return { ok: true, data: { task: task } };
+}
+
+/**
+ * Action: delete_checklist_task
+ */
+function deleteChecklistTaskAction(session, payload) {
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID tugas tidak valid." };
+
+  var ss = getTenantSpreadsheet(session);
+  var sheet = ss.getSheetByName("ChecklistTugas");
+  if (!sheet) return { ok: true, data: { id: id } };
+
+  var data = sheet.getDataRange().getValues();
+  for (var r = 1; r < data.length; r++) {
+    if (data[r][0] === id) {
+      sheet.deleteRow(r + 1);
+      return { ok: true, data: { id: id } };
+    }
+  }
+  return { ok: true, data: { id: id } };
+}

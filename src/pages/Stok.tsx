@@ -262,9 +262,13 @@ export const Stok: React.FC = () => {
     try {
       const res = await apiRequest('save_kategori_bahan', { nama: newCategoryName.trim() });
       if (res.ok) {
+        const createdCatId = res.data?.category?.id;
         setNewCategoryName('');
         setIsCategoryModalOpen(false);
-        fetchData();
+        await fetchData();
+        if (createdCatId && editingBahan) {
+          setEditingBahan((prev) => (prev ? { ...prev, kategori_id: createdCatId } : null));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -296,16 +300,28 @@ export const Stok: React.FC = () => {
           </button>
 
           {canManageSettings && (
-            <Button
-              type="button"
-              variant="primary"
-              size="md"
-              onClick={handleOpenAddBahan}
-              leftIcon={<Plus size={16} strokeWidth={3} />}
-              className="font-black"
-            >
-              Tambah Bahan
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={() => setIsCategoryModalOpen(true)}
+                leftIcon={<Plus size={16} strokeWidth={2.5} />}
+                className="font-bold text-xs"
+              >
+                + Kategori Bahan
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleOpenAddBahan}
+                leftIcon={<Plus size={16} strokeWidth={3} />}
+                className="font-black"
+              >
+                Tambah Bahan
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -697,9 +713,21 @@ export const Stok: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
-                Kategori
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  Kategori
+                </label>
+                {canManageSettings && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCategoryModalOpen(true)}
+                    className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"
+                  >
+                    <Plus size={12} />
+                    <span>Kategori Baru</span>
+                  </button>
+                )}
+              </div>
               <select
                 value={editingBahan?.kategori_id || ''}
                 onChange={(e) => setEditingBahan({ ...editingBahan, kategori_id: e.target.value })}
