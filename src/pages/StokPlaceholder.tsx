@@ -21,13 +21,13 @@ export const StokPlaceholder: React.FC = () => {
 
         <div>
           <span className="font-display font-extrabold text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#111111]">
-            Dipersiapkan Untuk Fase 2
+            Fitur Tambahan
           </span>
           <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] mt-2">
             Manajemen Stok & Komposisi
           </h2>
           <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">
-            Pada Fase 2, modul ini akan menghitung stok menu otomatis dari <strong>Stok Bahan</strong> berdasarkan resep komposisi, peringatan stok menipis, pengembalian stok saat void/refund, serta pemesanan <strong>QR Customer Meja</strong>.
+            Modul ini menghitung stok menu otomatis dari <strong>Stok Bahan</strong> berdasarkan resep komposisi, peringatan stok menipis, pengembalian stok saat void/refund, serta pemesanan <strong>QR Customer Meja</strong>.
           </p>
         </div>
 

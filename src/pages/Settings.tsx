@@ -18,9 +18,12 @@ import {
   AlertCircle,
   ShieldCheck,
   ArrowLeft,
+  Bell,
+  Volume2,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useOrderNotification } from '../context/OrderNotificationContext';
 import { Pengaturan } from '../types';
 import { bluetoothPrinter } from '../lib/bluetoothPrinter';
 import { Button } from '../components/common/Button';
@@ -30,6 +33,7 @@ import { Modal } from '../components/common/Modal';
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { user, isOwner, canChangePin } = useAuth();
+  const { hasNotificationPermission, requestPermission, playTestChime } = useOrderNotification();
   const [settings, setSettings] = useState<Pengaturan>({
     nama_usaha: '',
     alamat: '',
@@ -403,13 +407,59 @@ export const Settings: React.FC = () => {
           )}
         </div>
 
-        {/* SECTION 5: PIN Supervisor (Owner Only) */}
+        {/* SECTION 5: Notifikasi Suara & Browser Pesanan Masuk */}
+        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
+            <div className="flex items-center gap-2">
+              <Bell size={20} className="text-[#FFE600]" strokeWidth={2.5} />
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+                5. Notifikasi Suara Bel & Notifikasi Browser
+              </h3>
+            </div>
+            <span
+              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-[#111111] ${
+                hasNotificationPermission ? 'bg-[#A3E635] text-[#111111]' : 'bg-[#FFE600] text-[#111111]'
+              }`}
+            >
+              {hasNotificationPermission ? 'Notifikasi Aktif' : 'Perlu Izin'}
+            </span>
+          </div>
+
+          <p className="text-xs text-neutral-600">
+            Perangkat kasir akan otomatis membunyikan lonceng (chime ding) dan memunculkan pop-up pemberitahuan setiap ada pelanggan yang memesan makanan via QR meja.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={playTestChime}
+              leftIcon={<Volume2 size={16} strokeWidth={2.5} />}
+              className="bg-[#FFE600] font-black"
+            >
+              Uji Coba Nada Lonceng Kasir
+            </Button>
+
+            {!hasNotificationPermission && (
+              <Button
+                type="button"
+                variant="cobalt"
+                onClick={requestPermission}
+                leftIcon={<Bell size={16} strokeWidth={2.5} />}
+              >
+                Aktifkan Notifikasi Sistem Browser
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* SECTION 6: PIN Supervisor (Owner Only) */}
         <div className="bg-[#FFFDF5] rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center justify-between border-b border-neutral-300 pb-2">
             <div className="flex items-center gap-2">
               <Lock size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
               <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
-                5. PIN Supervisor (Void & Refund)
+                6. PIN Supervisor (Void & Refund)
               </h3>
             </div>
             <span className="text-[10px] font-mono-code font-bold uppercase bg-[#FFE600] text-[#111111] px-2 py-0.5 rounded border border-[#111111]">

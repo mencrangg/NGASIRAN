@@ -163,6 +163,7 @@ export const QrCustomer: React.FC = () => {
 
       if (res.ok && res.data?.order) {
         localStorage.setItem('qr_last_order_ts', String(Date.now()));
+        localStorage.setItem('ngasiran_last_order_event', String(Date.now()));
         setSubmittedOrder(res.data.order);
         setCart([]);
         setIsCartDrawerOpen(false);

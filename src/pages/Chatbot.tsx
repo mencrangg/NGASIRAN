@@ -284,14 +284,9 @@ export const Chatbot: React.FC = () => {
             <Bot size={22} strokeWidth={2.5} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-display font-black text-sm sm:text-base text-[#111111] uppercase tracking-tight">
-                NGASIRAN AI Assistant
-              </h2>
-              <span className="bg-[#FFE600] text-[#111111] px-2 py-0.2 rounded-full border border-[#111111] font-display font-black text-[9px] uppercase">
-                Fase 5
-              </span>
-            </div>
+            <h2 className="font-display font-black text-sm sm:text-base text-[#111111] uppercase tracking-tight">
+              NGASIRAN AI Assistant
+            </h2>
             <p className="text-[11px] text-neutral-500 font-mono flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
               <span>

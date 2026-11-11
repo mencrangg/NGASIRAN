@@ -7,8 +7,9 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
-import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bot } from 'lucide-react';
+import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bot, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useOrderNotification } from '../../context/OrderNotificationContext';
 
 interface HeaderProps {
   businessName?: string;
@@ -16,6 +17,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ businessName }) => {
   const { user, tenant, isMockMode, switchDemoUser, logout } = useAuth();
+  const { hasNotificationPermission, requestPermission, playTestChime } = useOrderNotification();
   const [showRoleMenu, setShowRoleMenu] = useState<boolean>(false);
   const navigate = useNavigate();
 
@@ -65,6 +67,30 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
             <span>Mock Mode</span>
           </div>
         )}
+
+        {/* Order Notification Bell Trigger */}
+        <button
+          type="button"
+          onClick={() => {
+            if (!hasNotificationPermission) {
+              requestPermission();
+            } else {
+              playTestChime();
+            }
+          }}
+          className={`h-10 px-2 sm:px-2.5 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center cursor-pointer transition-all ${
+            hasNotificationPermission
+              ? 'bg-white hover:bg-neutral-50 text-[#111111]'
+              : 'bg-[#FFE600] hover:bg-[#FACC15] text-[#111111] animate-pulse'
+          }`}
+          title={
+            hasNotificationPermission
+              ? 'Notifikasi Suara Pesanan Aktif (Klik untuk tes nada dering)'
+              : 'Klik untuk aktifkan notifikasi suara & sistem saat ada pesanan'
+          }
+        >
+          <Bell size={16} strokeWidth={2.5} />
+        </button>
 
         {/* AI Assistant Quick Trigger */}
         <button

@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { Search, ShoppingBag, ChevronUp, Sparkles, AlertTriangle } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useOrderNotification } from '../context/OrderNotificationContext';
 import {
   CartItem,
   KategoriMenu,
@@ -27,6 +28,7 @@ import { ReceiptModal } from './ReceiptModal';
 
 export const Kasir: React.FC = () => {
   const { user } = useAuth();
+  const { activeAlert } = useOrderNotification();
   const [categories, setCategories] = useState<KategoriMenu[]>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -78,6 +80,13 @@ export const Kasir: React.FC = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  // Refresh menu stock when new customer order arrives
+  useEffect(() => {
+    if (activeAlert) {
+      loadData();
+    }
+  }, [activeAlert]);
 
   // Filter menu items by category and search
   const filteredMenu = menuItems.filter((item) => {

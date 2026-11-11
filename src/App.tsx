@@ -8,6 +8,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { OrderNotificationProvider } from './context/OrderNotificationContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { Login } from './pages/Login';
 import { Kasir } from './pages/Kasir';
@@ -75,7 +76,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <OrderNotificationProvider>
+          <AppRoutes />
+        </OrderNotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   );

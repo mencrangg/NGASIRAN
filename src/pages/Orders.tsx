@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useOrderNotification } from '../context/OrderNotificationContext';
 import { Order, Pembayaran, Pengaturan } from '../types';
 import { formatDateTime, formatRupiah } from '../lib/currency';
 import { Button } from '../components/common/Button';
@@ -31,6 +32,7 @@ import { ReceiptModal } from './ReceiptModal';
 
 export const Orders: React.FC = () => {
   const { user } = useAuth();
+  const { activeAlert } = useOrderNotification();
   const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
   const [orders, setOrders] = useState<Order[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -81,6 +83,13 @@ export const Orders: React.FC = () => {
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  // Auto-refresh order list whenever a new incoming order alert is triggered
+  useEffect(() => {
+    if (activeAlert) {
+      fetchOrders();
+    }
+  }, [activeAlert]);
 
   // Filter orders by tab & search
   const filteredOrders = orders.filter((order) => {

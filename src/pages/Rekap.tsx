@@ -264,7 +264,7 @@ export const Rekap: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
-              Fase 3: Analitik & Keuangan
+              Analitik & Keuangan
             </span>
             <span className="text-xs text-neutral-500 font-mono">Asia/Jakarta</span>
           </div>

@@ -17,9 +17,6 @@ import {
   Bot,
   LogOut,
   ChevronRight,
-  ShieldAlert,
-  Info,
-  Sparkles,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 
@@ -111,14 +108,9 @@ export const Lainnya: React.FC = () => {
                 <QrCode size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <p className="font-display font-black text-sm text-[#111111]">
-                    Cetak & Generator QR Meja
-                  </p>
-                  <span className="font-display text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-[#2563EB] text-white">
-                    Fase 2
-                  </span>
-                </div>
+                <p className="font-display font-black text-sm text-[#111111]">
+                  Cetak & Generator QR Meja
+                </p>
                 <p className="text-xs text-neutral-500">
                   Kartu QR code meja untuk pesanan mandiri pelanggan
                 </p>
@@ -127,7 +119,7 @@ export const Lainnya: React.FC = () => {
             <ChevronRight size={18} className="text-neutral-400" />
           </button>
 
-          {/* Phase 4 Active Modules */}
+          {/* Tim & Operasional Modules */}
           <button
             type="button"
             onClick={() => navigate('/staff')}
@@ -138,14 +130,9 @@ export const Lainnya: React.FC = () => {
                 <Users size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <p className="font-display font-black text-sm text-[#111111]">
-                    Kelola Staff & Hak Akses
-                  </p>
-                  <span className="font-display text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-[#111111] text-white">
-                    Fase 4
-                  </span>
-                </div>
+                <p className="font-display font-black text-sm text-[#111111]">
+                  Kelola Staff & Hak Akses
+                </p>
                 <p className="text-xs text-neutral-500">
                   Daftar kasir & supervisor, status aktif, dan peran tim
                 </p>
@@ -164,14 +151,9 @@ export const Lainnya: React.FC = () => {
                 <Calendar size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <p className="font-display font-black text-sm text-[#111111]">
-                    Jadwal Shift & Tugas Masak
-                  </p>
-                  <span className="font-display text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-[#111111] text-white">
-                    Fase 4
-                  </span>
-                </div>
+                <p className="font-display font-black text-sm text-[#111111]">
+                  Jadwal Shift & Tugas Masak
+                </p>
                 <p className="text-xs text-neutral-500">
                   Rotasi shift kasir/barista dan instruksi batching dapur
                 </p>
@@ -190,14 +172,9 @@ export const Lainnya: React.FC = () => {
                 <CheckSquare size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <p className="font-display font-black text-sm text-[#111111]">
-                    Checklist Operasional Harian
-                  </p>
-                  <span className="font-display text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-[#111111] text-white">
-                    Fase 4
-                  </span>
-                </div>
+                <p className="font-display font-black text-sm text-[#111111]">
+                  Checklist Operasional Harian
+                </p>
                 <p className="text-xs text-neutral-500">
                   Daftar buka/tutup resto dengan stempel audit petugas
                 </p>
@@ -216,14 +193,9 @@ export const Lainnya: React.FC = () => {
                 <Bot size={18} />
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <p className="font-display font-black text-sm text-[#111111]">
-                    AI Chatbot Assistant (Groq)
-                  </p>
-                  <span className="font-display text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-[#2563EB] text-white">
-                    Fase 5
-                  </span>
-                </div>
+                <p className="font-display font-black text-sm text-[#111111]">
+                  AI Chatbot Assistant (Groq)
+                </p>
                 <p className="text-xs text-neutral-500">
                   Tanya stok bahan, omzet kasir, dan menu terlaris via percakapan & tool calling
                 </p>
@@ -231,28 +203,6 @@ export const Lainnya: React.FC = () => {
             </div>
             <ChevronRight size={18} className="text-neutral-400" />
           </button>
-        </div>
-      </div>
-
-      {/* Production Readiness Status Card */}
-      <div className="bg-[#FFFDF5] rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[6px] bg-[#A3E635] border-[1.5px] border-[#111111] flex items-center justify-center text-[#111111]">
-            <Sparkles size={20} />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h3 className="font-display font-black text-sm text-[#111111] uppercase">
-                NGASIRAN POS v1.0 Production Ready
-              </h3>
-              <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-[#16A34A] text-white font-mono">
-                Lengkap Fase 1 - 5
-              </span>
-            </div>
-            <p className="text-xs text-neutral-600 mt-0.5">
-              Seluruh modul Kasir POS, Stok Resep, QR Meja, Laporan Keuangan, Operasional Staff, dan AI Bot telah siap digunakan.
-            </p>
-          </div>
         </div>
       </div>
 
