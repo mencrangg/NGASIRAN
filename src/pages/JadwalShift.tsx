@@ -351,6 +351,7 @@ export const JadwalShift: React.FC = () => {
           </button>
         </div>
       </div>
+    </div>
 
       {/* Day Selector Chips (Senin s/d Minggu) */}
       <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-3 shadow-[3px_3px_0_#111111] flex items-center gap-2 overflow-x-auto">
