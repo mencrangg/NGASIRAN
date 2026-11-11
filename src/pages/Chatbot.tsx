@@ -605,12 +605,6 @@ export const Chatbot: React.FC = () => {
           </div>
         </form>
       </Modal>
-            >
-              Simpan Pengaturan
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 };
