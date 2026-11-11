@@ -7,8 +7,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
-import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bot } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bot, ArrowLeft } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface HeaderProps {
   businessName?: string;
@@ -18,6 +18,8 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
   const { user, tenant, isMockMode, switchDemoUser, logout } = useAuth();
   const [showRoleMenu, setShowRoleMenu] = useState<boolean>(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isMoreFeature = ['/menu', '/settings', '/qr-meja', '/staff', '/jadwal', '/checklist'].includes(location.pathname);
 
   const handleRoleSwitch = async (role: UserRole) => {
     setShowRoleMenu(false);
@@ -59,6 +61,18 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
 
       {/* Right Zone: Mock Tag & Role Profile Button */}
       <div className="flex items-center gap-2 relative">
+        {isMoreFeature && (
+          <button
+            type="button"
+            onClick={() => navigate('/lainnya')}
+            className="h-10 px-2.5 sm:px-3 bg-white hover:bg-neutral-100 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer transition-all"
+            title="Kembali ke Lainnya"
+          >
+            <ArrowLeft size={16} strokeWidth={2.5} />
+            <span className="font-display text-xs font-black uppercase tracking-wider hidden sm:inline">Kembali</span>
+          </button>
+        )}
+
         {isMockMode && (
           <div className="hidden sm:inline-flex items-center gap-1 bg-[#BBF7D0] text-[#111111] px-2 py-0.5 rounded-full border-[1.5px] border-[#111111] text-[10px] font-extrabold tracking-wider uppercase">
             <Sparkles size={11} />

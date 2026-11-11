@@ -22,7 +22,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   return (
     <div className="min-h-screen bg-[#FFFDF5] text-[#111111] flex flex-col antialiased">
       <Header businessName={businessName} />
-      <main className={`flex-1 flex flex-col ${hideNav ? '' : 'pb-20'}`}>
+      <main className={`flex-1 flex flex-col min-w-0 ${hideNav ? '' : 'pb-[calc(4rem+env(safe-area-inset-bottom))]'}`}>
         {children}
       </main>
       {!hideNav && <BottomNav />}

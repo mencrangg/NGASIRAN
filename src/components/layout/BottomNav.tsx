@@ -18,7 +18,7 @@ export const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF5] border-t-[2.5px] border-[#111111] select-none pb-safe">
+    <nav className="fixed inset-x-0 bottom-0 z-40 bg-[#FFFDF5] border-t-[2.5px] border-[#111111] select-none pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-2xl mx-auto grid grid-cols-5 h-16 items-center px-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
