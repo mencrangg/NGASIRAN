@@ -244,10 +244,10 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
     - Proteksi keamanan RBAC (Staff tidak dapat membuka halaman kelola staff, hanya Owner yang dapat menaikkan hak akses menjadi Admin).
     - Hapus staff permanen (khusus Owner) dengan proteksi anti-hapus akun sendiri atau akun Owner.
   - **Jadwal Shift Mingguan & Tugas Masak** (`/jadwal`):
-    - Kalender rotasi mingguan (Senin sampai Minggu).
-    - Penugasan shift kasir/barista: Shift Pagi (Opening), Shift Middle (Rush Hour), dan Shift Sore / Malam (Closing).
-    - Modal tambah penugasan shift per hari dan master kelola jam operasional shift.
-    - Modul **Tugas Masak / Prep Dapur**: Instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta) dengan target jam selesai dan PIC staff penanggung jawab.
+    - Tabel kalender mingguan terpadu (Senin sampai Minggu) dengan tanggal aktual serta navigasi minggu sebelumnya/berikutnya.
+    - Penugasan shift kasir/barista menggunakan label tampilan (Pagi, Middle, Sore, dll.); tidak ada pencatatan jam hadir atau absensi.
+    - Tambah/hapus jadwal langsung dari baris tanggal di tabel mingguan.
+    - Modul **Tugas Masak / Prep Dapur**: Tabel tugas per minggu, PIC, label target tampilan opsional, dan instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta).
   - **Checklist Operasional Harian** (`/checklist`):
     - Daftar periksa harian: *Opening (Buka Kafe)*, *Closing (Tutup Kafe)*, dan *Sanitasi & Kebersihan Bar*.
     - Tombol centang kinetik interaktif Neo-Brutalist dengan feedback visual instan.

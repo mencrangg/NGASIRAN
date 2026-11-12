@@ -208,11 +208,21 @@ function saveJadwalItemAction(session, payload) {
   var jadwalSheet = ss.getSheetByName("JadwalMinggu");
   if (!jadwalSheet) {
     jadwalSheet = ss.insertSheet("JadwalMinggu");
-    jadwalSheet.appendRow(["id", "hari", "shift_id", "shift_nama", "user_id", "user_name"]);
+    jadwalSheet.appendRow(["id", "hari", "tanggal", "shift_id", "shift_nama", "user_id", "user_name"]);
+  }
+
+  // ponytail: Existing sheets created before dated schedules have no tanggal column.
+  // Upgrade path: insert it once and normalize headers without changing legacy row values.
+  if (jadwalSheet.getRange(1, 3).getValue() !== "tanggal") {
+    jadwalSheet.insertColumnAfter(2); // tanggal
+    jadwalSheet.insertColumnAfter(4); // shift_nama; preserves old user_id/user_name columns
+    jadwalSheet.getRange(1, 1, 1, 7).setValues([[
+      "id", "hari", "tanggal", "shift_id", "shift_nama", "user_id", "user_name"
+    ]]);
   }
 
   var id = item.id || "jdw-" + new Date().getTime();
-  jadwalSheet.appendRow([id, item.hari, item.shift_id, item.shift_nama || "", item.user_id, item.user_name || ""]);
+  jadwalSheet.appendRow([id, item.hari, item.tanggal || "", item.shift_id, item.shift_nama || "", item.user_id, item.user_name || ""]);
 
   return { ok: true, data: { jadwal: item } };
 }
@@ -251,11 +261,21 @@ function saveTugasMasakAction(session, payload) {
   var sheet = ss.getSheetByName("TugasMasak");
   if (!sheet) {
     sheet = ss.insertSheet("TugasMasak");
-    sheet.appendRow(["id", "hari", "user_id", "user_name", "catatan", "waktu_target"]);
+    sheet.appendRow(["id", "hari", "tanggal", "user_id", "user_name", "catatan", "waktu_target"]);
+  }
+
+  // ponytail: Existing sheets created before dated tasks have no tanggal column.
+  // Upgrade path: insert it once and normalize headers without changing legacy row values.
+  if (sheet.getRange(1, 3).getValue() !== "tanggal") {
+    sheet.insertColumnAfter(2); // tanggal
+    sheet.insertColumnAfter(4); // user_name; preserves old catatan/waktu_target columns
+    sheet.getRange(1, 1, 1, 7).setValues([[
+      "id", "hari", "tanggal", "user_id", "user_name", "catatan", "waktu_target"
+    ]]);
   }
 
   var id = tugas.id || "tm-" + new Date().getTime();
-  sheet.appendRow([id, tugas.hari, tugas.user_id, tugas.user_name || "", tugas.catatan, tugas.waktu_target || "08:00"]);
+  sheet.appendRow([id, tugas.hari, tugas.tanggal || "", tugas.user_id, tugas.user_name || "", tugas.catatan, tugas.waktu_target || "Sebelum operasional"]);
 
   return { ok: true, data: { tugas: tugas } };
 }

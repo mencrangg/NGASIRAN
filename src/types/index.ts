@@ -232,6 +232,8 @@ export interface Shift {
 export interface JadwalMinggu {
   id: string;
   hari: 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu' | 'Minggu';
+  /** ISO date, enables one-off assignments in the displayed calendar week. */
+  tanggal?: string;
   shift_id: string;
   shift_nama?: string;
   user_id: string;
@@ -241,9 +243,12 @@ export interface JadwalMinggu {
 export interface TugasMasak {
   id: string;
   hari: 'Senin' | 'Selasa' | 'Rabu' | 'Kamis' | 'Jumat' | 'Sabtu' | 'Minggu';
+  /** ISO date, enables one-off tasks in the displayed calendar week. */
+  tanggal?: string;
   user_id: string;
   user_name?: string;
   catatan: string;
+  /** Display-only operational target label; never used for attendance tracking. */
   waktu_target?: string;
 }
 

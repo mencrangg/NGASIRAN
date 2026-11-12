@@ -2122,6 +2122,7 @@ export async function handleMockAction(
       const resolvedItem: JadwalMinggu = {
         id: item.id || `jdw-${Date.now()}`,
         hari: item.hari as any,
+        tanggal: item.tanggal,
         shift_id: item.shift_id,
         shift_nama: shift?.nama || 'Shift',
         user_id: item.user_id,
@@ -2158,10 +2159,11 @@ export async function handleMockAction(
       const resolvedTugas: TugasMasak = {
         id: tugas.id || `tm-${Date.now()}`,
         hari: tugas.hari as any,
+        tanggal: tugas.tanggal,
         user_id: tugas.user_id,
         user_name: user?.name || tugas.user_name || 'Staff',
         catatan: tugas.catatan.trim(),
-        waktu_target: tugas.waktu_target || '08:00',
+        waktu_target: tugas.waktu_target || 'Sebelum operasional',
       };
 
       const list = db.getTugasMasak();
