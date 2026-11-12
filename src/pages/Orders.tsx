@@ -30,12 +30,15 @@ import { PinPadModal } from '../components/common/PinPadModal';
 import { PaymentModal } from './PaymentModal';
 import { ReceiptModal } from './ReceiptModal';
 
+type DateFilter = 'all' | 'today' | 'week' | 'month';
+
 export const Orders: React.FC = () => {
   const { user } = useAuth();
   const { activeAlert } = useOrderNotification();
   const [activeTab, setActiveTab] = useState<'aktif' | 'riwayat'>('aktif');
   const [orders, setOrders] = useState<Order[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [dateFilter, setDateFilter] = useState<DateFilter>('all');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [settings, setSettings] = useState<Pengaturan>({
     nama_usaha: 'Kopi & Cerita Kemang',
@@ -91,19 +94,41 @@ export const Orders: React.FC = () => {
     }
   }, [activeAlert]);
 
-  // Filter orders by tab & search
-  const filteredOrders = orders.filter((order) => {
-    const isAktif = order.status === 'belum_dibayar';
-    const matchesTab = activeTab === 'aktif' ? isAktif : !isAktif;
+  // Date filter helper
+  const matchesDateFilter = (order: Order): boolean => {
+    if (dateFilter === 'all') return true;
+    const t = new Date(order.waktu_pesan).getTime();
+    if (isNaN(t)) return true;
+    const now = new Date();
+    if (dateFilter === 'today') {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return t >= start;
+    }
+    if (dateFilter === 'week') {
+      const day = now.getDay() || 7; // 1=Mon..7=Sun
+      const mon = new Date(now); mon.setDate(now.getDate() - day + 1); mon.setHours(0,0,0,0);
+      return t >= mon.getTime();
+    }
+    if (dateFilter === 'month') {
+      const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      return t >= start;
+    }
+    return true;
+  };
 
-    const matchesSearch =
-      order.nomor_struk.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (order.nomor_meja && order.nomor_meja.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (order.nama_pelanggan && order.nama_pelanggan.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      order.items.some((i) => i.menu_nama.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    return matchesTab && matchesSearch;
-  });
+  // Filter orders by tab, date & search — sorted newest first
+  const filteredOrders = orders
+    .filter((order) => {
+      const isAktif = order.status === 'belum_dibayar';
+      const matchesTab = activeTab === 'aktif' ? isAktif : !isAktif;
+      const matchesSearch =
+        order.nomor_struk.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (order.nomor_meja && order.nomor_meja.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (order.nama_pelanggan && order.nama_pelanggan.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        order.items.some((i) => i.menu_nama.toLowerCase().includes(searchQuery.toLowerCase()));
+      return matchesTab && matchesSearch && matchesDateFilter(order);
+    })
+    .sort((a, b) => new Date(b.waktu_pesan).getTime() - new Date(a.waktu_pesan).getTime());
 
   const activeCount = orders.filter((o) => o.status === 'belum_dibayar').length;
   const historyCount = orders.filter((o) => o.status !== 'belum_dibayar').length;
@@ -259,6 +284,32 @@ export const Orders: React.FC = () => {
             className="w-full h-11 pl-10 pr-4 bg-white text-[#111111] text-xs sm:text-sm font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
           />
         </div>
+      </div>
+
+      {/* Date Filter Chips */}
+      <div className="flex gap-2 flex-wrap">
+        {([
+          { key: 'all', label: 'Semua' },
+          { key: 'today', label: 'Hari Ini' },
+          { key: 'week', label: 'Minggu Ini' },
+          { key: 'month', label: 'Bulan Ini' },
+        ] as { key: DateFilter; label: string }[]).map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setDateFilter(key)}
+            className={`h-8 px-3 rounded-full border-[1.5px] border-[#111111] text-[11px] font-display font-black uppercase tracking-wider cursor-pointer transition-all ${
+              dateFilter === key
+                ? 'bg-[#111111] text-white shadow-[2px_2px_0_#FFE600]'
+                : 'bg-white text-[#111111] hover:bg-neutral-100'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="ml-auto text-[11px] font-bold text-neutral-500 self-center">
+          {filteredOrders.length} pesanan
+        </span>
       </div>
 
       {/* Orders List */}
