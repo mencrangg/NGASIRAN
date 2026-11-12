@@ -134,6 +134,8 @@ export interface Bahan {
   satuan: string;
   stok_saat_ini: number;
   batas_minimum: number;
+  /** Harga per 1 satuan (gram/ml/pcs). Biaya resep = jumlah × harga_satuan */
+  harga_satuan?: number;
 }
 
 export interface KategoriBahan {

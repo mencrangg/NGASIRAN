@@ -10,7 +10,7 @@ import { Modal } from '../components/common/Modal';
 
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as const;
 type DayName = (typeof DAYS)[number];
-const dateKey = (value: Date) => new Date(value.getTime() - value.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const dateKey = (value: Date) => { const y = value.getFullYear(); const m = String(value.getMonth() + 1).padStart(2, '0'); const d = String(value.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; };
 const mondayOf = (value: Date) => { const date = new Date(value); const day = date.getDay() || 7; date.setDate(date.getDate() - day + 1); date.setHours(0, 0, 0, 0); return date; };
 const dayName = (value: Date): DayName => DAYS[(value.getDay() + 6) % 7];
 const formatDate = (value: Date) => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(value);

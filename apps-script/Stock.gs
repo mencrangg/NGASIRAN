@@ -30,7 +30,8 @@ function getStokBahanAction(session) {
       nama: bahanData[b][2],
       satuan: bahanData[b][3],
       stok_saat_ini: Number(bahanData[b][4]) || 0,
-      batas_minimum: Number(bahanData[b][5]) || 0
+      batas_minimum: Number(bahanData[b][5]) || 0,
+      harga_satuan: Number(bahanData[b][6]) || 0
     });
   }
 
@@ -103,11 +104,12 @@ function saveBahanAction(session, payload) {
     b.nama,
     b.satuan,
     typeof b.stok_saat_ini === "number" ? b.stok_saat_ini : 1000,
-    typeof b.batas_minimum === "number" ? b.batas_minimum : 200
+    typeof b.batas_minimum === "number" ? b.batas_minimum : 200,
+    typeof b.harga_satuan === "number" ? b.harga_satuan : 0
   ];
 
   if (targetRow > 0) {
-    bahanSheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
+    bahanSheet.getRange(targetRow, 1, 1, 7).setValues([rowValues]);
   } else {
     bahanSheet.appendRow(rowValues);
   }
