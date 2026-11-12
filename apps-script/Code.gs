@@ -119,6 +119,8 @@ function doPost(e) {
         return jsonResponse(deleteStaffAction(session, payload));
       case "get_jadwal_data":
         return jsonResponse(getJadwalDataAction(session));
+      case "save_jadwal_roles":
+        return jsonResponse(saveJadwalRolesAction(session, payload));
       case "save_shift":
         return jsonResponse(saveShiftAction(session, payload));
       case "delete_shift":

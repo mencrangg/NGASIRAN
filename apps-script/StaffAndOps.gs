@@ -181,8 +181,25 @@ function getJadwalDataAction(session) {
 
   var jadwal = (jadwalSheet && jadwalSheet.getLastRow() > 1) ? getSheetDataAsObjects(jadwalSheet) : [];
   var tugasMasak = (tugasSheet && tugasSheet.getLastRow() > 1) ? getSheetDataAsObjects(tugasSheet) : [];
+  var settingsSheet = ss.getSheetByName("Pengaturan");
+  var allowedRoles = ["staff"];
 
-  var staff = getStaffListAction(session).data.users.filter(function(u) { return u.is_active; });
+  if (settingsSheet) {
+    var settingsData = getSheetDataAsObjects(settingsSheet);
+    if (settingsData[0] && settingsData[0].jadwal_roles) {
+      try {
+        var savedRoles = JSON.parse(settingsData[0].jadwal_roles);
+        if (Array.isArray(savedRoles)) {
+          allowedRoles = savedRoles.filter(function(role) { return role === "staff" || role === "admin"; });
+        }
+      } catch (e) {}
+    }
+  }
+  if (!allowedRoles.length) allowedRoles = ["staff"];
+
+  var staff = getStaffListAction(session).data.users.filter(function(u) {
+    return u.is_active && allowedRoles.indexOf(u.role) !== -1;
+  });
 
   return {
     ok: true,
@@ -190,9 +207,50 @@ function getJadwalDataAction(session) {
       shifts: shifts,
       jadwal: jadwal,
       tugas_masak: tugasMasak,
-      staff: staff
+      staff: staff,
+      allowed_roles: allowedRoles
     }
   };
+}
+
+/**
+ * Action: save_jadwal_roles
+ * Owner chooses eligible scheduling roles. Owner is intentionally excluded.
+ */
+function saveJadwalRolesAction(session, payload) {
+  if (session.user.role !== "owner") {
+    return { ok: false, error: "Hanya Owner yang dapat mengatur role jadwal." };
+  }
+
+  var roles = payload && payload.roles;
+  if (!Array.isArray(roles)) {
+    return { ok: false, error: "Role jadwal tidak valid." };
+  }
+
+  var allowedRoles = roles.filter(function(role) {
+    return role === "staff" || role === "admin";
+  });
+  if (!allowedRoles.length) {
+    return { ok: false, error: "Pilih minimal satu role untuk jadwal." };
+  }
+
+  var ss = getTenantSpreadsheet(session);
+  var settingsSheet = ss.getSheetByName("Pengaturan");
+  if (!settingsSheet) {
+    settingsSheet = ss.insertSheet("Pengaturan");
+    settingsSheet.appendRow(["jadwal_roles"]);
+  }
+
+  var headers = settingsSheet.getRange(1, 1, 1, settingsSheet.getLastColumn()).getValues()[0];
+  var roleColumn = headers.indexOf("jadwal_roles") + 1;
+  if (!roleColumn) {
+    roleColumn = settingsSheet.getLastColumn() + 1;
+    settingsSheet.getRange(1, roleColumn).setValue("jadwal_roles");
+  }
+  if (settingsSheet.getLastRow() < 2) settingsSheet.getRange(2, 1).setValue("");
+  settingsSheet.getRange(2, roleColumn).setValue(JSON.stringify(allowedRoles));
+
+  return { ok: true, data: { allowed_roles: allowedRoles } };
 }
 
 /**

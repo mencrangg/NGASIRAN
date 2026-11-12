@@ -247,6 +247,7 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
     - Tabel kalender mingguan terpadu: nama staff di kolom kiri, lalu Senin–Minggu bertanggal aktual memanjang ke kanan, dengan navigasi minggu sebelumnya/berikutnya.
     - Penugasan shift kasir/barista menggunakan label tampilan (Pagi, Middle, Sore, dll.); tidak ada pencatatan jam hadir atau absensi.
     - Tambah/hapus jadwal langsung dari sel staff dan tanggal di tabel mingguan.
+    - **Pengaturan Role Jadwal oleh Owner**: Owner memilih apakah jadwal hanya untuk Staff Kasir, atau untuk Staff Kasir dan Admin. Owner selalu dikecualikan dari daftar jadwal.
     - Modul **Tugas Masak**: Tabel mingguan dengan nama staff di kolom kiri, hari/tanggal di kanan, label target tampilan opsional, dan instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta).
   - **Checklist Operasional Harian** (`/checklist`):
     - Daftar periksa harian: *Opening (Buka Kafe)*, *Closing (Tutup Kafe)*, dan *Sanitasi & Kebersihan Bar*.

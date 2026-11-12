@@ -845,6 +845,14 @@ class MockDatabase {
     }
   }
 
+  public getValue<T>(key: string, defaultValue: T): T {
+    return this.get(key, defaultValue);
+  }
+
+  public setValue<T>(key: string, value: T): void {
+    this.set(key, value);
+  }
+
   public getTenant(): Tenant {
     return this.get<Tenant>('tenant', DEFAULT_TENANT);
   }
@@ -2071,7 +2079,8 @@ export async function handleMockAction(
       const shifts = db.getShifts();
       const jadwal = db.getJadwal();
       const tugasMasak = db.getTugasMasak();
-      const staff = db.getUsers().filter((u) => u.is_active);
+      const allowedRoles = db.getValue<UserRole[]>('jadwal_roles', ['staff']);
+      const staff = db.getUsers().filter((u) => u.is_active && allowedRoles.includes(u.role));
 
       return {
         ok: true,
@@ -2080,8 +2089,21 @@ export async function handleMockAction(
           jadwal,
           tugas_masak: tugasMasak,
           staff,
+          allowed_roles: allowedRoles,
         },
       };
+    }
+
+    case 'save_jadwal_roles': {
+      const userId = token ? token.split('-')[2] : '';
+      const currentUser = db.getUsers().find((u) => u.id === userId) || db.getUsers()[0];
+      if (currentUser.role !== 'owner') {
+        return { ok: false, error: 'Hanya Owner yang dapat mengatur role jadwal.' };
+      }
+      const roles = (payload?.roles || []).filter((role: UserRole) => role === 'staff' || role === 'admin');
+      if (!roles.length) return { ok: false, error: 'Pilih minimal satu role untuk jadwal.' };
+      db.setValue('jadwal_roles', roles);
+      return { ok: true, data: { allowed_roles: roles } };
     }
 
     case 'save_shift': {
