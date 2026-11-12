@@ -123,7 +123,8 @@ export const Stok: React.FC = () => {
       satuan: 'gram',
       stok_saat_ini: 1000,
       batas_minimum: 200,
-      harga_satuan: 0,
+      harga_beli: 0,
+      isi_kemasan: 0,
     });
     setIsBahanModalOpen(true);
   };
@@ -484,10 +485,16 @@ export const Stok: React.FC = () => {
 
                     <p className="text-[10px] text-neutral-500 mt-1.5 flex justify-between">
                       <span>Batas Minimum: {bahan.batas_minimum} {bahan.satuan}</span>
-                      {(bahan.harga_satuan ?? 0) > 0 && (
-                        <span className="font-mono font-bold text-[#2563EB]">{formatRupiah(bahan.harga_satuan!)}/{bahan.satuan}</span>
-                      )}
                     </p>
+                    {(bahan.harga_beli ?? 0) > 0 && (bahan.isi_kemasan ?? 0) > 0 && (() => {
+                      const hps = bahan.harga_beli! / bahan.isi_kemasan!;
+                      return (
+                        <div className="mt-1.5 bg-[#FFFDF5] border border-neutral-200 rounded-[5px] px-2 py-1 text-[10px] flex justify-between">
+                          <span className="text-neutral-500">Harga Beli: {formatRupiah(bahan.harga_beli!)} / {bahan.isi_kemasan} {bahan.satuan}</span>
+                          <span className="font-black text-[#2563EB]">{formatRupiah(hps)}/{bahan.satuan}</span>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-1.5">
@@ -603,7 +610,8 @@ export const Stok: React.FC = () => {
                           <div className="flex flex-wrap gap-1.5">
                             {comps.map((c, idx) => {
                               const b = bahanList.find(x => x.id === c.bahan_id);
-                              const biaya = c.jumlah * (b?.harga_satuan ?? 0);
+                              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+                              const biaya = c.jumlah * hps;
                               return (
                                 <span
                                   key={idx}
@@ -619,7 +627,8 @@ export const Stok: React.FC = () => {
                           {(() => {
                             const hpp = comps.reduce((sum, c) => {
                               const b = bahanList.find(x => x.id === c.bahan_id);
-                              return sum + c.jumlah * (b?.harga_satuan ?? 0);
+                              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+                              return sum + c.jumlah * hps;
                             }, 0);
                             return hpp > 0 ? (
                               <div className="mt-1.5 flex justify-between items-center">
@@ -804,24 +813,36 @@ export const Stok: React.FC = () => {
             />
           </div>
 
-          <div>
-            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
-              Harga per 1 {editingBahan?.satuan || 'satuan'} <span className="text-neutral-500 font-normal normal-case">(untuk kalkulasi biaya resep)</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-500">Rp</span>
-              <input
-                type="number"
-                min={0}
-                value={editingBahan?.harga_satuan ?? 0}
-                onChange={(e) => setEditingBahan({ ...editingBahan, harga_satuan: Number(e.target.value) || 0 })}
-                className="w-full h-12 pl-9 pr-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
-                placeholder="Contoh: 10 (artinya Rp10 per gram)"
-              />
+          <div className="p-3 bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] shadow-[2px_2px_0_#111111] space-y-3">
+            <p className="text-[10px] font-display font-black uppercase tracking-wider">Harga Beli & Isi Kemasan <span className="font-normal normal-case text-neutral-500">(untuk kalkulasi HPP otomatis)</span></p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">Harga Beli / Kemasan</label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-500">Rp</span>
+                  <input
+                    type="number" min={0}
+                    value={editingBahan?.harga_beli ?? 0}
+                    onChange={(e) => setEditingBahan({ ...editingBahan, harga_beli: Number(e.target.value) || 0 })}
+                    className="w-full h-12 pl-9 pr-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+                    placeholder="Contoh: 15000"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">Isi Kemasan ({editingBahan?.satuan || 'satuan'})</label>
+                <input
+                  type="number" min={0}
+                  value={editingBahan?.isi_kemasan ?? 0}
+                  onChange={(e) => setEditingBahan({ ...editingBahan, isi_kemasan: Number(e.target.value) || 0 })}
+                  className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+                  placeholder="Contoh: 1000"
+                />
+              </div>
             </div>
-            {(editingBahan?.harga_satuan ?? 0) > 0 && (
-              <p className="text-[10px] text-neutral-500 mt-1">
-                = {formatRupiah((editingBahan?.harga_satuan ?? 0) * 1000)} per 1000 {editingBahan?.satuan}
+            {(editingBahan?.harga_beli ?? 0) > 0 && (editingBahan?.isi_kemasan ?? 0) > 0 && (
+              <p className="text-[10px] font-black text-[#2563EB]">
+                = {formatRupiah(editingBahan!.harga_beli! / editingBahan!.isi_kemasan!)} per {editingBahan?.satuan}
               </p>
             )}
           </div>
@@ -973,11 +994,14 @@ export const Stok: React.FC = () => {
                       }}
                       className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-bold rounded border border-[#111111] outline-none"
                     >
-                      {bahanList.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.nama} (Stok: {b.stok_saat_ini} {b.satuan})
-                        </option>
-                      ))}
+                      {bahanList.map((b) => {
+                        const hps = (b.harga_beli ?? 0) > 0 && (b.isi_kemasan ?? 0) > 0 ? b.harga_beli! / b.isi_kemasan! : 0;
+                        return (
+                          <option key={b.id} value={b.id}>
+                            {b.nama} (Stok: {b.stok_saat_ini} {b.satuan}{hps > 0 ? ` • Rp${Math.round(hps)}/${b.satuan}` : ''})
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
 
@@ -1004,14 +1028,19 @@ export const Stok: React.FC = () => {
                   </div>
 
                   {/* Biaya bahan untuk takaran ini */}
-                  <div className="pt-4 text-right min-w-[70px]">
-                    {(selectedBahan?.harga_satuan ?? 0) > 0 ? (
-                      <span className="text-[10px] font-black text-[#2563EB] font-mono">
-                        {formatRupiah(item.jumlah * (selectedBahan?.harga_satuan ?? 0))}
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-neutral-300">—</span>
-                    )}
+                  <div className="pt-4 text-right min-w-[80px]">
+                    {(() => {
+                      const hps = (selectedBahan?.harga_beli ?? 0) > 0 && (selectedBahan?.isi_kemasan ?? 0) > 0
+                        ? selectedBahan!.harga_beli! / selectedBahan!.isi_kemasan!
+                        : 0;
+                      return hps > 0 ? (
+                        <span className="text-[10px] font-black text-[#2563EB] font-mono">
+                          {formatRupiah(item.jumlah * hps)}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-neutral-300">—</span>
+                      );
+                    })()}
                   </div>
 
                   <div className="pt-4">
@@ -1039,15 +1068,16 @@ export const Stok: React.FC = () => {
             + Tambah Bahan Ke Resep
           </Button>
 
-          {/* Total biaya resep */}
+          {/* Total HPP resep */}
           {(() => {
             const total = recipeItems.reduce((sum, item) => {
               const b = bahanList.find(x => x.id === item.bahan_id);
-              return sum + item.jumlah * (b?.harga_satuan ?? 0);
+              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+              return sum + item.jumlah * hps;
             }, 0);
             return total > 0 ? (
-              <div className="bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] px-3 py-2 flex justify-between items-center shadow-[2px_2px_0_#111111]">
-                <span className="text-xs font-display font-black uppercase">Estimasi HPP / Porsi</span>
+              <div className="bg-[#FFE600] border-[2px] border-[#111111] rounded-[6px] px-3 py-2 flex justify-between items-center shadow-[2px_2px_0_#111111]">
+                <span className="text-xs font-display font-black uppercase">HPP Otomatis / Porsi</span>
                 <span className="font-display font-black text-sm text-[#2563EB]">{formatRupiah(total)}</span>
               </div>
             ) : null;
