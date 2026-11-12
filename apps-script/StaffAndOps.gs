@@ -208,22 +208,38 @@ function saveJadwalItemAction(session, payload) {
   var jadwalSheet = ss.getSheetByName("JadwalMinggu");
   if (!jadwalSheet) {
     jadwalSheet = ss.insertSheet("JadwalMinggu");
-    jadwalSheet.appendRow(["id", "hari", "tanggal", "shift_id", "shift_nama", "user_id", "user_name"]);
   }
 
-  // ponytail: Existing sheets created before dated schedules have no tanggal column.
-  // Upgrade path: insert it once and normalize headers without changing legacy row values.
-  if (jadwalSheet.getRange(1, 3).getValue() !== "tanggal") {
-    jadwalSheet.insertColumnAfter(2); // tanggal
-    jadwalSheet.insertColumnAfter(4); // shift_nama; preserves old user_id/user_name columns
-    jadwalSheet.getRange(1, 1, 1, 7).setValues([[
-      "id", "hari", "tanggal", "shift_id", "shift_nama", "user_id", "user_name"
-    ]]);
+  // Rebuild only the header row by name. Existing data remains untouched.
+  var jadwalHeaders = ["id", "hari", "tanggal", "shift_id", "shift_nama", "user_id", "user_name"];
+  var jadwalLastCol = Math.max(jadwalSheet.getLastColumn(), jadwalHeaders.length);
+  var existingHeaders = jadwalSheet.getLastRow() > 0
+    ? jadwalSheet.getRange(1, 1, 1, jadwalLastCol).getValues()[0]
+    : [];
+
+  for (var h = 0; h < jadwalHeaders.length; h++) {
+    if (existingHeaders.indexOf(jadwalHeaders[h]) === -1) {
+      jadwalSheet.getRange(1, jadwalSheet.getLastColumn() + 1).setValue(jadwalHeaders[h]);
+    }
   }
 
-  var id = item.id || "jdw-" + new Date().getTime();
-  jadwalSheet.appendRow([id, item.hari, item.tanggal || "", item.shift_id, item.shift_nama || "", item.user_id, item.user_name || ""]);
+  var finalJadwalHeaders = jadwalSheet.getRange(1, 1, 1, jadwalSheet.getLastColumn()).getValues()[0];
+  var jadwalRow = [];
+  var jadwalValues = {
+    id: item.id || "jdw-" + new Date().getTime(),
+    hari: item.hari,
+    tanggal: item.tanggal || "",
+    shift_id: item.shift_id,
+    shift_nama: item.shift_nama || "",
+    user_id: item.user_id,
+    user_name: item.user_name || ""
+  };
+  for (var c = 0; c < finalJadwalHeaders.length; c++) {
+    jadwalRow.push(jadwalValues[finalJadwalHeaders[c]] || "");
+  }
+  jadwalSheet.appendRow(jadwalRow);
 
+  item.id = jadwalValues.id;
   return { ok: true, data: { jadwal: item } };
 }
 
@@ -261,22 +277,38 @@ function saveTugasMasakAction(session, payload) {
   var sheet = ss.getSheetByName("TugasMasak");
   if (!sheet) {
     sheet = ss.insertSheet("TugasMasak");
-    sheet.appendRow(["id", "hari", "tanggal", "user_id", "user_name", "catatan", "waktu_target"]);
   }
 
-  // ponytail: Existing sheets created before dated tasks have no tanggal column.
-  // Upgrade path: insert it once and normalize headers without changing legacy row values.
-  if (sheet.getRange(1, 3).getValue() !== "tanggal") {
-    sheet.insertColumnAfter(2); // tanggal
-    sheet.insertColumnAfter(4); // user_name; preserves old catatan/waktu_target columns
-    sheet.getRange(1, 1, 1, 7).setValues([[
-      "id", "hari", "tanggal", "user_id", "user_name", "catatan", "waktu_target"
-    ]]);
+  // Rebuild only the header row by name. Existing data remains untouched.
+  var tugasHeaders = ["id", "hari", "tanggal", "user_id", "user_name", "catatan", "waktu_target"];
+  var tugasLastCol = Math.max(sheet.getLastColumn(), tugasHeaders.length);
+  var existingTugasHeaders = sheet.getLastRow() > 0
+    ? sheet.getRange(1, 1, 1, tugasLastCol).getValues()[0]
+    : [];
+
+  for (var h = 0; h < tugasHeaders.length; h++) {
+    if (existingTugasHeaders.indexOf(tugasHeaders[h]) === -1) {
+      sheet.getRange(1, sheet.getLastColumn() + 1).setValue(tugasHeaders[h]);
+    }
   }
 
-  var id = tugas.id || "tm-" + new Date().getTime();
-  sheet.appendRow([id, tugas.hari, tugas.tanggal || "", tugas.user_id, tugas.user_name || "", tugas.catatan, tugas.waktu_target || "Sebelum operasional"]);
+  var finalTugasHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var tugasRow = [];
+  var tugasValues = {
+    id: tugas.id || "tm-" + new Date().getTime(),
+    hari: tugas.hari,
+    tanggal: tugas.tanggal || "",
+    user_id: tugas.user_id,
+    user_name: tugas.user_name || "",
+    catatan: tugas.catatan,
+    waktu_target: tugas.waktu_target || "Sebelum operasional"
+  };
+  for (var c = 0; c < finalTugasHeaders.length; c++) {
+    tugasRow.push(tugasValues[finalTugasHeaders[c]] || "");
+  }
+  sheet.appendRow(tugasRow);
 
+  tugas.id = tugasValues.id;
   return { ok: true, data: { tugas: tugas } };
 }
 

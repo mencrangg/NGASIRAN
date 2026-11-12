@@ -247,7 +247,7 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
     - Tabel kalender mingguan terpadu: nama staff di kolom kiri, lalu Senin–Minggu bertanggal aktual memanjang ke kanan, dengan navigasi minggu sebelumnya/berikutnya.
     - Penugasan shift kasir/barista menggunakan label tampilan (Pagi, Middle, Sore, dll.); tidak ada pencatatan jam hadir atau absensi.
     - Tambah/hapus jadwal langsung dari sel staff dan tanggal di tabel mingguan.
-    - Modul **Tugas Masak / Prep Dapur**: Tabel tugas per minggu, PIC, label target tampilan opsional, dan instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta).
+    - Modul **Tugas Masak**: Tabel mingguan dengan nama staff di kolom kiri, hari/tanggal di kanan, label target tampilan opsional, dan instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta).
   - **Checklist Operasional Harian** (`/checklist`):
     - Daftar periksa harian: *Opening (Buka Kafe)*, *Closing (Tutup Kafe)*, dan *Sanitasi & Kebersihan Bar*.
     - Tombol centang kinetik interaktif Neo-Brutalist dengan feedback visual instan.
