@@ -244,9 +244,9 @@ Di halaman Login, klik tombol **"🎭 Coba Demo Instan (Mock Mode)"** di bawah f
     - Proteksi keamanan RBAC (Staff tidak dapat membuka halaman kelola staff, hanya Owner yang dapat menaikkan hak akses menjadi Admin).
     - Hapus staff permanen (khusus Owner) dengan proteksi anti-hapus akun sendiri atau akun Owner.
   - **Jadwal Shift Mingguan & Tugas Masak** (`/jadwal`):
-    - Tabel kalender mingguan terpadu (Senin sampai Minggu) dengan tanggal aktual serta navigasi minggu sebelumnya/berikutnya.
+    - Tabel kalender mingguan terpadu: nama staff di kolom kiri, lalu Senin–Minggu bertanggal aktual memanjang ke kanan, dengan navigasi minggu sebelumnya/berikutnya.
     - Penugasan shift kasir/barista menggunakan label tampilan (Pagi, Middle, Sore, dll.); tidak ada pencatatan jam hadir atau absensi.
-    - Tambah/hapus jadwal langsung dari baris tanggal di tabel mingguan.
+    - Tambah/hapus jadwal langsung dari sel staff dan tanggal di tabel mingguan.
     - Modul **Tugas Masak / Prep Dapur**: Tabel tugas per minggu, PIC, label target tampilan opsional, dan instruksi batching (Cold Brew, sirup aren, baking croissant, marinasi pasta).
   - **Checklist Operasional Harian** (`/checklist`):
     - Daftar periksa harian: *Opening (Buka Kafe)*, *Closing (Tutup Kafe)*, dan *Sanitasi & Kebersihan Bar*.

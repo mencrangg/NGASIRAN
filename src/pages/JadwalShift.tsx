@@ -12,7 +12,6 @@ import {
   ChefHat,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Coffee,
   Plus,
   RotateCcw,
@@ -146,12 +145,16 @@ export const JadwalShift: React.FC = () => {
     setIsSubmitting(true);
     try {
       const date = new Date(`${jadwalTanggal}T00:00:00`);
+      const selectedShift = shifts.find((shift) => shift.id === jadwalShiftId);
+      const selectedStaff = staffList.find((staff) => staff.id === jadwalUserId);
       const res = await apiRequest('save_jadwal_item', {
         jadwal: {
           hari: getDayName(date),
           tanggal: jadwalTanggal,
           shift_id: jadwalShiftId,
+          shift_nama: selectedShift?.nama || 'Shift',
           user_id: jadwalUserId,
+          user_name: selectedStaff?.name || 'Staff',
         },
       });
       if (!res.ok) throw new Error(res.error || 'Gagal menyimpan jadwal.');
@@ -171,11 +174,13 @@ export const JadwalShift: React.FC = () => {
     setIsSubmitting(true);
     try {
       const date = new Date(`${tugasTanggal}T00:00:00`);
+      const selectedStaff = staffList.find((staff) => staff.id === tugasUserId);
       const res = await apiRequest('save_tugas_masak', {
         tugas: {
           hari: getDayName(date),
           tanggal: tugasTanggal,
           user_id: tugasUserId,
+          user_name: selectedStaff?.name || 'Staff',
           catatan: tugasCatatan.trim(),
           waktu_target: tugasTarget.trim(),
         },
@@ -270,12 +275,31 @@ export const JadwalShift: React.FC = () => {
             {isOwnerOrAdmin && <Button type="button" variant="primary" onClick={() => openJadwalModal()} leftIcon={<Plus size={16} />} className="font-black bg-[#FFE600]">Tambah Jadwal</Button>}
           </div>
           <div className="overflow-x-auto bg-white rounded-[10px] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111]">
-            <table className="w-full min-w-[760px] text-left border-collapse">
-              <thead className="bg-[#FFE600] border-b-[2px] border-[#111111]"><tr><th className="p-3 text-xs font-display font-black uppercase">Hari & Tanggal</th><th className="p-3 text-xs font-display font-black uppercase">Label Shift</th><th className="p-3 text-xs font-display font-black uppercase">Petugas</th><th className="p-3 text-xs font-display font-black uppercase">Status</th>{isOwnerOrAdmin && <th className="p-3 w-14" aria-label="Aksi" />}</tr></thead>
-              <tbody>{weekDays.map((day) => {
-                const assignments = weeklyJadwal.filter((item) => isInWeek(item, day.key, day.name));
-                return assignments.length ? assignments.map((item, index) => <tr key={item.id} className="border-b border-neutral-200 last:border-0 hover:bg-[#FFFDF5]">{index === 0 && <td rowSpan={assignments.length} className="p-3 align-top border-r border-neutral-200"><p className="font-display font-black text-sm uppercase">{day.name}</p><p className="text-xs font-mono text-[#2563EB] mt-0.5">{formatDate(day.date)}</p></td>}<td className="p-3"><span className="px-2 py-1 rounded border border-[#111111] bg-[#FFFDF5] font-display font-bold text-xs">{shiftLabel(item)}</span></td><td className="p-3"><div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center font-display font-black text-xs">{item.user_name?.charAt(0) || 'S'}</span><span className="font-bold text-xs">{item.user_name}</span></div></td><td className="p-3"><span className="text-[10px] font-black uppercase bg-[#A3E635] border border-[#111111] rounded-full px-2 py-0.5">Terjadwal</span></td>{isOwnerOrAdmin && <td className="p-3 text-right"><button type="button" onClick={() => deleteItem('delete_jadwal_item', item.id)} title="Hapus jadwal" className="p-1.5 text-neutral-400 hover:text-[#BA1A1A] hover:bg-red-50 rounded cursor-pointer"><Trash2 size={16} /></button></td>}</tr>) : <tr key={day.key} className="border-b border-neutral-200 last:border-0"><td className="p-3"><p className="font-display font-black text-sm uppercase">{day.name}</p><p className="text-xs font-mono text-[#2563EB] mt-0.5">{formatDate(day.date)}</p></td><td colSpan={isOwnerOrAdmin ? 4 : 3} className="p-3 text-xs text-neutral-500 italic">Belum ada jadwal staff.{isOwnerOrAdmin && <button type="button" onClick={() => openJadwalModal(day)} className="ml-2 font-bold text-[#2563EB] hover:underline cursor-pointer">+ Tambah</button>}</td></tr>;
-              })}</tbody>
+            <table className="w-full min-w-[900px] text-left border-collapse">
+              <thead className="bg-[#FFE600] border-b-[2px] border-[#111111]">
+                <tr>
+                  <th className="p-3 text-xs font-display font-black uppercase sticky left-0 bg-[#FFE600] z-10 min-w-44">Nama Staff</th>
+                  {weekDays.map((day) => (
+                    <th key={day.key} className="p-3 text-center text-xs font-display font-black uppercase min-w-28 border-l border-[#111111]">
+                      <span className="block">{day.name}</span>
+                      <span className="block text-[10px] font-mono normal-case mt-0.5">{formatDate(day.date)}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {staffList.length ? staffList.map((staff) => (
+                  <tr key={staff.id} className="border-b border-neutral-200 last:border-0 hover:bg-[#FFFDF5]">
+                    <td className="p-3 sticky left-0 bg-white group-hover:bg-[#FFFDF5] border-r border-neutral-200 z-10">
+                      <div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center font-display font-black text-xs">{staff.name.charAt(0)}</span><div><p className="font-display font-black text-xs">{staff.name}</p><p className="text-[10px] uppercase text-neutral-500">{staff.role}</p></div></div>
+                    </td>
+                    {weekDays.map((day) => {
+                      const assignments = weeklyJadwal.filter((item) => item.user_id === staff.id && isInWeek(item, day.key, day.name));
+                      return <td key={day.key} className="p-2 align-top border-l border-neutral-200">{assignments.length ? <div className="space-y-1.5">{assignments.map((item) => <div key={item.id} className="flex items-center gap-1 bg-[#FFFDF5] border border-[#111111] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#111111]"><span className="min-w-0 flex-1 text-[10px] font-display font-black leading-tight truncate" title={shiftLabel(item)}>{shiftLabel(item)}</span>{isOwnerOrAdmin && <button type="button" onClick={() => deleteItem('delete_jadwal_item', item.id)} title="Hapus jadwal" className="text-neutral-400 hover:text-[#BA1A1A] cursor-pointer"><Trash2 size={12} /></button>}</div>)}</div> : isOwnerOrAdmin ? <button type="button" onClick={() => { setJadwalUserId(staff.id); openJadwalModal(day); }} className="w-full min-h-10 border border-dashed border-neutral-300 rounded-[5px] text-[10px] font-bold text-neutral-400 hover:text-[#2563EB] hover:border-[#2563EB] cursor-pointer">+ Shift</button> : <span className="block text-center text-neutral-300 text-xs">—</span>}</td>;
+                    })}
+                  </tr>
+                )) : <tr><td colSpan={8} className="p-10 text-center text-xs text-neutral-500">Belum ada staff aktif untuk ditampilkan.</td></tr>}
+              </tbody>
             </table>
           </div>
         </section>
