@@ -450,38 +450,19 @@ export const Stok: React.FC = () => {
                   className="bg-white rounded-[8px] border-[2px] border-[#111111] p-4 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-3 hover:shadow-[4px_4px_0_#111111] transition-all"
                 >
                   <div>
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
-                      <span className="justify-self-start text-[10px] font-extrabold uppercase bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-neutral-300">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-extrabold uppercase bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded border border-neutral-300">
                         {bahan.kategori_nama || 'Bahan'}
                       </span>
                       {canManageSettings && (
-                        <div className="flex overflow-hidden rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
-                          <button type="button" onClick={() => handleOpenEditBahan(bahan)} title="Ubah bahan" className="w-8 h-7 bg-white hover:bg-[#FEF9C3] border-r-2 border-[#111111] flex items-center justify-center cursor-pointer active:translate-y-px" aria-label={`Ubah ${bahan.nama}`}><Edit size={13} /></button>
-                          <button type="button" onClick={() => handleDeleteBahan(bahan.id, bahan.nama)} title="Hapus bahan" className="w-8 h-7 bg-[#FFF1F2] hover:bg-[#FF5C8A] text-[#BA1A1A] hover:text-[#111111] flex items-center justify-center cursor-pointer active:translate-y-px" aria-label={`Hapus ${bahan.nama}`}><Trash2 size={13} /></button>
+                        <div className="flex gap-1.5">
+                          <button type="button" onClick={() => handleOpenEditBahan(bahan)} title="Ubah bahan" className="w-8 h-7 rounded-[5px] border-[2px] border-[#111111] bg-white hover:bg-[#FEF9C3] flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111] active:translate-y-px" aria-label={`Ubah ${bahan.nama}`}><Edit size={13} /></button>
+                          <button type="button" onClick={() => handleDeleteBahan(bahan.id, bahan.nama)} title="Hapus bahan" className="w-8 h-7 rounded-[5px] border-[2px] border-[#111111] bg-[#FFF1F2] hover:bg-[#FF5C8A] text-[#BA1A1A] hover:text-[#111111] flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111] active:translate-y-px" aria-label={`Hapus ${bahan.nama}`}><Trash2 size={13} /></button>
                         </div>
                       )}
-
-                      {/* Stock Stickers */}
-                      {isNegative && (
-                        <span className="text-[10px] font-extrabold bg-[#BA1A1A] text-white px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
-                          MINUS ({bahan.stok_saat_ini})
-                        </span>
-                      )}
-                      {isZero && (
-                        <span className="text-[10px] font-extrabold bg-[#FF5C8A] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
-                          HABIS (0)
-                        </span>
-                      )}
-                      {isLow && (
-                        <span className="text-[10px] font-extrabold bg-[#FF5C8A] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider animate-pulse">
-                          MENIPIS
-                        </span>
-                      )}
-                      {!isLow && !isNegative && !isZero && (
-                        <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111111] px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider">
-                          AMAN
-                        </span>
-                      )}
+                      <span className={`shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded border border-[#111111] uppercase tracking-wider ${isNegative ? 'bg-[#BA1A1A] text-white' : isZero || isLow ? 'bg-[#FF5C8A] text-[#111111]' : 'bg-[#A3E635] text-[#111111]'}`}>
+                        {isNegative ? `MINUS (${bahan.stok_saat_ini})` : isZero ? 'HABIS (0)' : isLow ? 'MENIPIS' : 'AMAN'}
+                      </span>
                     </div>
 
                     <h3 className="font-display font-black text-sm text-[#111111] mt-2">
@@ -851,7 +832,7 @@ export const Stok: React.FC = () => {
               const bahan = bahanList.find(b => b.id === item.bahan_id);
               return <div key={index} className="grid grid-cols-[minmax(0,1fr)_82px_36px] sm:grid-cols-[minmax(0,1fr)_120px_160px_36px] gap-2 items-end p-3 bg-[#FFFDF5] rounded-[6px] border-[2px] border-[#111111]">
                 <div className="col-span-3 sm:col-span-1"><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Bahan</label><select value={item.bahan_id} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, bahan_id: e.target.value } : x))} className="w-full h-10 px-2.5 bg-white text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none"><option value="">Pilih bahan</option>{bahanList.map(b => <option key={b.id} value={b.id}>{b.nama}</option>)}</select></div>
-                <div><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Jumlah</label><input type="number" value={item.jumlah} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, jumlah: e.target.value } : x))} className="w-full h-10 px-2.5 bg-white text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none" placeholder="0" /><p className="text-[9px] text-neutral-500 mt-1">{bahan?.satuan || 'satuan'}</p></div>
+                <div><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Jumlah</label><input type="number" value={item.jumlah} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, jumlah: e.target.value } : x))} className="w-full h-10 px-2.5 bg-white text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none" placeholder="0" /></div>
                 <div className="hidden sm:block"><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Harga Total</label><div className="relative"><span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-500">Rp</span><input type="number" min="0" value={item.harga_total} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, harga_total: e.target.value } : x))} className="w-full h-10 pl-8 pr-2 bg-white text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none" placeholder="0" /></div></div>
                 <button type="button" disabled={purchaseItems.length === 1} onClick={() => setPurchaseItems(items => items.filter((_, i) => i !== index))} title="Hapus baris" className="w-9 h-10 rounded-[5px] border-[2px] border-[#111111] bg-[#FFF1F2] hover:bg-[#FF5C8A] text-[#BA1A1A] hover:text-[#111111] flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"><Trash2 size={15} /></button>
                 <div className="sm:hidden col-span-2"><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Harga Total</label><div className="relative"><span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-neutral-500">Rp</span><input type="number" min="0" value={item.harga_total} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, harga_total: e.target.value } : x))} className="w-full h-10 pl-8 pr-2 bg-white text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none" placeholder="0" /></div></div>
