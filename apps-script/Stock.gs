@@ -113,7 +113,9 @@ function saveBahanAction(session, payload) {
     }
   }
 
+  ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
   var id = b.id || "b-" + Utilities.getUuid().substring(0, 8);
+  var hargaRataRata = targetRow > 0 ? Number(bahanData[targetRow - 1][8]) || 0 : 0;
   var rowValues = [
     id,
     b.kategori_id || "kb-1",
@@ -122,11 +124,12 @@ function saveBahanAction(session, payload) {
     typeof b.stok_saat_ini === "number" ? b.stok_saat_ini : 1000,
     typeof b.batas_minimum === "number" ? b.batas_minimum : 200,
     typeof b.harga_beli === "number" ? b.harga_beli : 0,
-    typeof b.isi_kemasan === "number" ? b.isi_kemasan : 0
+    typeof b.isi_kemasan === "number" ? b.isi_kemasan : 0,
+    hargaRataRata
   ];
 
   if (targetRow > 0) {
-    bahanSheet.getRange(targetRow, 1, 1, 8).setValues([rowValues]);
+    bahanSheet.getRange(targetRow, 1, 1, 9).setValues([rowValues]);
   } else {
     bahanSheet.appendRow(rowValues);
   }
