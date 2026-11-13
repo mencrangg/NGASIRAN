@@ -1278,12 +1278,14 @@ export async function handleMockAction(
       const categories = db.getBahanCategories();
       const logs = db.getStokLogs();
       const komposisi = db.getKomposisi();
+      const satuan = db.getValue<string[]>('bahan_satuan', ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
 
       return {
         ok: true,
         data: {
           bahan,
           categories,
+          satuan,
           komposisi,
           logs: logs.sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()),
         },
@@ -1318,6 +1320,14 @@ export async function handleMockAction(
       const bahanList = db.getBahan().filter((b) => b.id !== id);
       db.saveBahan(bahanList);
       return { ok: true, data: { id } };
+    }
+
+    case 'save_satuan_bahan': {
+      const nama = String(payload?.nama || '').trim().toLowerCase();
+      if (!nama) return { ok: false, error: 'Nama satuan wajib diisi.' };
+      const satuan = db.getValue<string[]>('bahan_satuan', ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
+      if (!satuan.includes(nama)) db.setValue('bahan_satuan', [...satuan, nama]);
+      return { ok: true, data: { satuan: nama } };
     }
 
     case 'adjust_stok_bahan': {

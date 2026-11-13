@@ -77,6 +77,7 @@ function createTenantSpreadsheet(tenantName, ownerEmail) {
     "KategoriMenu": ["id", "nama", "urutan"],
     "Bahan": ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"],
     "KategoriBahan": ["id", "nama"],
+    "SatuanBahan": ["nama"],
     "Komposisi": ["id", "menu_id", "bahan_id", "jumlah", "satuan"],
     "Orders": ["id", "nomor_struk", "tipe", "nomor_meja", "nama_pelanggan", "status", "subtotal", "pajak_nominal", "diskon_nominal", "total", "waktu_pesan", "kasir_nama", "sumber"],
     "OrderItems": ["id", "order_id", "menu_id", "menu_nama", "harga", "qty", "subtotal", "catatan"],

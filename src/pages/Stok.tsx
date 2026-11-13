@@ -44,6 +44,7 @@ export const Stok: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'bahan' | 'menu_komposisi' | 'log'>('bahan');
   const [bahanList, setBahanList] = useState<Bahan[]>([]);
   const [kategoriBahanList, setKategoriBahanList] = useState<KategoriBahan[]>([]);
+  const [satuanList, setSatuanList] = useState<string[]>(['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
   const [menuList, setMenuList] = useState<MenuItem[]>([]);
   const [komposisiList, setKomposisiList] = useState<Komposisi[]>([]);
   const [stokLogs, setStokLogs] = useState<StokLog[]>([]);
@@ -80,6 +81,8 @@ export const Stok: React.FC = () => {
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
   const [newCategoryName, setNewCategoryName] = useState<string>('');
+  const [isSatuanModalOpen, setIsSatuanModalOpen] = useState(false);
+  const [newSatuanName, setNewSatuanName] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -94,6 +97,7 @@ export const Stok: React.FC = () => {
       if (stokRes.ok && stokRes.data) {
         setBahanList(stokRes.data.bahan || []);
         setKategoriBahanList(stokRes.data.categories || []);
+        setSatuanList(stokRes.data.satuan || ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
         setKomposisiList(stokRes.data.komposisi || []);
         setStokLogs(stokRes.data.logs || []);
       }
@@ -280,13 +284,21 @@ export const Stok: React.FC = () => {
         setNewCategoryName('');
         setIsCategoryModalOpen(false);
         await fetchData();
-        if (createdCatId && editingBahan) {
-          setEditingBahan((prev) => (prev ? { ...prev, kategori_id: createdCatId } : null));
-        }
+        if (createdCatId && editingBahan) setEditingBahan((prev) => (prev ? { ...prev, kategori_id: createdCatId } : null));
       }
-    } catch (err) {
-      console.error(err);
-    }
+    } catch (err) { console.error(err); }
+  };
+
+  const handleSaveNewSatuan = async () => {
+    const nama = newSatuanName.trim().toLowerCase();
+    if (!nama) return;
+    try {
+      const res = await apiRequest('save_satuan_bahan', { nama });
+      if (!res.ok) return alert(res.error || 'Gagal menyimpan satuan.');
+      setNewSatuanName(''); setIsSatuanModalOpen(false);
+      await fetchData();
+      setEditingBahan((prev) => (prev ? { ...prev, satuan: nama } : null));
+    } catch (err) { console.error(err); }
   };
 
   return (
@@ -725,20 +737,12 @@ export const Stok: React.FC = () => {
             </div>
 
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
-                Satuan Ukuran <span className="text-[#FF5C8A]">*</span>
-              </label>
-              <select
-                value={editingBahan?.satuan || 'gram'}
-                onChange={(e) => setEditingBahan({ ...editingBahan, satuan: e.target.value })}
-                className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none"
-              >
-                <option value="gram">gram (g)</option>
-                <option value="ml">mililiter (ml)</option>
-                <option value="pcs">pieces (pcs)</option>
-                <option value="lembar">lembar</option>
-                <option value="porsi">porsi</option>
-                <option value="shot">shot</option>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">Satuan Ukuran <span className="text-[#FF5C8A]">*</span></label>
+                {canManageSettings && <button type="button" onClick={() => setIsSatuanModalOpen(true)} className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"><Plus size={12} /><span>Satuan Baru</span></button>}
+              </div>
+              <select value={editingBahan?.satuan || 'gram'} onChange={(e) => setEditingBahan({ ...editingBahan, satuan: e.target.value })} className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none">
+                {satuanList.map((satuan) => <option key={satuan} value={satuan}>{satuan}</option>)}
               </select>
             </div>
           </div>
@@ -1051,6 +1055,15 @@ export const Stok: React.FC = () => {
               Simpan
             </Button>
           </div>
+        </div>
+      </Modal>
+
+      {/* MODAL: Tambah Satuan Bahan */}
+      <Modal isOpen={isSatuanModalOpen} onClose={() => setIsSatuanModalOpen(false)} title="Tambah Satuan Bahan" maxWidth="sm">
+        <div className="flex flex-col gap-3">
+          <Input label="Nama Satuan Baru" required value={newSatuanName} onChange={(e) => setNewSatuanName(e.target.value)} placeholder="Contoh: botol, kilogram, bungkus" />
+          <p className="text-[10px] text-neutral-500">Gunakan bentuk tunggal, misalnya <b>botol</b>, <b>kg</b>, atau <b>pack</b>.</p>
+          <div className="flex gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setIsSatuanModalOpen(false)} className="flex-1">Batal</Button><Button type="button" variant="primary" onClick={handleSaveNewSatuan} className="flex-1 font-black">Simpan Satuan</Button></div>
         </div>
       </Modal>
     </div>

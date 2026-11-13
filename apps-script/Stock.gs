@@ -14,8 +14,10 @@ function getStokBahanAction(session) {
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var bahanSheet = ss.getSheetByName("Bahan");
   var katSheet = ss.getSheetByName("KategoriBahan");
+  var satuanSheet = ss.getSheetByName("SatuanBahan") || ss.insertSheet("SatuanBahan");
   var logSheet = ss.getSheetByName("StokLog");
   var compSheet = ss.getSheetByName("Komposisi");
+  ensureStockHeaders(satuanSheet, ["nama"]);
   ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
   ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
 
@@ -26,6 +28,15 @@ function getStokBahanAction(session) {
     var c = { id: katData[k][0], nama: katData[k][1] };
     categories.push(c);
     katMap[c.id] = c.nama;
+  }
+
+  var satuan = ["gram", "ml", "pcs", "lembar", "porsi", "shot"];
+  if (satuanSheet.getLastRow() > 1) {
+    var savedSatuan = satuanSheet.getRange(2, 1, satuanSheet.getLastRow() - 1, 1).getValues();
+    for (var s = 0; s < savedSatuan.length; s++) {
+      var value = String(savedSatuan[s][0] || "").trim();
+      if (value && satuan.indexOf(value) === -1) satuan.push(value);
+    }
   }
 
   var bahanData = bahanSheet.getDataRange().getValues();
@@ -83,6 +94,7 @@ function getStokBahanAction(session) {
     data: {
       bahan: bahan,
       categories: categories,
+      satuan: satuan,
       komposisi: komposisi,
       logs: logs
     }
@@ -225,6 +237,24 @@ function adjustStokBahanAction(session, payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function saveSatuanBahanAction(session, payload) {
+  if (session.user.role === "staff" || session.role === "staff") {
+    return { ok: false, error: "Hanya Owner dan Admin yang dapat menambah satuan." };
+  }
+  var nama = payload && payload.nama ? String(payload.nama).trim().toLowerCase() : "";
+  if (!nama) return { ok: false, error: "Nama satuan wajib diisi." };
+
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var sheet = ss.getSheetByName("SatuanBahan") || ss.insertSheet("SatuanBahan");
+  ensureStockHeaders(sheet, ["nama"]);
+  var values = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues() : [];
+  for (var i = 0; i < values.length; i++) {
+    if (String(values[i][0]).trim().toLowerCase() === nama) return { ok: true, data: { satuan: nama } };
+  }
+  sheet.appendRow([nama]);
+  return { ok: true, data: { satuan: nama } };
 }
 
 function saveNotaPembelianAction(session, payload) {

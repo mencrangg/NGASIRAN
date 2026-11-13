@@ -81,6 +81,8 @@ function doPost(e) {
         return jsonResponse(deleteBahanAction(session, payload));
       case "save_kategori_bahan":
         return jsonResponse(saveKategoriBahanAction(session, payload));
+      case "save_satuan_bahan":
+        return jsonResponse(saveSatuanBahanAction(session, payload));
       case "adjust_stok_bahan":
         return jsonResponse(adjustStokBahanAction(session, payload));
       case "save_nota_pembelian":
