@@ -1321,10 +1321,13 @@ export async function handleMockAction(
     }
 
     case 'adjust_stok_bahan': {
-      const { bahan_id, perubahan, tipe, keterangan, petugas_nama } = payload || {};
+      const { bahan_id, perubahan, tipe, alasan, keterangan, petugas_nama } = payload || {};
       const delta = Number(perubahan);
       if (isNaN(delta) || delta === 0) {
         return { ok: false, error: 'Jumlah penyesuaian tidak valid.' };
+      }
+      if (delta < 0 && (!alasan?.trim() || !keterangan?.trim())) {
+        return { ok: false, error: 'Alasan dan catatan wajib diisi untuk pengurangan manual.' };
       }
 
       const bahanList = db.getBahan();
@@ -1343,7 +1346,7 @@ export async function handleMockAction(
         perubahan: delta,
         stok_akhir: target.stok_saat_ini,
         tipe: tipe || (delta > 0 ? 'masuk' : 'penyesuaian'),
-        keterangan: keterangan || 'Penyesuaian stok manual',
+        keterangan: delta < 0 ? `${alasan}: ${keterangan}` : (keterangan || 'Penambahan stok manual'),
         waktu: new Date().toISOString(),
         petugas_nama: petugas_nama || 'Supervisor',
       };
@@ -1352,6 +1355,34 @@ export async function handleMockAction(
       db.saveStokLogs([log, ...logs]);
 
       return { ok: true, data: { bahan: target, log } };
+    }
+
+    case 'save_nota_pembelian': {
+      const nota = payload?.nota;
+      if (!nota?.supplier || !Array.isArray(nota.items) || !nota.items.length) {
+        return { ok: false, error: 'Supplier dan minimal satu barang wajib diisi.' };
+      }
+      const bahanList = db.getBahan();
+      const logs = db.getStokLogs();
+      const nomorNota = nota.nomor_nota || `NOTA-${Date.now()}`;
+      const waktu = nota.tanggal || new Date().toISOString();
+      const newLogs: StokLog[] = [];
+      for (const item of nota.items) {
+        const jumlah = Number(item.jumlah);
+        const harga_total = Number(item.harga_total);
+        const bahan = bahanList.find((b) => b.id === item.bahan_id);
+        if (!bahan || jumlah <= 0 || harga_total < 0) return { ok: false, error: 'Isi nota tidak valid.' };
+        const stokLama = bahan.stok_saat_ini;
+        const hargaPerSatuan = harga_total / jumlah;
+        bahan.stok_saat_ini += jumlah;
+        bahan.harga_beli = harga_total;
+        bahan.isi_kemasan = jumlah;
+        bahan.harga_rata_rata = ((Math.max(stokLama, 0) * (bahan.harga_rata_rata || 0)) + harga_total) / (Math.max(stokLama, 0) + jumlah);
+        newLogs.push({ id: `log-${Date.now()}-${item.bahan_id}`, bahan_id: bahan.id, bahan_nama: bahan.nama, perubahan: jumlah, stok_akhir: bahan.stok_saat_ini, tipe: 'masuk', keterangan: nota.catatan || 'Pembelian bahan', waktu, petugas_nama: 'Petugas', nomor_nota: nomorNota, supplier: nota.supplier, harga_total, harga_per_satuan: hargaPerSatuan, referensi: nomorNota });
+      }
+      db.saveBahan(bahanList);
+      db.saveStokLogs([...newLogs, ...logs]);
+      return { ok: true, data: { nomor_nota: nomorNota } };
     }
 
     case 'save_kategori_bahan': {

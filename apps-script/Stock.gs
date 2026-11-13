@@ -3,12 +3,21 @@
  * Phase 2: Inventory Management, Recipe Composition, and Computed Menu Stock
  */
 
+function ensureStockHeaders(sheet, headers) {
+  var current = sheet.getLastColumn() ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] : [];
+  for (var i = 0; i < headers.length; i++) {
+    if (!current[i]) sheet.getRange(1, i + 1).setValue(headers[i]);
+  }
+}
+
 function getStokBahanAction(session) {
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var bahanSheet = ss.getSheetByName("Bahan");
   var katSheet = ss.getSheetByName("KategoriBahan");
   var logSheet = ss.getSheetByName("StokLog");
   var compSheet = ss.getSheetByName("Komposisi");
+  ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
+  ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
 
   var katData = katSheet.getDataRange().getValues();
   var katMap = {};
@@ -32,7 +41,8 @@ function getStokBahanAction(session) {
       stok_saat_ini: Number(bahanData[b][4]) || 0,
       batas_minimum: Number(bahanData[b][5]) || 0,
       harga_beli: Number(bahanData[b][6]) || 0,
-      isi_kemasan: Number(bahanData[b][7]) || 0
+      isi_kemasan: Number(bahanData[b][7]) || 0,
+      harga_rata_rata: Number(bahanData[b][8]) || 0
     });
   }
 
@@ -59,7 +69,12 @@ function getStokBahanAction(session) {
       tipe: logData[l][4],
       keterangan: logData[l][5],
       waktu: logData[l][6],
-      petugas_nama: logData[l][7] || ""
+      petugas_nama: logData[l][7] || "",
+      nomor_nota: logData[l][8] || "",
+      supplier: logData[l][9] || "",
+      harga_total: Number(logData[l][10]) || 0,
+      harga_per_satuan: Number(logData[l][11]) || 0,
+      referensi: logData[l][12] || ""
     });
   }
 
@@ -148,15 +163,21 @@ function adjustStokBahanAction(session, payload) {
     var bahanId = payload.bahan_id;
     var delta = Number(payload.perubahan);
     var tipe = payload.tipe;
-    var keterangan = payload.keterangan || "Penyesuaian stok";
+    var alasan = payload.alasan || "";
+    var keterangan = payload.keterangan || "";
 
     if (isNaN(delta) || delta === 0) {
       return { ok: false, error: "Jumlah mutasi tidak valid." };
+    }
+    if (delta < 0 && (!alasan.trim() || !keterangan.trim())) {
+      return { ok: false, error: "Alasan dan catatan wajib diisi untuk pengurangan manual." };
     }
 
     var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
     var bahanSheet = ss.getSheetByName("Bahan");
     var logSheet = ss.getSheetByName("StokLog");
+    ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
+    ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
 
     var bahanData = bahanSheet.getDataRange().getValues();
     var targetRow = -1;
@@ -186,9 +207,9 @@ function adjustStokBahanAction(session, payload) {
       delta,
       newStok,
       tipe || (delta > 0 ? "masuk" : "penyesuaian"),
-      keterangan,
+      delta < 0 ? alasan + ": " + keterangan : (keterangan || "Penambahan stok manual"),
       new Date().toISOString(),
-      session.user.name
+      session.user.name, "", "", 0, Number(bahanData[targetRow - 1][8]) || 0, ""
     ]);
 
     return {
@@ -201,6 +222,59 @@ function adjustStokBahanAction(session, payload) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function saveNotaPembelianAction(session, payload) {
+  if (session.user.role === "staff" || session.role === "staff") {
+    return { ok: false, error: "Hanya Owner dan Admin yang dapat mencatat pembelian." };
+  }
+
+  var nota = payload && payload.nota;
+  if (!nota || !Array.isArray(nota.items) || !nota.items.length) {
+    return { ok: false, error: "Isi minimal satu barang pada nota pembelian." };
+  }
+
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var bahanSheet = ss.getSheetByName("Bahan");
+  var logSheet = ss.getSheetByName("StokLog");
+  ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
+  ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
+
+  var bahanData = bahanSheet.getDataRange().getValues();
+  var now = nota.tanggal || new Date().toISOString();
+  var nomorNota = nota.nomor_nota || "NOTA-" + new Date().getTime();
+  var supplier = nota.supplier || "-";
+  var saved = [];
+
+  for (var n = 0; n < nota.items.length; n++) {
+    var item = nota.items[n];
+    var jumlah = Number(item.jumlah);
+    var hargaTotal = Number(item.harga_total);
+    if (!item.bahan_id || jumlah <= 0 || hargaTotal < 0) {
+      return { ok: false, error: "Data bahan, jumlah, dan harga nota wajib valid." };
+    }
+
+    for (var r = 1; r < bahanData.length; r++) {
+      if (bahanData[r][0] !== item.bahan_id) continue;
+      var stokLama = Number(bahanData[r][4]) || 0;
+      var hargaRataLama = Number(bahanData[r][8]) || 0;
+      var hargaPerSatuan = hargaTotal / jumlah;
+      var stokBaru = stokLama + jumlah;
+      var hargaRataBaru = stokBaru > 0 ? ((Math.max(stokLama, 0) * hargaRataLama) + hargaTotal) / (Math.max(stokLama, 0) + jumlah) : hargaPerSatuan;
+
+      bahanSheet.getRange(r + 1, 5).setValue(stokBaru);
+      bahanSheet.getRange(r + 1, 7, 1, 3).setValues([[hargaTotal, jumlah, hargaRataBaru]]);
+      logSheet.appendRow([
+        "log-" + Utilities.getUuid().substring(0, 8), item.bahan_id, jumlah, stokBaru, "masuk",
+        nota.catatan || "Pembelian bahan", now, session.user.name || "Petugas", nomorNota, supplier,
+        hargaTotal, hargaPerSatuan, nomorNota
+      ]);
+      saved.push({ bahan_id: item.bahan_id, stok_akhir: stokBaru, harga_rata_rata: hargaRataBaru });
+      break;
+    }
+  }
+
+  return { ok: true, data: { nomor_nota: nomorNota, items: saved } };
 }
 
 function saveKomposisiAction(session, payload) {

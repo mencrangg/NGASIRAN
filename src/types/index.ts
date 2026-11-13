@@ -138,8 +138,8 @@ export interface Bahan {
   harga_beli?: number;
   /** Isi kemasan dalam satuan (gram/ml/pcs) */
   isi_kemasan?: number;
-  /** Auto-computed: harga_beli / isi_kemasan — tidak disimpan, dihitung frontend */
-  harga_per_satuan?: number;
+  /** Harga rata-rata tertimbang per satuan setelah pembelian terakhir */
+  harga_rata_rata?: number;
 }
 
 export interface KategoriBahan {
@@ -288,6 +288,11 @@ export interface StokLog {
   keterangan: string;
   waktu: string;
   petugas_nama?: string;
+  nomor_nota?: string;
+  supplier?: string;
+  harga_total?: number;
+  harga_per_satuan?: number;
+  referensi?: string;
 }
 
 // API Communication contracts

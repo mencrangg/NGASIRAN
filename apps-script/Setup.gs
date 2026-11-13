@@ -75,7 +75,7 @@ function createTenantSpreadsheet(tenantName, ownerEmail) {
   var sheetSchemas = {
     "Menu": ["id", "kategori_id", "nama", "harga", "deskripsi", "gambar", "tersedia", "stok"],
     "KategoriMenu": ["id", "nama", "urutan"],
-    "Bahan": ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum"],
+    "Bahan": ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"],
     "KategoriBahan": ["id", "nama"],
     "Komposisi": ["id", "menu_id", "bahan_id", "jumlah", "satuan"],
     "Orders": ["id", "nomor_struk", "tipe", "nomor_meja", "nama_pelanggan", "status", "subtotal", "pajak_nominal", "diskon_nominal", "total", "waktu_pesan", "kasir_nama", "sumber"],
@@ -91,7 +91,7 @@ function createTenantSpreadsheet(tenantName, ownerEmail) {
     "ChecklistTugas": ["id", "kategori_id", "judul"],
     "ChecklistLog": ["id", "tugas_id", "tanggal", "selesai", "petugas_nama", "waktu_selesai"],
     "Pengaturan": ["nama_usaha", "alamat", "telepon", "pajak_persen", "pajak_aktif", "header_struk", "footer_struk", "ukuran_kertas", "pin_hash", "pin_salt"],
-    "StokLog": ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu"]
+    "StokLog": ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]
   };
 
   // Create and header all sheets

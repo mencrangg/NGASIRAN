@@ -83,6 +83,8 @@ function doPost(e) {
         return jsonResponse(saveKategoriBahanAction(session, payload));
       case "adjust_stok_bahan":
         return jsonResponse(adjustStokBahanAction(session, payload));
+      case "save_nota_pembelian":
+        return jsonResponse(saveNotaPembelianAction(session, payload));
       case "save_komposisi":
         return jsonResponse(saveKomposisiAction(session, payload));
 

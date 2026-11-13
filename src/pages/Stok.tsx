@@ -60,9 +60,18 @@ export const Stok: React.FC = () => {
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState<boolean>(false);
   const [adjustTargetBahan, setAdjustTargetBahan] = useState<Bahan | null>(null);
   const [adjustAmount, setAdjustAmount] = useState<string>('');
-  const [adjustType, setAdjustType] = useState<'masuk' | 'penyesuaian'>('masuk');
+  const [adjustReason, setAdjustReason] = useState('Opname');
   const [adjustNote, setAdjustNote] = useState<string>('');
   const [adjustError, setAdjustError] = useState<string>('');
+
+  const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
+  const [purchaseSupplier, setPurchaseSupplier] = useState('');
+  const [purchaseNoteNumber, setPurchaseNoteNumber] = useState('');
+  const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
+  const [purchaseNote, setPurchaseNote] = useState('');
+  const [purchaseItems, setPurchaseItems] = useState([{ bahan_id: '', jumlah: '', harga_total: '' }]);
+  const [logPeriod, setLogPeriod] = useState<'all' | 'today' | 'week' | 'month'>('all');
+  const [logType, setLogType] = useState<'all' | StokLog['tipe']>('all');
 
   const [isKomposisiModalOpen, setIsKomposisiModalOpen] = useState<boolean>(false);
   const [selectedMenuForRecipe, setSelectedMenuForRecipe] = useState<MenuItem | null>(null);
@@ -167,46 +176,42 @@ export const Stok: React.FC = () => {
     }
   };
 
-  // Open stock adjustment
+  const openPurchase = () => {
+    setPurchaseSupplier(''); setPurchaseNoteNumber(''); setPurchaseDate(new Date().toISOString().slice(0, 10));
+    setPurchaseNote(''); setPurchaseItems([{ bahan_id: bahanList[0]?.id || '', jumlah: '', harga_total: '' }]);
+    setIsPurchaseModalOpen(true);
+  };
+
+  const handleSavePurchase = async () => {
+    const items = purchaseItems.map(item => ({ ...item, jumlah: Number(item.jumlah), harga_total: Number(item.harga_total) }));
+    if (!purchaseSupplier.trim() || !items.length || items.some(item => !item.bahan_id || item.jumlah <= 0 || item.harga_total < 0)) {
+      return alert('Supplier, bahan, jumlah, dan harga total wajib diisi.');
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest('save_nota_pembelian', { nota: { supplier: purchaseSupplier.trim(), nomor_nota: purchaseNoteNumber.trim(), tanggal: new Date(`${purchaseDate}T00:00:00`).toISOString(), catatan: purchaseNote.trim(), items } });
+      if (!res.ok) throw new Error(res.error || 'Gagal menyimpan nota pembelian.');
+      setIsPurchaseModalOpen(false); fetchData();
+    } catch (err: any) { alert(err.message || 'Gagal menyimpan nota pembelian.'); }
+    finally { setIsSubmitting(false); }
+  };
+
   const handleOpenAdjust = (bahan: Bahan) => {
-    setAdjustTargetBahan(bahan);
-    setAdjustAmount('');
-    setAdjustType('masuk');
-    setAdjustNote('Restock pembelian supplier');
-    setAdjustError('');
-    setIsAdjustModalOpen(true);
+    setAdjustTargetBahan(bahan); setAdjustAmount(''); setAdjustReason('Opname'); setAdjustNote(''); setAdjustError(''); setIsAdjustModalOpen(true);
   };
 
   const handleSaveAdjust = async () => {
     const num = Number(adjustAmount);
-    if (!num || num <= 0) {
-      setAdjustError('Jumlah penyesuaian harus lebih dari 0.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setAdjustError('');
+    if (!num || num <= 0 || !adjustReason.trim() || !adjustNote.trim()) return setAdjustError('Jumlah, alasan, dan catatan wajib diisi.');
+    setIsSubmitting(true); setAdjustError('');
     try {
-      const finalDelta = adjustType === 'masuk' ? num : -num;
       const res = await apiRequest('adjust_stok_bahan', {
-        bahan_id: adjustTargetBahan?.id,
-        perubahan: finalDelta,
-        tipe: adjustType,
-        keterangan: adjustNote || (adjustType === 'masuk' ? 'Penerimaan stok' : 'Penyesuaian stok'),
-        petugas_nama: user?.name || 'Petugas',
+        bahan_id: adjustTargetBahan?.id, perubahan: -num, tipe: 'penyesuaian', alasan: adjustReason.trim(), keterangan: adjustNote.trim(), petugas_nama: user?.name || 'Petugas',
       });
-
-      if (res.ok) {
-        setIsAdjustModalOpen(false);
-        fetchData();
-      } else {
-        setAdjustError(res.error || 'Gagal mengubah stok');
-      }
-    } catch (err: any) {
-      setAdjustError(err.message || 'Error simpan penyesuaian');
-    } finally {
-      setIsSubmitting(false);
-    }
+      if (res.ok) { setIsAdjustModalOpen(false); fetchData(); }
+      else setAdjustError(res.error || 'Gagal mengurangi stok');
+    } catch (err: any) { setAdjustError(err.message || 'Error simpan pengurangan'); }
+    finally { setIsSubmitting(false); }
   };
 
   // Open Recipe Composition modal
@@ -312,6 +317,16 @@ export const Stok: React.FC = () => {
                 className="font-bold text-xs"
               >
                 + Kategori Bahan
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={openPurchase}
+                leftIcon={<Plus size={16} strokeWidth={3} />}
+                className="font-black"
+              >
+                Catat Pembelian
               </Button>
               <Button
                 type="button"
@@ -506,7 +521,7 @@ export const Stok: React.FC = () => {
                       leftIcon={<Plus size={13} />}
                       className="font-black flex-1"
                     >
-                      Atur / Restock
+                      Kurangi Manual
                     </Button>
 
                     {canManageSettings && (
@@ -610,7 +625,7 @@ export const Stok: React.FC = () => {
                           <div className="flex flex-wrap gap-1.5">
                             {comps.map((c, idx) => {
                               const b = bahanList.find(x => x.id === c.bahan_id);
-                              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+                              const hps = b?.harga_rata_rata || ((b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0);
                               const biaya = c.jumlah * hps;
                               return (
                                 <span
@@ -627,7 +642,7 @@ export const Stok: React.FC = () => {
                           {(() => {
                             const hpp = comps.reduce((sum, c) => {
                               const b = bahanList.find(x => x.id === c.bahan_id);
-                              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+                              const hps = b?.harga_rata_rata || ((b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0);
                               return sum + c.jumlah * hps;
                             }, 0);
                             return hpp > 0 ? (
@@ -661,7 +676,24 @@ export const Stok: React.FC = () => {
       )}
 
       {/* TAB 3: AUDIT MUTASI LOG */}
-      {activeTab === 'log' && (
+      {activeTab === 'log' && (() => {
+        const now = new Date();
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() || 7) - 1)); monday.setHours(0, 0, 0, 0);
+        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const filteredLogs = stokLogs.filter((log) => {
+          const time = new Date(log.waktu).getTime();
+          const periodOk = logPeriod === 'all' || (logPeriod === 'today' && time >= startToday) || (logPeriod === 'week' && time >= monday.getTime()) || (logPeriod === 'month' && time >= startMonth);
+          return periodOk && (logType === 'all' || log.tipe === logType);
+        });
+        const masuk = filteredLogs.filter(log => log.perubahan > 0).reduce((sum, log) => sum + log.perubahan, 0);
+        const keluar = filteredLogs.filter(log => log.perubahan < 0).reduce((sum, log) => sum + Math.abs(log.perubahan), 0);
+        return <div className="space-y-3">
+          <div className="flex flex-wrap gap-2 items-center">
+            {([['all', 'Semua'], ['today', 'Hari Ini'], ['week', 'Minggu Ini'], ['month', 'Bulan Ini']] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setLogPeriod(key)} className={`px-3 py-1.5 rounded-full text-[10px] font-display font-black uppercase border border-[#111111] ${logPeriod === key ? 'bg-[#111111] text-white' : 'bg-white'}`}>{label}</button>)}
+            <select value={logType} onChange={(e) => setLogType(e.target.value as typeof logType)} className="h-8 px-2 text-[10px] font-bold border border-[#111111] rounded-[5px] bg-white"><option value="all">Semua Tipe</option><option value="masuk">Masuk / Pembelian</option><option value="keluar_order">Keluar / Pesanan</option><option value="penyesuaian">Kurang Manual</option><option value="void_refund">Void / Refund</option></select>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2"><div className="p-3 bg-[#A3E635] border-2 border-[#111111] rounded-[6px]"><p className="text-[10px] font-bold uppercase">Stok Masuk</p><p className="font-display font-black text-lg">+{masuk}</p></div><div className="p-3 bg-[#FF5C8A] border-2 border-[#111111] rounded-[6px]"><p className="text-[10px] font-bold uppercase">Stok Keluar</p><p className="font-display font-black text-lg">-{keluar}</p></div><div className="p-3 bg-white border-2 border-[#111111] rounded-[6px] col-span-2 sm:col-span-1"><p className="text-[10px] font-bold uppercase">Mutasi Tampil</p><p className="font-display font-black text-lg">{filteredLogs.length}</p></div></div>
         <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
           <div className="p-3.5 bg-[#FFFDF5] border-b-[2px] border-[#111111] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -671,61 +703,28 @@ export const Stok: React.FC = () => {
               </h3>
             </div>
             <span className="font-mono-code text-xs font-bold bg-[#111111] text-white px-2 py-0.5 rounded">
-              {stokLogs.length} Catatan
+              {filteredLogs.length} Catatan
             </span>
           </div>
 
           <div className="divide-y divide-neutral-200 overflow-x-auto">
-            {stokLogs.length === 0 ? (
-              <div className="p-6 text-center text-xs text-neutral-500">
-                Belum ada log mutasi stok tercatat.
-              </div>
-            ) : (
-              stokLogs.map((log) => {
-                const isPositive = log.perubahan > 0;
-                return (
-                  <div key={log.id} className="p-3 hover:bg-[#FFFDF5] flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-8 h-8 rounded-[5px] border border-[#111111] flex items-center justify-center shrink-0 ${
-                          isPositive ? 'bg-[#A3E635]' : 'bg-[#FF5C8A]'
-                        }`}
-                      >
-                        {isPositive ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-                      </div>
-
-                      <div>
-                        <p className="font-bold text-[#111111]">
-                          {log.bahan_nama || 'Bahan'}
-                        </p>
-                        <p className="text-neutral-600 text-[11px]">
-                          {log.keterangan} • Oleh: {log.petugas_nama || 'Petugas'}
-                        </p>
-                        <p className="text-[10px] text-neutral-400">
-                          {formatDateTime(log.waktu)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <span
-                        className={`font-display font-black text-sm tabular-nums ${
-                          isPositive ? 'text-green-700' : 'text-[#BA1A1A]'
-                        }`}
-                      >
-                        {isPositive ? `+${log.perubahan}` : log.perubahan}
-                      </span>
-                      <p className="text-[10px] text-neutral-500 font-mono-code">
-                        Sisa: {log.stok_akhir}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })
-            )}
+            {filteredLogs.length === 0 ? (
+              <div className="p-6 text-center text-xs text-neutral-500">Tidak ada mutasi pada filter ini.</div>
+            ) : filteredLogs.map((log) => {
+              const isPositive = log.perubahan > 0;
+              const label = log.tipe === 'masuk' ? 'PEMBELIAN' : log.tipe === 'keluar_order' ? 'TERPAKAI RESEP' : log.tipe === 'void_refund' ? 'VOID / REFUND' : 'KURANG MANUAL';
+              return <div key={log.id} className="p-3 hover:bg-[#FFFDF5] flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className={`w-8 h-8 rounded-[5px] border border-[#111111] flex items-center justify-center shrink-0 ${isPositive ? 'bg-[#A3E635]' : 'bg-[#FF5C8A]'}`}>{isPositive ? <TrendingUp size={16} /> : <TrendingDown size={16} />}</div>
+                  <div className="min-w-0"><p className="font-bold text-[#111111]">{log.bahan_nama || bahanList.find(b => b.id === log.bahan_id)?.nama || 'Bahan'} <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-white">{label}</span></p><p className="text-neutral-600 text-[11px] truncate">{log.keterangan}</p><p className="text-[10px] text-neutral-400">{formatDateTime(log.waktu)} • {log.petugas_nama || 'Petugas'}{log.nomor_nota ? ` • Nota: ${log.nomor_nota}` : ''}{log.supplier ? ` • ${log.supplier}` : ''}</p>{(log.harga_total ?? 0) > 0 && <p className="text-[10px] font-bold text-[#2563EB]">{formatRupiah(log.harga_total!)} ({formatRupiah(log.harga_per_satuan || 0)}/satuan)</p>}</div>
+                </div>
+                <div className="text-right shrink-0"><span className={`font-display font-black text-sm tabular-nums ${isPositive ? 'text-green-700' : 'text-[#BA1A1A]'}`}>{isPositive ? `+${log.perubahan}` : log.perubahan}</span><p className="text-[10px] text-neutral-500 font-mono-code">Sisa: {log.stok_akhir}</p></div>
+              </div>;
+            })}
           </div>
         </div>
-      )}
+        </div>;
+      })()}
 
       {/* MODAL: Tambah / Edit Bahan */}
       <Modal
@@ -869,6 +868,32 @@ export const Stok: React.FC = () => {
         </div>
       </Modal>
 
+      {/* MODAL: Nota Pembelian */}
+      <Modal isOpen={isPurchaseModalOpen} onClose={() => setIsPurchaseModalOpen(false)} title="Catat Nota Pembelian" subtitle="Satu nota dapat memuat beberapa bahan. Harga rata-rata stok diperbarui otomatis." maxWidth="lg">
+        <div className="space-y-3.5">
+          <div className="grid sm:grid-cols-3 gap-3">
+            <Input label="Supplier" required value={purchaseSupplier} onChange={(e) => setPurchaseSupplier(e.target.value)} placeholder="Nama supplier" />
+            <Input label="Nomor Nota" value={purchaseNoteNumber} onChange={(e) => setPurchaseNoteNumber(e.target.value)} placeholder="Opsional" />
+            <div><label className="font-display text-xs font-bold uppercase tracking-wider block mb-1">Tanggal Nota</label><input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className="w-full h-12 px-3 bg-white text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none" /></div>
+          </div>
+          <div className="space-y-2 max-h-[40vh] overflow-y-auto">
+            {purchaseItems.map((item, index) => {
+              const bahan = bahanList.find(b => b.id === item.bahan_id);
+              const perSatuan = Number(item.jumlah) > 0 ? Number(item.harga_total) / Number(item.jumlah) : 0;
+              return <div key={index} className="grid grid-cols-[1fr_94px_120px_32px] gap-2 items-end p-2.5 bg-[#FFFDF5] rounded-[6px] border border-[#111111]">
+                <div><label className="text-[10px] font-bold uppercase text-neutral-500 block mb-1">Bahan</label><select value={item.bahan_id} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, bahan_id: e.target.value } : x))} className="w-full h-10 px-2 bg-white text-xs font-bold rounded border border-[#111111] outline-none"><option value="">Pilih bahan</option>{bahanList.map(b => <option key={b.id} value={b.id}>{b.nama}</option>)}</select></div>
+                <Input label={`Jumlah ${bahan?.satuan || ''}`} type="number" value={item.jumlah} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, jumlah: e.target.value } : x))} />
+                <div><label className="text-[10px] font-bold uppercase text-neutral-500 block mb-1">Harga Total</label><input type="number" min="0" value={item.harga_total} onChange={(e) => setPurchaseItems(items => items.map((x, i) => i === index ? { ...x, harga_total: e.target.value } : x))} className="w-full h-10 px-2 bg-white text-xs font-bold rounded border border-[#111111] outline-none" placeholder="Rp" /><p className="text-[9px] text-[#2563EB] font-bold mt-1">{perSatuan > 0 ? `${formatRupiah(perSatuan)}/${bahan?.satuan}` : '—'}</p></div>
+                <button type="button" disabled={purchaseItems.length === 1} onClick={() => setPurchaseItems(items => items.filter((_, i) => i !== index))} className="w-8 h-8 mb-1 rounded border border-[#111111] bg-red-50 text-[#BA1A1A] disabled:opacity-30"><Trash2 size={14} /></button>
+              </div>;
+            })}
+          </div>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setPurchaseItems(items => [...items, { bahan_id: bahanList[0]?.id || '', jumlah: '', harga_total: '' }])} leftIcon={<Plus size={14} />}>Tambah Baris Bahan</Button>
+          <Input label="Catatan Nota" value={purchaseNote} onChange={(e) => setPurchaseNote(e.target.value)} placeholder="Opsional" />
+          <div className="flex justify-between items-center border-t pt-3"><span className="text-xs font-display font-black">TOTAL: {formatRupiah(purchaseItems.reduce((sum, item) => sum + (Number(item.harga_total) || 0), 0))}</span><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setIsPurchaseModalOpen(false)}>Batal</Button><Button type="button" variant="primary" disabled={isSubmitting} onClick={handleSavePurchase} className="font-black">{isSubmitting ? 'Menyimpan...' : 'Simpan Nota'}</Button></div></div>
+        </div>
+      </Modal>
+
       {/* MODAL: Penyesuaian / Restock Stok Bahan */}
       <Modal
         isOpen={isAdjustModalOpen}
@@ -878,78 +903,19 @@ export const Stok: React.FC = () => {
         maxWidth="md"
       >
         <div className="flex flex-col gap-3.5">
+          <div className="bg-[#FFF1F2] border border-[#FF5C8A] rounded-[6px] p-2.5 text-xs font-bold">Pengurangan manual wajib memiliki alasan dan catatan audit.</div>
+          <Input label={`Jumlah Pengurangan (${adjustTargetBahan?.satuan})`} type="number" required value={adjustAmount} onChange={(e) => setAdjustAmount(e.target.value)} placeholder="Contoh: 100" />
           <div>
-            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
-              Jenis Mutasi
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setAdjustType('masuk')}
-                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase flex items-center justify-center gap-1.5 cursor-pointer ${
-                  adjustType === 'masuk'
-                    ? 'bg-[#A3E635] text-[#111111] shadow-[2px_2px_0_#111111]'
-                    : 'bg-white text-neutral-600'
-                }`}
-              >
-                <TrendingUp size={15} />
-                <span>+ Stok Masuk (Restock)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAdjustType('penyesuaian')}
-                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase flex items-center justify-center gap-1.5 cursor-pointer ${
-                  adjustType === 'penyesuaian'
-                    ? 'bg-[#FF5C8A] text-[#111111] shadow-[2px_2px_0_#111111]'
-                    : 'bg-white text-neutral-600'
-                }`}
-              >
-                <TrendingDown size={15} />
-                <span>- Kurang (Opname/Tumpah)</span>
-              </button>
-            </div>
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">Alasan</label>
+            <select value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className="w-full h-11 px-3 bg-white text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none">
+              <option>Opname</option><option>Rusak</option><option>Tumpah</option><option>Kadaluwarsa</option><option>Konsumsi Internal</option><option>Lainnya</option>
+            </select>
           </div>
-
-          <Input
-            label={`Jumlah ${adjustType === 'masuk' ? 'Penambahan' : 'Pengurangan'} (${adjustTargetBahan?.satuan})`}
-            type="number"
-            required
-            value={adjustAmount}
-            onChange={(e) => setAdjustAmount(e.target.value)}
-            placeholder="Contoh: 1000"
-          />
-
-          <Input
-            label="Keterangan / Alasan"
-            required
-            value={adjustNote}
-            onChange={(e) => setAdjustNote(e.target.value)}
-            placeholder="Contoh: Belanja fresh milk dari supplier"
-          />
-
-          {adjustError && (
-            <p className="text-xs font-bold text-[#BA1A1A]">⚠️ {adjustError}</p>
-          )}
-
+          <Input label="Catatan Pengurangan" required value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="Contoh: Kemasan rusak saat diterima" />
+          {adjustError && <p className="text-xs font-bold text-[#BA1A1A]">⚠️ {adjustError}</p>}
           <div className="flex gap-2.5 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsAdjustModalOpen(false)}
-              className="flex-1"
-            >
-              Batal
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={handleSaveAdjust}
-              className="flex-1 font-black"
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Memproses...' : 'Simpan Mutasi'}
-            </Button>
+            <Button type="button" variant="secondary" onClick={() => setIsAdjustModalOpen(false)} className="flex-1">Batal</Button>
+            <Button type="button" variant="coral" onClick={handleSaveAdjust} className="flex-1 font-black" disabled={isSubmitting}>{isSubmitting ? 'Memproses...' : 'Simpan Pengurangan'}</Button>
           </div>
         </div>
       </Modal>
@@ -995,7 +961,7 @@ export const Stok: React.FC = () => {
                       className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-bold rounded border border-[#111111] outline-none"
                     >
                       {bahanList.map((b) => {
-                        const hps = (b.harga_beli ?? 0) > 0 && (b.isi_kemasan ?? 0) > 0 ? b.harga_beli! / b.isi_kemasan! : 0;
+                        const hps = b.harga_rata_rata || ((b.harga_beli ?? 0) > 0 && (b.isi_kemasan ?? 0) > 0 ? b.harga_beli! / b.isi_kemasan! : 0);
                         return (
                           <option key={b.id} value={b.id}>
                             {b.nama} (Stok: {b.stok_saat_ini} {b.satuan}{hps > 0 ? ` • Rp${Math.round(hps)}/${b.satuan}` : ''})
@@ -1030,9 +996,9 @@ export const Stok: React.FC = () => {
                   {/* Biaya bahan untuk takaran ini */}
                   <div className="pt-4 text-right min-w-[80px]">
                     {(() => {
-                      const hps = (selectedBahan?.harga_beli ?? 0) > 0 && (selectedBahan?.isi_kemasan ?? 0) > 0
+                      const hps = selectedBahan?.harga_rata_rata || ((selectedBahan?.harga_beli ?? 0) > 0 && (selectedBahan?.isi_kemasan ?? 0) > 0
                         ? selectedBahan!.harga_beli! / selectedBahan!.isi_kemasan!
-                        : 0;
+                        : 0);
                       return hps > 0 ? (
                         <span className="text-[10px] font-black text-[#2563EB] font-mono">
                           {formatRupiah(item.jumlah * hps)}
@@ -1072,7 +1038,7 @@ export const Stok: React.FC = () => {
           {(() => {
             const total = recipeItems.reduce((sum, item) => {
               const b = bahanList.find(x => x.id === item.bahan_id);
-              const hps = (b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0;
+              const hps = b?.harga_rata_rata || ((b?.harga_beli ?? 0) > 0 && (b?.isi_kemasan ?? 0) > 0 ? b!.harga_beli! / b!.isi_kemasan! : 0);
               return sum + item.jumlah * hps;
             }, 0);
             return total > 0 ? (
