@@ -60,6 +60,7 @@ export const Stok: React.FC = () => {
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState<boolean>(false);
   const [adjustTargetBahan, setAdjustTargetBahan] = useState<Bahan | null>(null);
   const [adjustAmount, setAdjustAmount] = useState<string>('');
+  const [adjustDirection, setAdjustDirection] = useState<'masuk' | 'keluar'>('keluar');
   const [adjustReason, setAdjustReason] = useState('Opname');
   const [adjustNote, setAdjustNote] = useState<string>('');
   const [adjustError, setAdjustError] = useState<string>('');
@@ -196,21 +197,27 @@ export const Stok: React.FC = () => {
     finally { setIsSubmitting(false); }
   };
 
-  const handleOpenAdjust = (bahan: Bahan) => {
-    setAdjustTargetBahan(bahan); setAdjustAmount(''); setAdjustReason('Opname'); setAdjustNote(''); setAdjustError(''); setIsAdjustModalOpen(true);
+  const handleOpenAdjust = (bahan: Bahan, direction: 'masuk' | 'keluar') => {
+    setAdjustTargetBahan(bahan); setAdjustDirection(direction); setAdjustAmount(''); setAdjustReason(direction === 'masuk' ? 'Tambah Manual' : 'Opname'); setAdjustNote(''); setAdjustError(''); setIsAdjustModalOpen(true);
   };
 
   const handleSaveAdjust = async () => {
     const num = Number(adjustAmount);
-    if (!num || num <= 0 || !adjustReason.trim() || !adjustNote.trim()) return setAdjustError('Jumlah, alasan, dan catatan wajib diisi.');
+    const requiresNote = adjustDirection === 'keluar';
+    if (!num || num <= 0 || (requiresNote && (!adjustReason.trim() || !adjustNote.trim()))) return setAdjustError(requiresNote ? 'Jumlah, alasan, dan catatan wajib diisi.' : 'Jumlah wajib diisi.');
     setIsSubmitting(true); setAdjustError('');
     try {
       const res = await apiRequest('adjust_stok_bahan', {
-        bahan_id: adjustTargetBahan?.id, perubahan: -num, tipe: 'penyesuaian', alasan: adjustReason.trim(), keterangan: adjustNote.trim(), petugas_nama: user?.name || 'Petugas',
+        bahan_id: adjustTargetBahan?.id,
+        perubahan: adjustDirection === 'masuk' ? num : -num,
+        tipe: adjustDirection === 'masuk' ? 'masuk' : 'penyesuaian',
+        alasan: adjustReason.trim(),
+        keterangan: adjustNote.trim() || 'Penambahan stok manual',
+        petugas_nama: user?.name || 'Petugas',
       });
       if (res.ok) { setIsAdjustModalOpen(false); fetchData(); }
-      else setAdjustError(res.error || 'Gagal mengurangi stok');
-    } catch (err: any) { setAdjustError(err.message || 'Error simpan pengurangan'); }
+      else setAdjustError(res.error || 'Gagal menyimpan mutasi');
+    } catch (err: any) { setAdjustError(err.message || 'Error simpan mutasi'); }
     finally { setIsSubmitting(false); }
   };
 
@@ -308,16 +315,6 @@ export const Stok: React.FC = () => {
 
           {canManageSettings && (
             <>
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={() => setIsCategoryModalOpen(true)}
-                leftIcon={<Plus size={16} strokeWidth={2.5} />}
-                className="font-bold text-xs"
-              >
-                + Kategori Bahan
-              </Button>
               <Button
                 type="button"
                 variant="secondary"
@@ -513,16 +510,8 @@ export const Stok: React.FC = () => {
                   </div>
 
                   <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-1.5">
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      onClick={() => handleOpenAdjust(bahan)}
-                      leftIcon={<Plus size={13} />}
-                      className="font-black flex-1"
-                    >
-                      Kurangi Manual
-                    </Button>
+                    <Button type="button" variant="primary" size="sm" onClick={() => handleOpenAdjust(bahan, 'masuk')} leftIcon={<Plus size={13} />} className="font-black flex-1">Tambah Manual</Button>
+                    <Button type="button" variant="coral" size="sm" onClick={() => handleOpenAdjust(bahan, 'keluar')} leftIcon={<TrendingDown size={13} />} className="font-black flex-1">Kurangi Manual</Button>
 
                     {canManageSettings && (
                       <div className="flex gap-1">
@@ -889,34 +878,30 @@ export const Stok: React.FC = () => {
             })}
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={() => setPurchaseItems(items => [...items, { bahan_id: bahanList[0]?.id || '', jumlah: '', harga_total: '' }])} leftIcon={<Plus size={14} />}>Tambah Baris Bahan</Button>
-          <Input label="Catatan Nota" value={purchaseNote} onChange={(e) => setPurchaseNote(e.target.value)} placeholder="Opsional" />
-          <div className="flex justify-between items-center border-t pt-3"><span className="text-xs font-display font-black">TOTAL: {formatRupiah(purchaseItems.reduce((sum, item) => sum + (Number(item.harga_total) || 0), 0))}</span><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setIsPurchaseModalOpen(false)}>Batal</Button><Button type="button" variant="primary" disabled={isSubmitting} onClick={handleSavePurchase} className="font-black">{isSubmitting ? 'Menyimpan...' : 'Simpan Nota'}</Button></div></div>
+          <div className="bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] p-3 shadow-[2px_2px_0_#111111]">
+            <label className="font-display text-xs font-black uppercase tracking-wider block mb-1.5">Catatan Nota <span className="normal-case font-normal text-neutral-500">(opsional)</span></label>
+            <textarea rows={2} value={purchaseNote} onChange={(e) => setPurchaseNote(e.target.value)} placeholder="Contoh: Pembelian rutin untuk stok akhir pekan, barang diterima lengkap." className="w-full resize-none px-3 py-2 bg-white text-xs rounded-[5px] border border-[#111111] outline-none focus:bg-[#FEF9C3]" />
+          </div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 border-t-[2px] border-[#111111] pt-3"><div className="bg-[#FFE600] border border-[#111111] rounded-[5px] px-3 py-2"><p className="text-[9px] font-bold uppercase">Total Pembelian</p><p className="text-sm font-display font-black">{formatRupiah(purchaseItems.reduce((sum, item) => sum + (Number(item.harga_total) || 0), 0))}</p></div><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setIsPurchaseModalOpen(false)}>Batal</Button><Button type="button" variant="primary" disabled={isSubmitting} onClick={handleSavePurchase} className="font-black">{isSubmitting ? 'Menyimpan...' : 'Simpan Nota'}</Button></div></div>
         </div>
       </Modal>
 
-      {/* MODAL: Penyesuaian / Restock Stok Bahan */}
+      {/* MODAL: Mutasi Stok Manual */}
       <Modal
         isOpen={isAdjustModalOpen}
         onClose={() => setIsAdjustModalOpen(false)}
-        title="Penyesuaian Stok Bahan"
+        title={adjustDirection === 'masuk' ? 'Tambah Stok Manual' : 'Kurangi Stok Manual'}
         subtitle={`${adjustTargetBahan?.nama} • Stok saat ini: ${adjustTargetBahan?.stok_saat_ini} ${adjustTargetBahan?.satuan}`}
         maxWidth="md"
       >
         <div className="flex flex-col gap-3.5">
-          <div className="bg-[#FFF1F2] border border-[#FF5C8A] rounded-[6px] p-2.5 text-xs font-bold">Pengurangan manual wajib memiliki alasan dan catatan audit.</div>
-          <Input label={`Jumlah Pengurangan (${adjustTargetBahan?.satuan})`} type="number" required value={adjustAmount} onChange={(e) => setAdjustAmount(e.target.value)} placeholder="Contoh: 100" />
-          <div>
-            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">Alasan</label>
-            <select value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className="w-full h-11 px-3 bg-white text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none">
-              <option>Opname</option><option>Rusak</option><option>Tumpah</option><option>Kadaluwarsa</option><option>Konsumsi Internal</option><option>Lainnya</option>
-            </select>
-          </div>
-          <Input label="Catatan Pengurangan" required value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="Contoh: Kemasan rusak saat diterima" />
+          {adjustDirection === 'keluar' && <div className="bg-[#FFF1F2] border border-[#FF5C8A] rounded-[6px] p-2.5 text-xs font-bold">Pengurangan manual wajib memiliki alasan dan catatan audit.</div>}
+          {adjustDirection === 'masuk' && <div className="bg-[#F7FEE7] border border-[#65A30D] rounded-[6px] p-2.5 text-xs font-bold">Gunakan Catat Pembelian untuk barang dari supplier/nota. Ini hanya koreksi stok internal.</div>}
+          <Input label={`Jumlah ${adjustDirection === 'masuk' ? 'Penambahan' : 'Pengurangan'} (${adjustTargetBahan?.satuan})`} type="number" required value={adjustAmount} onChange={(e) => setAdjustAmount(e.target.value)} placeholder="Contoh: 100" />
+          {adjustDirection === 'keluar' && <><div><label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">Alasan</label><select value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className="w-full h-11 px-3 bg-white text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none"><option>Opname</option><option>Rusak</option><option>Tumpah</option><option>Kadaluwarsa</option><option>Konsumsi Internal</option><option>Lainnya</option></select></div><Input label="Catatan Pengurangan" required value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="Contoh: Kemasan rusak saat diterima" /></>}
+          {adjustDirection === 'masuk' && <Input label="Catatan Tambahan (Opsional)" value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="Contoh: Koreksi stok gudang" />}
           {adjustError && <p className="text-xs font-bold text-[#BA1A1A]">⚠️ {adjustError}</p>}
-          <div className="flex gap-2.5 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setIsAdjustModalOpen(false)} className="flex-1">Batal</Button>
-            <Button type="button" variant="coral" onClick={handleSaveAdjust} className="flex-1 font-black" disabled={isSubmitting}>{isSubmitting ? 'Memproses...' : 'Simpan Pengurangan'}</Button>
-          </div>
+          <div className="flex gap-2.5 pt-2"><Button type="button" variant="secondary" onClick={() => setIsAdjustModalOpen(false)} className="flex-1">Batal</Button><Button type="button" variant={adjustDirection === 'masuk' ? 'primary' : 'coral'} onClick={handleSaveAdjust} className="flex-1 font-black" disabled={isSubmitting}>{isSubmitting ? 'Memproses...' : adjustDirection === 'masuk' ? 'Simpan Penambahan' : 'Simpan Pengurangan'}</Button></div>
         </div>
       </Modal>
 
