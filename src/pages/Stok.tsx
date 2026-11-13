@@ -738,7 +738,7 @@ export const Stok: React.FC = () => {
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">Satuan Ukuran <span className="text-[#FF5C8A]">*</span></label>
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">Satuan</label>
                 {canManageSettings && <button type="button" onClick={() => setIsSatuanModalOpen(true)} className="text-[10px] font-black uppercase text-[#2563EB] hover:underline cursor-pointer flex items-center gap-0.5"><Plus size={12} /><span>Satuan Baru</span></button>}
               </div>
               <select value={editingBahan?.satuan || 'gram'} onChange={(e) => setEditingBahan({ ...editingBahan, satuan: e.target.value })} className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none">
@@ -887,89 +887,15 @@ export const Stok: React.FC = () => {
           <div className="space-y-2 max-h-[50vh] overflow-y-auto">
             {recipeItems.map((item, index) => {
               const selectedBahan = bahanList.find((b) => b.id === item.bahan_id);
+              const hps = selectedBahan?.harga_rata_rata || ((selectedBahan?.harga_beli ?? 0) > 0 && (selectedBahan?.isi_kemasan ?? 0) > 0 ? selectedBahan!.harga_beli! / selectedBahan!.isi_kemasan! : 0);
+              const biaya = item.jumlah * hps;
               return (
-                <div
-                  key={index}
-                  className="p-3 bg-white rounded-[6px] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center gap-2"
-                >
-                  <div className="flex-1">
-                    <label className="text-[10px] font-bold uppercase text-neutral-500 block mb-0.5">
-                      Bahan Baku
-                    </label>
-                    <select
-                      value={item.bahan_id}
-                      onChange={(e) => {
-                        const newBahanId = e.target.value;
-                        const b = bahanList.find((x) => x.id === newBahanId);
-                        const updated = [...recipeItems];
-                        updated[index] = {
-                          ...updated[index],
-                          bahan_id: newBahanId,
-                          satuan: b?.satuan || 'gram',
-                        };
-                        setRecipeItems(updated);
-                      }}
-                      className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-bold rounded border border-[#111111] outline-none"
-                    >
-                      {bahanList.map((b) => {
-                        const hps = b.harga_rata_rata || ((b.harga_beli ?? 0) > 0 && (b.isi_kemasan ?? 0) > 0 ? b.harga_beli! / b.isi_kemasan! : 0);
-                        return (
-                          <option key={b.id} value={b.id}>
-                            {b.nama} (Stok: {b.stok_saat_ini} {b.satuan}{hps > 0 ? ` • Rp${Math.round(hps)}/${b.satuan}` : ''})
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-
-                  <div className="w-28">
-                    <label className="text-[10px] font-bold uppercase text-neutral-500 block mb-0.5">
-                      Takaran
-                    </label>
-                    <input
-                      type="number"
-                      step="any"
-                      value={item.jumlah}
-                      onChange={(e) => {
-                        const val = parseFloat(e.target.value) || 0;
-                        const updated = [...recipeItems];
-                        updated[index] = { ...updated[index], jumlah: val };
-                        setRecipeItems(updated);
-                      }}
-                      className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-black rounded border border-[#111111] outline-none"
-                    />
-                  </div>
-
-                  <div className="w-20 pt-4 text-xs font-bold text-neutral-700">
-                    {selectedBahan?.satuan || item.satuan}
-                  </div>
-
-                  {/* Biaya bahan untuk takaran ini */}
-                  <div className="pt-4 text-right min-w-[80px]">
-                    {(() => {
-                      const hps = selectedBahan?.harga_rata_rata || ((selectedBahan?.harga_beli ?? 0) > 0 && (selectedBahan?.isi_kemasan ?? 0) > 0
-                        ? selectedBahan!.harga_beli! / selectedBahan!.isi_kemasan!
-                        : 0);
-                      return hps > 0 ? (
-                        <span className="text-[10px] font-black text-[#2563EB] font-mono">
-                          {formatRupiah(item.jumlah * hps)}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] text-neutral-300">—</span>
-                      );
-                    })()}
-                  </div>
-
-                  <div className="pt-4">
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRecipeIngredient(index)}
-                      className="w-8 h-8 rounded border border-[#111111] bg-red-50 text-[#BA1A1A] hover:bg-red-100 flex items-center justify-center cursor-pointer"
-                      aria-label="Hapus bahan dari resep"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
+                <div key={index} className="grid grid-cols-[minmax(0,1fr)_86px_38px] sm:grid-cols-[minmax(0,1fr)_126px_112px_38px] gap-2 items-end p-3 bg-white rounded-[7px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+                  <div className="col-span-3 sm:col-span-1"><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Bahan Baku</label><select value={item.bahan_id} onChange={(e) => { const bahanId = e.target.value; const b = bahanList.find(x => x.id === bahanId); setRecipeItems(items => items.map((current, i) => i === index ? { ...current, bahan_id: bahanId, satuan: b?.satuan || 'gram' } : current)); }} className="w-full h-10 px-2.5 bg-[#FFFDF5] text-xs font-bold rounded-[5px] border-[2px] border-[#111111] outline-none"><option value="">Pilih bahan</option>{bahanList.map(b => <option key={b.id} value={b.id}>{b.nama} • stok {b.stok_saat_ini} {b.satuan}</option>)}</select></div>
+                  <div><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Takaran</label><div className="relative"><input type="number" step="any" value={item.jumlah} onChange={(e) => setRecipeItems(items => items.map((current, i) => i === index ? { ...current, jumlah: parseFloat(e.target.value) || 0 } : current))} className="w-full h-10 px-2 pr-7 bg-[#FFFDF5] text-xs font-black rounded-[5px] border-[2px] border-[#111111] outline-none" /><span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold text-neutral-500">{selectedBahan?.satuan || item.satuan}</span></div></div>
+                  <div className="hidden sm:block"><label className="text-[10px] font-display font-black uppercase text-neutral-600 block mb-1">Biaya Resep</label><div className="h-10 px-2 flex items-center justify-end bg-[#EFF6FF] border-[2px] border-[#111111] rounded-[5px] text-[11px] font-black text-[#2563EB]">{biaya > 0 ? formatRupiah(biaya) : '—'}</div></div>
+                  <button type="button" onClick={() => handleRemoveRecipeIngredient(index)} title="Hapus bahan" className="w-9 h-10 rounded-[5px] border-[2px] border-[#111111] bg-[#FFF1F2] hover:bg-[#FF5C8A] text-[#BA1A1A] hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="Hapus bahan dari resep"><Trash2 size={15} /></button>
+                  <div className="sm:hidden col-span-2"><p className="text-[10px] font-black text-[#2563EB] text-right">Biaya: {biaya > 0 ? formatRupiah(biaya) : '—'}</p></div>
                 </div>
               );
             })}
