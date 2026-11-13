@@ -72,7 +72,7 @@ export const Stok: React.FC = () => {
   const [purchaseNote, setPurchaseNote] = useState('');
   const [purchaseItems, setPurchaseItems] = useState([{ bahan_id: '', jumlah: '', harga_total: '' }]);
   const [logPeriod, setLogPeriod] = useState<'all' | 'today' | 'week' | 'month'>('all');
-  const [logType, setLogType] = useState<'all' | StokLog['tipe']>('all');
+  const [logDate, setLogDate] = useState('');
 
   const [isKomposisiModalOpen, setIsKomposisiModalOpen] = useState<boolean>(false);
   const [selectedMenuForRecipe, setSelectedMenuForRecipe] = useState<MenuItem | null>(null);
@@ -514,23 +514,9 @@ export const Stok: React.FC = () => {
                     <Button type="button" variant="coral" size="sm" onClick={() => handleOpenAdjust(bahan, 'keluar')} leftIcon={<TrendingDown size={13} />} className="font-black flex-1">Kurangi Manual</Button>
 
                     {canManageSettings && (
-                      <div className="flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditBahan(bahan)}
-                          className="w-8 h-8 rounded border border-[#111111] bg-white hover:bg-neutral-100 flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111]"
-                          aria-label="Edit bahan"
-                        >
-                          <Edit size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteBahan(bahan.id, bahan.nama)}
-                          className="w-8 h-8 rounded border border-[#111111] bg-white hover:bg-red-50 text-[#BA1A1A] flex items-center justify-center cursor-pointer shadow-[1px_1px_0_#111111]"
-                          aria-label="Hapus bahan"
-                        >
-                          <Trash2 size={13} />
-                        </button>
+                      <div className="flex shrink-0 overflow-hidden rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+                        <button type="button" onClick={() => handleOpenEditBahan(bahan)} title="Ubah bahan" className="w-9 h-8 bg-white hover:bg-[#FEF9C3] border-r-2 border-[#111111] flex items-center justify-center cursor-pointer active:translate-y-px" aria-label={`Ubah ${bahan.nama}`}><Edit size={14} /></button>
+                        <button type="button" onClick={() => handleDeleteBahan(bahan.id, bahan.nama)} title="Hapus bahan" className="w-9 h-8 bg-[#FFF1F2] hover:bg-[#FF5C8A] text-[#BA1A1A] hover:text-[#111111] flex items-center justify-center cursor-pointer active:translate-y-px" aria-label={`Hapus ${bahan.nama}`}><Trash2 size={14} /></button>
                       </div>
                     )}
                   </div>
@@ -671,46 +657,36 @@ export const Stok: React.FC = () => {
         const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() || 7) - 1)); monday.setHours(0, 0, 0, 0);
         const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
         const filteredLogs = stokLogs.filter((log) => {
-          const time = new Date(log.waktu).getTime();
-          const periodOk = logPeriod === 'all' || (logPeriod === 'today' && time >= startToday) || (logPeriod === 'week' && time >= monday.getTime()) || (logPeriod === 'month' && time >= startMonth);
-          return periodOk && (logType === 'all' || log.tipe === logType);
+          const date = new Date(log.waktu);
+          const time = date.getTime();
+          const localKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+          const periodOk = logDate ? localKey === logDate : logPeriod === 'all' || (logPeriod === 'today' && time >= startToday) || (logPeriod === 'week' && time >= monday.getTime()) || (logPeriod === 'month' && time >= startMonth);
+          return periodOk;
         });
-        const masuk = filteredLogs.filter(log => log.perubahan > 0).reduce((sum, log) => sum + log.perubahan, 0);
-        const keluar = filteredLogs.filter(log => log.perubahan < 0).reduce((sum, log) => sum + Math.abs(log.perubahan), 0);
+        const logsMasuk = filteredLogs.filter(log => log.perubahan > 0);
+        const logsKeluar = filteredLogs.filter(log => log.perubahan < 0);
+        const masuk = logsMasuk.reduce((sum, log) => sum + log.perubahan, 0);
+        const keluar = logsKeluar.reduce((sum, log) => sum + Math.abs(log.perubahan), 0);
+        const renderLog = (log: StokLog) => {
+          const isPositive = log.perubahan > 0;
+          const label = log.tipe === 'masuk' ? 'PEMBELIAN' : log.tipe === 'keluar_order' ? 'TERPAKAI RESEP' : log.tipe === 'void_refund' ? 'VOID / REFUND' : 'KURANG MANUAL';
+          return <div key={log.id} className="p-3 bg-white border-b border-neutral-200 last:border-0 hover:bg-[#FFFDF5] flex items-start justify-between gap-3 text-xs"><div className="min-w-0"><p className="font-bold text-[#111111]">{log.bahan_nama || bahanList.find(b => b.id === log.bahan_id)?.nama || 'Bahan'} <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-[#FFFDF5]">{label}</span></p><p className="text-neutral-600 text-[11px] mt-1 line-clamp-2">{log.keterangan}</p><p className="text-[10px] text-neutral-400 mt-1">{formatDateTime(log.waktu)} • {log.petugas_nama || 'Petugas'}{log.nomor_nota ? ` • ${log.nomor_nota}` : ''}</p>{(log.harga_total ?? 0) > 0 && <p className="text-[10px] font-bold text-[#2563EB] mt-1">{formatRupiah(log.harga_total!)} • {formatRupiah(log.harga_per_satuan || 0)}/satuan</p>}</div><div className="text-right shrink-0"><span className={`font-display font-black text-sm ${isPositive ? 'text-green-700' : 'text-[#BA1A1A]'}`}>{isPositive ? `+${log.perubahan}` : log.perubahan}</span><p className="text-[10px] text-neutral-500">Sisa {log.stok_akhir}</p></div></div>;
+        };
         return <div className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
-            {([['all', 'Semua'], ['today', 'Hari Ini'], ['week', 'Minggu Ini'], ['month', 'Bulan Ini']] as const).map(([key, label]) => <button key={key} type="button" onClick={() => setLogPeriod(key)} className={`px-3 py-1.5 rounded-full text-[10px] font-display font-black uppercase border border-[#111111] ${logPeriod === key ? 'bg-[#111111] text-white' : 'bg-white'}`}>{label}</button>)}
-            <select value={logType} onChange={(e) => setLogType(e.target.value as typeof logType)} className="h-8 px-2 text-[10px] font-bold border border-[#111111] rounded-[5px] bg-white"><option value="all">Semua Tipe</option><option value="masuk">Masuk / Pembelian</option><option value="keluar_order">Keluar / Pesanan</option><option value="penyesuaian">Kurang Manual</option><option value="void_refund">Void / Refund</option></select>
+            {([['all', 'Semua'], ['today', 'Hari Ini'], ['week', 'Minggu Ini'], ['month', 'Bulan Ini']] as const).map(([key, label]) => <button key={key} type="button" onClick={() => { setLogPeriod(key); setLogDate(''); }} className={`px-3 py-1.5 rounded-full text-[10px] font-display font-black uppercase border border-[#111111] ${!logDate && logPeriod === key ? 'bg-[#111111] text-white' : 'bg-white'}`}>{label}</button>)}
+            <div className="flex items-center gap-1 ml-auto"><span className="text-[10px] font-bold uppercase text-neutral-500">Tanggal</span><input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className="h-8 px-2 text-[10px] font-bold border border-[#111111] rounded-[5px] bg-white" />{logDate && <button type="button" onClick={() => setLogDate('')} className="h-8 px-2 text-[10px] font-bold border border-[#111111] rounded-[5px] bg-white">Reset</button>}</div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2"><div className="p-3 bg-[#A3E635] border-2 border-[#111111] rounded-[6px]"><p className="text-[10px] font-bold uppercase">Stok Masuk</p><p className="font-display font-black text-lg">+{masuk}</p></div><div className="p-3 bg-[#FF5C8A] border-2 border-[#111111] rounded-[6px]"><p className="text-[10px] font-bold uppercase">Stok Keluar</p><p className="font-display font-black text-lg">-{keluar}</p></div><div className="p-3 bg-white border-2 border-[#111111] rounded-[6px] col-span-2 sm:col-span-1"><p className="text-[10px] font-bold uppercase">Mutasi Tampil</p><p className="font-display font-black text-lg">{filteredLogs.length}</p></div></div>
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
-          <div className="p-3.5 bg-[#FFFDF5] border-b-[2px] border-[#111111] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <History size={18} className="text-[#111111]" />
-              <h3 className="font-display font-black text-xs sm:text-sm uppercase tracking-wide">
-                Riwayat Keluar / Masuk Inventaris Bahan
-              </h3>
-            </div>
-            <span className="font-mono-code text-xs font-bold bg-[#111111] text-white px-2 py-0.5 rounded">
-              {filteredLogs.length} Catatan
-            </span>
-          </div>
-
-          <div className="divide-y divide-neutral-200 overflow-x-auto">
-            {filteredLogs.length === 0 ? (
-              <div className="p-6 text-center text-xs text-neutral-500">Tidak ada mutasi pada filter ini.</div>
-            ) : filteredLogs.map((log) => {
-              const isPositive = log.perubahan > 0;
-              const label = log.tipe === 'masuk' ? 'PEMBELIAN' : log.tipe === 'keluar_order' ? 'TERPAKAI RESEP' : log.tipe === 'void_refund' ? 'VOID / REFUND' : 'KURANG MANUAL';
-              return <div key={log.id} className="p-3 hover:bg-[#FFFDF5] flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div className={`w-8 h-8 rounded-[5px] border border-[#111111] flex items-center justify-center shrink-0 ${isPositive ? 'bg-[#A3E635]' : 'bg-[#FF5C8A]'}`}>{isPositive ? <TrendingUp size={16} /> : <TrendingDown size={16} />}</div>
-                  <div className="min-w-0"><p className="font-bold text-[#111111]">{log.bahan_nama || bahanList.find(b => b.id === log.bahan_id)?.nama || 'Bahan'} <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-white">{label}</span></p><p className="text-neutral-600 text-[11px] truncate">{log.keterangan}</p><p className="text-[10px] text-neutral-400">{formatDateTime(log.waktu)} • {log.petugas_nama || 'Petugas'}{log.nomor_nota ? ` • Nota: ${log.nomor_nota}` : ''}{log.supplier ? ` • ${log.supplier}` : ''}</p>{(log.harga_total ?? 0) > 0 && <p className="text-[10px] font-bold text-[#2563EB]">{formatRupiah(log.harga_total!)} ({formatRupiah(log.harga_per_satuan || 0)}/satuan)</p>}</div>
-                </div>
-                <div className="text-right shrink-0"><span className={`font-display font-black text-sm tabular-nums ${isPositive ? 'text-green-700' : 'text-[#BA1A1A]'}`}>{isPositive ? `+${log.perubahan}` : log.perubahan}</span><p className="text-[10px] text-neutral-500 font-mono-code">Sisa: {log.stok_akhir}</p></div>
-              </div>;
-            })}
-          </div>
+        <div className="grid lg:grid-cols-2 gap-4">
+          <section className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
+            <header className="px-3.5 py-3 bg-[#A3E635] border-b-[2px] border-[#111111] flex items-center justify-between"><div className="flex items-center gap-2"><TrendingUp size={17} /><h3 className="font-display font-black text-xs uppercase">Riwayat Stok Masuk</h3></div><span className="text-[10px] font-black border border-[#111111] rounded bg-white px-1.5 py-0.5">{logsMasuk.length}</span></header>
+            <div className="max-h-[520px] overflow-y-auto">{logsMasuk.length ? logsMasuk.map(renderLog) : <p className="p-8 text-center text-xs text-neutral-500">Tidak ada stok masuk pada filter ini.</p>}</div>
+          </section>
+          <section className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
+            <header className="px-3.5 py-3 bg-[#FF5C8A] border-b-[2px] border-[#111111] flex items-center justify-between"><div className="flex items-center gap-2"><TrendingDown size={17} /><h3 className="font-display font-black text-xs uppercase">Riwayat Stok Keluar</h3></div><span className="text-[10px] font-black border border-[#111111] rounded bg-white px-1.5 py-0.5">{logsKeluar.length}</span></header>
+            <div className="max-h-[520px] overflow-y-auto">{logsKeluar.length ? logsKeluar.map(renderLog) : <p className="p-8 text-center text-xs text-neutral-500">Tidak ada stok keluar pada filter ini.</p>}</div>
+          </section>
         </div>
         </div>;
       })()}
@@ -878,9 +854,9 @@ export const Stok: React.FC = () => {
             })}
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={() => setPurchaseItems(items => [...items, { bahan_id: bahanList[0]?.id || '', jumlah: '', harga_total: '' }])} leftIcon={<Plus size={14} />}>Tambah Baris Bahan</Button>
-          <div className="bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] p-3 shadow-[2px_2px_0_#111111]">
-            <label className="font-display text-xs font-black uppercase tracking-wider block mb-1.5">Catatan Nota <span className="normal-case font-normal text-neutral-500">(opsional)</span></label>
-            <textarea rows={2} value={purchaseNote} onChange={(e) => setPurchaseNote(e.target.value)} placeholder="Contoh: Pembelian rutin untuk stok akhir pekan, barang diterima lengkap." className="w-full resize-none px-3 py-2 bg-white text-xs rounded-[5px] border border-[#111111] outline-none focus:bg-[#FEF9C3]" />
+          <div className="rounded-[7px] border-[2px] border-[#111111] overflow-hidden shadow-[2px_2px_0_#111111]">
+            <div className="px-3 py-2 bg-[#111111] text-white flex items-center justify-between"><span className="font-display text-[10px] font-black uppercase tracking-wider">Catatan Nota</span><span className="text-[10px] text-neutral-300">Opsional • {purchaseNote.length}/300</span></div>
+            <div className="p-3 bg-[#FFFDF5]"><textarea rows={3} maxLength={300} value={purchaseNote} onChange={(e) => setPurchaseNote(e.target.value)} placeholder="Contoh: Barang diterima lengkap, kondisi baik. Simpan nomor PO atau informasi khusus pembelian di sini." className="w-full resize-none px-3 py-2.5 bg-white text-xs leading-relaxed rounded-[5px] border-[2px] border-[#111111] outline-none focus:bg-[#FEF9C3]" /><p className="mt-1.5 text-[10px] text-neutral-500">Catatan tampil pada riwayat pembelian untuk memudahkan audit.</p></div>
           </div>
           <div className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-3 border-t-[2px] border-[#111111] pt-3"><div className="bg-[#FFE600] border border-[#111111] rounded-[5px] px-3 py-2"><p className="text-[9px] font-bold uppercase">Total Pembelian</p><p className="text-sm font-display font-black">{formatRupiah(purchaseItems.reduce((sum, item) => sum + (Number(item.harga_total) || 0), 0))}</p></div><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setIsPurchaseModalOpen(false)}>Batal</Button><Button type="button" variant="primary" disabled={isSubmitting} onClick={handleSavePurchase} className="font-black">{isSubmitting ? 'Menyimpan...' : 'Simpan Nota'}</Button></div></div>
         </div>
