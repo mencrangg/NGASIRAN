@@ -65,6 +65,30 @@ function getMasterSpreadsheet() {
   return SpreadsheetApp.openById(masterId);
 }
 
+function tenantCacheKey(prefix, session) {
+  return prefix + ":" + session.tenantSpreadsheetId;
+}
+
+function getCachedJson(key) {
+  try {
+    var raw = CacheService.getScriptCache().get(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function putCachedJson(key, value, seconds) {
+  try {
+    var raw = JSON.stringify(value);
+    if (raw.length <= 90000) CacheService.getScriptCache().put(key, raw, seconds);
+  } catch (e) {}
+}
+
+function clearCached(key) {
+  CacheService.getScriptCache().remove(key);
+}
+
 /**
  * Creates a dedicated Google Spreadsheet for a new Tenant with all 18 sheets.
  */

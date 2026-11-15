@@ -4,90 +4,47 @@
  */
 
 function getOrdersAction(session, payload) {
+  payload = payload || {};
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var ordersSheet = ss.getSheetByName("Orders");
-  var itemsSheet = ss.getSheetByName("OrderItems");
-  var paySheet = ss.getSheetByName("Pembayaran");
-  var voidSheet = ss.getSheetByName("VoidRefundLog");
-
   var ordersData = ordersSheet.getDataRange().getValues();
-  var itemsData = itemsSheet.getDataRange().getValues();
-  var payData = paySheet.getDataRange().getValues();
-  var voidData = voidSheet.getDataRange().getValues();
+  var limit = Math.max(1, Math.min(Number(payload.limit) || 50, 200));
+  var status = payload.status || "";
+  var before = payload.before ? new Date(payload.before).getTime() : 0;
+  var selected = [];
 
-  var itemsByOrder = {};
-  for (var i = 1; i < itemsData.length; i++) {
-    var ordId = itemsData[i][1];
-    if (!itemsByOrder[ordId]) itemsByOrder[ordId] = [];
-    itemsByOrder[ordId].push({
-      id: itemsData[i][0],
-      order_id: ordId,
-      menu_id: itemsData[i][2],
-      menu_nama: itemsData[i][3],
-      harga: itemsData[i][4],
-      qty: itemsData[i][5],
-      subtotal: itemsData[i][6],
-      catatan: itemsData[i][7]
-    });
+  // Sheets append orders chronologically; scan backward to avoid joining history unnecessarily.
+  for (var o = ordersData.length - 1; o >= 1 && selected.length < limit; o--) {
+    var waktu = ordersData[o][10];
+    var waktuMs = new Date(waktu).getTime();
+    var isActive = ordersData[o][5] === "belum_dibayar";
+    if (before && waktuMs >= before) continue;
+    if (status === "aktif" && !isActive) continue;
+    if (status === "riwayat" && isActive) continue;
+    selected.unshift(ordersData[o]);
   }
 
-  var payByOrder = {};
-  for (var p = 1; p < payData.length; p++) {
-    var pOrdId = payData[p][1];
-    payByOrder[pOrdId] = {
-      id: payData[p][0],
-      order_id: pOrdId,
-      metode: payData[p][2],
-      subtotal: payData[p][3],
-      pajak_persen: payData[p][4],
-      pajak_nominal: payData[p][5],
-      diskon_nominal: payData[p][6],
-      total_bayar: payData[p][7],
-      uang_diterima: payData[p][8],
-      kembalian: payData[p][9],
-      waktu_bayar: payData[p][10],
-      kasir_nama: payData[p][11]
-    };
-  }
+  var orderIds = {};
+  for (var i = 0; i < selected.length; i++) orderIds[selected[i][0]] = true;
+  var itemsData = ss.getSheetByName("OrderItems").getDataRange().getValues();
+  var payData = ss.getSheetByName("Pembayaran").getDataRange().getValues();
+  var voidData = ss.getSheetByName("VoidRefundLog").getDataRange().getValues();
+  var itemsByOrder = {}, payByOrder = {}, voidByOrder = {};
 
-  var voidByOrder = {};
-  for (var v = 1; v < voidData.length; v++) {
-    var vOrdId = voidData[v][1];
-    voidByOrder[vOrdId] = {
-      id: voidData[v][0],
-      order_id: vOrdId,
-      tipe: voidData[v][2],
-      alasan: voidData[v][3],
-      nominal: voidData[v][4],
-      petugas_nama: voidData[v][5],
-      waktu: voidData[v][6]
-    };
+  for (var x = 1; x < itemsData.length; x++) if (orderIds[itemsData[x][1]]) {
+    var itemOrderId = itemsData[x][1];
+    if (!itemsByOrder[itemOrderId]) itemsByOrder[itemOrderId] = [];
+    itemsByOrder[itemOrderId].push({ id: itemsData[x][0], order_id: itemOrderId, menu_id: itemsData[x][2], menu_nama: itemsData[x][3], harga: itemsData[x][4], qty: itemsData[x][5], subtotal: itemsData[x][6], catatan: itemsData[x][7] });
   }
+  for (var p = 1; p < payData.length; p++) if (orderIds[payData[p][1]]) payByOrder[payData[p][1]] = { id: payData[p][0], order_id: payData[p][1], metode: payData[p][2], subtotal: payData[p][3], pajak_persen: payData[p][4], pajak_nominal: payData[p][5], diskon_nominal: payData[p][6], total_bayar: payData[p][7], uang_diterima: payData[p][8], kembalian: payData[p][9], waktu_bayar: payData[p][10], kasir_nama: payData[p][11] };
+  for (var v = 1; v < voidData.length; v++) if (orderIds[voidData[v][1]]) voidByOrder[voidData[v][1]] = { id: voidData[v][0], order_id: voidData[v][1], tipe: voidData[v][2], alasan: voidData[v][3], nominal: voidData[v][4], petugas_nama: voidData[v][5], waktu: voidData[v][6] };
 
   var orders = [];
-  for (var o = 1; o < ordersData.length; o++) {
-    var oId = ordersData[o][0];
-    orders.push({
-      id: oId,
-      nomor_struk: ordersData[o][1],
-      tipe: ordersData[o][2],
-      nomor_meja: ordersData[o][3],
-      nama_pelanggan: ordersData[o][4],
-      status: ordersData[o][5],
-      subtotal: ordersData[o][6],
-      pajak_nominal: ordersData[o][7],
-      diskon_nominal: ordersData[o][8],
-      total: ordersData[o][9],
-      waktu_pesan: ordersData[o][10],
-      kasir_nama: ordersData[o][11],
-      sumber: ordersData[o][12],
-      items: itemsByOrder[oId] || [],
-      pembayaran: payByOrder[oId] || null,
-      void_refund: voidByOrder[oId] || null
-    });
+  for (var j = selected.length - 1; j >= 0; j--) {
+    var row = selected[j], id = row[0];
+    orders.push({ id: id, nomor_struk: row[1], tipe: row[2], nomor_meja: row[3], nama_pelanggan: row[4], status: row[5], subtotal: row[6], pajak_nominal: row[7], diskon_nominal: row[8], total: row[9], waktu_pesan: row[10], kasir_nama: row[11], sumber: row[12], items: itemsByOrder[id] || [], pembayaran: payByOrder[id] || null, void_refund: voidByOrder[id] || null });
   }
-
-  return { ok: true, data: { orders: orders } };
+  return { ok: true, data: { orders: orders, next_before: orders.length === limit ? orders[orders.length - 1].waktu_pesan : "" } };
 }
 
 function createOrderAction(session, payload) {
@@ -224,6 +181,8 @@ function createOrderAction(session, payload) {
       ]);
     }
 
+    clearCached(tenantCacheKey("menu", session));
+    clearCached(tenantCacheKey("stok-master", session));
     return {
       ok: true,
       data: {
@@ -493,6 +452,8 @@ function voidRefundOrderAction(session, payload) {
       }
     }
 
+    clearCached(tenantCacheKey("menu", session));
+    clearCached(tenantCacheKey("stok-master", session));
     return {
       ok: true,
       data: {

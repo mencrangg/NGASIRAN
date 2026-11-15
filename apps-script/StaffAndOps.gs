@@ -8,6 +8,10 @@
  * Returns all registered staff users for this tenant from master database
  */
 function getStaffListAction(session) {
+  var cacheKey = tenantCacheKey("staff", session);
+  var cached = getCachedJson(cacheKey);
+  if (cached) return { ok: true, data: { users: cached } };
+
   var masterSS = getMasterSpreadsheet();
   var usersSheet = masterSS.getSheetByName("Users");
   if (!usersSheet || usersSheet.getLastRow() <= 1) {
@@ -29,6 +33,7 @@ function getStaffListAction(session) {
     };
   });
 
+  putCachedJson(cacheKey, tenantUsers, 120);
   return { ok: true, data: { users: tenantUsers } };
 }
 
@@ -82,6 +87,7 @@ function saveStaffAction(session, payload) {
           usersSheet.getRange(r + 1, 6).setValue(newSalt);
         }
 
+        clearCached(tenantCacheKey("staff", session));
         return {
           ok: true,
           data: { user: { id: staff.id, tenant_id: session.tenant.id, name: name, email: email, role: role, is_active: isActive, created_at: createdAt } }
@@ -102,6 +108,7 @@ function saveStaffAction(session, payload) {
   var passwordHash = hashWithSalt(initialPassword, salt);
   usersSheet.appendRow([id, session.tenant.id, name, email, passwordHash, salt, role, isActive]);
 
+  clearCached(tenantCacheKey("staff", session));
   return {
     ok: true,
     data: { user: { id: id, tenant_id: session.tenant.id, name: name, email: email, role: role, is_active: isActive, created_at: createdAt } }
@@ -131,6 +138,7 @@ function toggleStaffStatusAction(session, payload) {
       var currentStatus = data[r][7] === true || data[r][7] === "true";
       var newStatus = !currentStatus;
       usersSheet.getRange(r + 1, 8).setValue(newStatus);
+      clearCached(tenantCacheKey("staff", session));
       return { ok: true, data: { id: id, is_active: newStatus } };
     }
   }
@@ -157,6 +165,7 @@ function deleteStaffAction(session, payload) {
     if (data[r][0] === id) {
       if (data[r][6] === "owner") return { ok: false, error: "Tidak dapat menghapus Owner." };
       usersSheet.deleteRow(r + 1);
+      clearCached(tenantCacheKey("staff", session));
       return { ok: true, data: { id: id } };
     }
   }

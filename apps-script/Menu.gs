@@ -4,6 +4,10 @@
  */
 
 function getMenuAction(session) {
+  var cacheKey = tenantCacheKey("menu", session);
+  var cached = getCachedJson(cacheKey);
+  if (cached) return { ok: true, data: cached };
+
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var katSheet = ss.getSheetByName("KategoriMenu");
   var menuSheet = ss.getSheetByName("Menu");
@@ -39,7 +43,9 @@ function getMenuAction(session) {
     });
   }
 
-  return { ok: true, data: { categories: categories, menu: menu } };
+  var data = { categories: categories, menu: menu };
+  putCachedJson(cacheKey, data, 120);
+  return { ok: true, data: data };
 }
 
 function saveMenuItemAction(session, payload) {
@@ -86,6 +92,7 @@ function saveMenuItemAction(session, payload) {
   }
 
   item.id = id;
+  clearCached(tenantCacheKey("menu", session));
   return { ok: true, data: { item: item } };
 }
 
@@ -102,6 +109,7 @@ function deleteMenuItemAction(session, payload) {
   for (var i = 1; i < menuData.length; i++) {
     if (menuData[i][0] === id) {
       menuSheet.deleteRow(i + 1);
+      clearCached(tenantCacheKey("menu", session));
       return { ok: true, data: { id: id } };
     }
   }
@@ -129,6 +137,7 @@ function saveKategoriMenuAction(session, payload) {
   var id = "cat-" + Utilities.getUuid().substring(0, 8);
   var urutan = katSheet.getLastRow();
   katSheet.appendRow([id, nama, urutan]);
+  clearCached(tenantCacheKey("menu", session));
 
   return { ok: true, data: { category: { id: id, nama: nama, urutan: urutan } } };
 }

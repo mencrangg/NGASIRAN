@@ -74,7 +74,7 @@ function doPost(e) {
 
       // Phase 2: Stock & Recipe Endpoints
       case "get_stok_bahan":
-        return jsonResponse(getStokBahanAction(session));
+        return jsonResponse(getStokBahanAction(session, payload));
       case "save_bahan":
         return jsonResponse(saveBahanAction(session, payload));
       case "delete_bahan":

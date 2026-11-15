@@ -4,6 +4,10 @@
  */
 
 function getPengaturanAction(session) {
+  var cacheKey = tenantCacheKey("settings", session);
+  var cached = getCachedJson(cacheKey);
+  if (cached) return { ok: true, data: { settings: cached } };
+
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var pengaturanSheet = ss.getSheetByName("Pengaturan");
   var row = pengaturanSheet.getRange(2, 1, 1, 10).getValues()[0];
@@ -20,6 +24,7 @@ function getPengaturanAction(session) {
     pin_configured: Boolean(row[8])
   };
 
+  putCachedJson(cacheKey, settings, 300);
   return { ok: true, data: { settings: settings } };
 }
 
@@ -52,6 +57,7 @@ function updatePengaturanAction(session, payload) {
     existingPinSalt
   ]]);
 
+  clearCached(tenantCacheKey("settings", session));
   return { ok: true, data: { settings: s } };
 }
 
@@ -113,6 +119,7 @@ function changePinAction(session, payload) {
   var pengaturanSheet = ss.getSheetByName("Pengaturan");
   pengaturanSheet.getRange(2, 9).setValue(newPinHash);
   pengaturanSheet.getRange(2, 10).setValue(newSalt);
+  clearCached(tenantCacheKey("settings", session));
 
   return { ok: true, data: { message: "PIN Supervisor berhasil diperbarui." } };
 }

@@ -10,7 +10,7 @@ function ensureStockHeaders(sheet, headers) {
   }
 }
 
-function getStokBahanAction(session) {
+function getStokBahanAction(session, payload) {
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var bahanSheet = ss.getSheetByName("Bahan");
   var katSheet = ss.getSheetByName("KategoriBahan");
@@ -69,9 +69,22 @@ function getStokBahanAction(session) {
     });
   }
 
+  var requestedLimit = Number(payload && payload.log_limit) || 50;
+  var logLimit = Math.max(1, Math.min(requestedLimit, 200));
+  var logBefore = payload && payload.log_before ? new Date(payload.log_before).getTime() : 0;
+  var logFrom = payload && payload.log_from ? String(payload.log_from) : "";
+  var logTo = payload && payload.log_to ? String(payload.log_to) : "";
   var logData = logSheet.getDataRange().getValues();
   var logs = [];
-  for (var l = 1; l < logData.length; l++) {
+
+  // Read newest first and stop at the requested page size.
+  for (var l = logData.length - 1; l >= 1 && logs.length < logLimit; l--) {
+    var waktu = logData[l][6];
+    var waktuMs = new Date(waktu).getTime();
+    var dateKey = Utilities.formatDate(new Date(waktu), "Asia/Jakarta", "yyyy-MM-dd");
+    if (logBefore && waktuMs >= logBefore) continue;
+    if (logFrom && dateKey < logFrom) continue;
+    if (logTo && dateKey > logTo) continue;
     logs.push({
       id: logData[l][0],
       bahan_id: logData[l][1],
@@ -79,7 +92,7 @@ function getStokBahanAction(session) {
       stok_akhir: Number(logData[l][3]) || 0,
       tipe: logData[l][4],
       keterangan: logData[l][5],
-      waktu: logData[l][6],
+      waktu: waktu,
       petugas_nama: logData[l][7] || "",
       nomor_nota: logData[l][8] || "",
       supplier: logData[l][9] || "",
@@ -96,7 +109,8 @@ function getStokBahanAction(session) {
       categories: categories,
       satuan: satuan,
       komposisi: komposisi,
-      logs: logs
+      logs: logs,
+      next_log_before: logs.length === logLimit ? logs[logs.length - 1].waktu : ""
     }
   };
 }
@@ -274,39 +288,50 @@ function saveNotaPembelianAction(session, payload) {
   ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
 
   var bahanData = bahanSheet.getDataRange().getValues();
-  var now = nota.tanggal || new Date().toISOString();
-  var nomorNota = nota.nomor_nota || "NOTA-" + new Date().getTime();
-  var supplier = nota.supplier || "-";
-  var saved = [];
+  var bahanRows = {};
+  for (var r = 1; r < bahanData.length; r++) bahanRows[bahanData[r][0]] = r;
 
+  // Validate and merge duplicate bahan before any sheet mutation.
+  var pembelian = {};
   for (var n = 0; n < nota.items.length; n++) {
     var item = nota.items[n];
     var jumlah = Number(item.jumlah);
     var hargaTotal = Number(item.harga_total);
-    if (!item.bahan_id || jumlah <= 0 || hargaTotal < 0) {
+    if (!item.bahan_id || jumlah <= 0 || hargaTotal < 0 || bahanRows[item.bahan_id] === undefined) {
       return { ok: false, error: "Data bahan, jumlah, dan harga nota wajib valid." };
     }
-
-    for (var r = 1; r < bahanData.length; r++) {
-      if (bahanData[r][0] !== item.bahan_id) continue;
-      var stokLama = Number(bahanData[r][4]) || 0;
-      var hargaRataLama = Number(bahanData[r][8]) || 0;
-      var hargaPerSatuan = hargaTotal / jumlah;
-      var stokBaru = stokLama + jumlah;
-      var hargaRataBaru = stokBaru > 0 ? ((Math.max(stokLama, 0) * hargaRataLama) + hargaTotal) / (Math.max(stokLama, 0) + jumlah) : hargaPerSatuan;
-
-      bahanSheet.getRange(r + 1, 5).setValue(stokBaru);
-      bahanSheet.getRange(r + 1, 7, 1, 3).setValues([[hargaTotal, jumlah, hargaRataBaru]]);
-      logSheet.appendRow([
-        "log-" + Utilities.getUuid().substring(0, 8), item.bahan_id, jumlah, stokBaru, "masuk",
-        nota.catatan || "Pembelian bahan", now, session.user.name || "Petugas", nomorNota, supplier,
-        hargaTotal, hargaPerSatuan, nomorNota
-      ]);
-      saved.push({ bahan_id: item.bahan_id, stok_akhir: stokBaru, harga_rata_rata: hargaRataBaru });
-      break;
-    }
+    if (!pembelian[item.bahan_id]) pembelian[item.bahan_id] = { jumlah: 0, harga_total: 0 };
+    pembelian[item.bahan_id].jumlah += jumlah;
+    pembelian[item.bahan_id].harga_total += hargaTotal;
   }
 
+  var now = nota.tanggal || new Date().toISOString();
+  var nomorNota = nota.nomor_nota || "NOTA-" + new Date().getTime();
+  var supplier = nota.supplier || "-";
+  var saved = [];
+  var logRows = [];
+
+  for (var bahanId in pembelian) {
+    var row = bahanRows[bahanId];
+    var totalJumlah = pembelian[bahanId].jumlah;
+    var totalHarga = pembelian[bahanId].harga_total;
+    var stokLama = Number(bahanData[row][4]) || 0;
+    var hargaRataLama = Number(bahanData[row][8]) || 0;
+    var hargaPerSatuan = totalHarga / totalJumlah;
+    var stokBaru = stokLama + totalJumlah;
+    var hargaRataBaru = ((Math.max(stokLama, 0) * hargaRataLama) + totalHarga) / (Math.max(stokLama, 0) + totalJumlah);
+
+    bahanSheet.getRange(row + 1, 5).setValue(stokBaru);
+    bahanSheet.getRange(row + 1, 7, 1, 3).setValues([[totalHarga, totalJumlah, hargaRataBaru]]);
+    logRows.push([
+      "log-" + Utilities.getUuid().substring(0, 8), bahanId, totalJumlah, stokBaru, "masuk",
+      nota.catatan || "Pembelian bahan", now, session.user.name || "Petugas", nomorNota, supplier,
+      totalHarga, hargaPerSatuan, nomorNota
+    ]);
+    saved.push({ bahan_id: bahanId, stok_akhir: stokBaru, harga_rata_rata: hargaRataBaru });
+  }
+
+  if (logRows.length) logSheet.getRange(logSheet.getLastRow() + 1, 1, logRows.length, logRows[0].length).setValues(logRows);
   return { ok: true, data: { nomor_nota: nomorNota, items: saved } };
 }
 
