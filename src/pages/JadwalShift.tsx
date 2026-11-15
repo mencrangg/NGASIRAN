@@ -218,7 +218,7 @@ export const JadwalShift: React.FC = () => {
         <select
           value={currentVal}
           onChange={e => setPendingCell(staffItem.id, day.key, e.target.value)}
-          className="w-full border-2 border-[#111111] rounded-[5px] p-1 text-[10px] font-bold bg-white cursor-pointer"
+          className="w-full border-2 border-[#111111] rounded-[5px] p-1.5 text-xs font-bold bg-white cursor-pointer"
         >
           <option value="">— Libur —</option>
           {shifts.map(s => <option key={s.id} value={s.id}>{s.nama}</option>)}
@@ -232,7 +232,7 @@ export const JadwalShift: React.FC = () => {
         <div className="space-y-1.5">
           {entries.map(item => (
             <div key={item.id} className="bg-[#FFFDF5] border border-[#111111] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#111111]">
-              <p className="text-[10px] font-display font-black leading-tight truncate" title={shiftLabel(item)}>{shiftLabel(item)}</p>
+              <p className="text-xs font-display font-black leading-tight truncate" title={shiftLabel(item)}>{shiftLabel(item)}</p>
             </div>
           ))}
         </div>
@@ -250,8 +250,8 @@ export const JadwalShift: React.FC = () => {
             <div key={item.id} className="bg-[#FFFDF5] border border-[#111111] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#111111]">
               <div className="flex items-start gap-1">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold leading-tight line-clamp-2">{item.catatan}</p>
-                  {item.waktu_target && <p className="text-[9px] font-mono text-[#2563EB] mt-1">{item.waktu_target}</p>}
+                  <p className="text-xs font-bold leading-tight line-clamp-2">{item.catatan}</p>
+                  {item.waktu_target && <p className="text-[10px] font-mono text-[#2563EB] mt-1">{item.waktu_target}</p>}
                 </div>
                 {canManage && <button type="button" onClick={() => deleteTugas(item.id)} title="Hapus" className="text-neutral-400 hover:text-[#BA1A1A] cursor-pointer"><Trash2 size={12} /></button>}
               </div>
@@ -353,11 +353,11 @@ export const JadwalShift: React.FC = () => {
             <table className="w-full min-w-[900px] border-collapse">
               <thead className={tab === 'shift' ? (isEditMode ? 'bg-[#FFE600]' : 'bg-[#FFE600]') : 'bg-[#2563EB] text-white'}>
                 <tr>
-                  <th className={`p-3 text-left text-xs font-display font-black uppercase sticky left-0 z-10 min-w-44 ${tab === 'shift' ? 'bg-[#FFE600]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
+                  <th className={`p-3 text-left text-sm font-display font-black uppercase sticky left-0 z-10 min-w-48 ${tab === 'shift' ? 'bg-[#FFE600]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
                   {days.map(day => (
-                    <th key={day.key} className="p-3 text-center text-xs font-display font-black uppercase min-w-28 border-l border-[#111111]">
+                    <th key={day.key} className="p-3 text-center text-sm font-display font-black uppercase min-w-32 border-l border-[#111111]">
                       <span className="block">{day.name}</span>
-                      <span className="block text-[10px] font-mono normal-case mt-0.5">{formatDate(day.date)}</span>
+                      <span className="block text-xs font-mono normal-case mt-0.5">{formatDate(day.date)}</span>
                     </th>
                   ))}
                 </tr>
@@ -367,10 +367,10 @@ export const JadwalShift: React.FC = () => {
                   <tr key={staffItem.id} className={`border-b border-neutral-200 last:border-0 ${isEditMode ? 'bg-[#FFFDF5]' : ''}`}>
                     <td className={`p-3 text-left sticky left-0 border-r border-neutral-200 z-10 ${isEditMode ? 'bg-[#FFFDF5]' : 'bg-white'}`}>
                       <div className="flex gap-2 items-center">
-                        <span className="w-7 h-7 rounded-full bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center font-display font-black text-xs">{staffItem.name.charAt(0)}</span>
+                        <span className="w-8 h-8 rounded-full bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center font-display font-black text-sm">{staffItem.name.charAt(0)}</span>
                         <div>
-                          <p className="font-display font-black text-xs">{staffItem.name}</p>
-                          <p className="text-[10px] uppercase text-neutral-500">{staffItem.role}</p>
+                          <p className="font-display font-black text-sm">{staffItem.name}</p>
+                          <p className="text-xs uppercase text-neutral-500">{staffItem.role}</p>
                         </div>
                       </div>
                     </td>

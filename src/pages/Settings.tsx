@@ -20,6 +20,9 @@ import {
   ArrowLeft,
   Bell,
   Volume2,
+  Crown,
+  CalendarDays,
+  CreditCard,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -64,6 +67,14 @@ export const Settings: React.FC = () => {
   const [pinError, setPinError] = useState<string>('');
   const [pinSuccess, setPinSuccess] = useState<string>('');
   const [isSubmittingPin, setIsSubmittingPin] = useState<boolean>(false);
+  const [subscription, setSubscription] = useState<{ plan: string; expires_at: string } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('ngasiran_demo_subscription');
+      if (saved) setSubscription(JSON.parse(saved));
+    } catch (_) {}
+  }, []);
 
   useEffect(() => {
     async function loadSettings() {
@@ -211,6 +222,8 @@ export const Settings: React.FC = () => {
           <span>{saveError}</span>
         </div>
       )}
+
+      {isOwner && <section className="bg-[#111111] text-white rounded-[8px] border-[2px] border-[#111111] shadow-[4px_4px_0_#FFE600] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="flex gap-3"><div className="w-10 h-10 shrink-0 bg-[#FFE600] text-[#111111] border-2 border-white rounded-[6px] flex items-center justify-center"><Crown size={20} /></div><div><p className="font-display font-black text-sm uppercase">Langganan NGASIRAN</p><p className="text-xs text-neutral-300 mt-0.5">Simulasi SaaS untuk demonstrasi akademik.</p></div></div><span className="bg-[#A3E635] text-[#111111] border border-white rounded px-2 py-1 text-[10px] font-black uppercase">Aktif Demo</span></div><div className="grid sm:grid-cols-3 gap-2 mt-4 text-xs"><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Paket</p><p className="font-display font-black uppercase mt-0.5">{subscription?.plan || 'Pro'}</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Metode</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CreditCard size={13} /> Demo</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Berakhir</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CalendarDays size={13} /> {subscription?.expires_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(subscription.expires_at)) : '30 hari demo'}</p></div></div><p className="mt-3 text-[10px] text-neutral-400">Tidak ada tagihan maupun pembayaran nyata pada versi ini.</p></section>}
 
       <form onSubmit={handleSaveSettings} className="space-y-5">
         {/* SECTION 1: Profil Usaha */}

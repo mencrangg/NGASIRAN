@@ -190,6 +190,12 @@ function getJadwalDataAction(session) {
 
   var jadwal = (jadwalSheet && jadwalSheet.getLastRow() > 1) ? getSheetDataAsObjects(jadwalSheet) : [];
   var tugasMasak = (tugasSheet && tugasSheet.getLastRow() > 1) ? getSheetDataAsObjects(tugasSheet) : [];
+  jadwal.forEach(function(item) {
+    if (item.tanggal instanceof Date) item.tanggal = Utilities.formatDate(item.tanggal, "Asia/Jakarta", "yyyy-MM-dd");
+  });
+  tugasMasak.forEach(function(item) {
+    if (item.tanggal instanceof Date) item.tanggal = Utilities.formatDate(item.tanggal, "Asia/Jakarta", "yyyy-MM-dd");
+  });
   var settingsSheet = ss.getSheetByName("Pengaturan");
   var allowedRoles = ["staff"];
 
@@ -291,6 +297,8 @@ function saveJadwalItemAction(session, payload) {
   }
 
   var finalJadwalHeaders = jadwalSheet.getRange(1, 1, 1, jadwalSheet.getLastColumn()).getValues()[0];
+  var tanggalColumn = finalJadwalHeaders.indexOf("tanggal") + 1;
+  if (tanggalColumn) jadwalSheet.getRange(2, tanggalColumn, Math.max(jadwalSheet.getMaxRows() - 1, 1), 1).setNumberFormat("@");
   var jadwalRow = [];
   var jadwalValues = {
     id: item.id || "jdw-" + new Date().getTime(),
@@ -360,6 +368,8 @@ function saveTugasMasakAction(session, payload) {
   }
 
   var finalTugasHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  var tugasTanggalColumn = finalTugasHeaders.indexOf("tanggal") + 1;
+  if (tugasTanggalColumn) sheet.getRange(2, tugasTanggalColumn, Math.max(sheet.getMaxRows() - 1, 1), 1).setNumberFormat("@");
   var tugasRow = [];
   var tugasValues = {
     id: tugas.id || "tm-" + new Date().getTime(),
