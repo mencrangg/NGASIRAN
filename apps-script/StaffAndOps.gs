@@ -526,6 +526,11 @@ function deleteShiftAction(session, payload) {
   if (!id) return { ok: false, error: "ID shift tidak valid." };
 
   var ss = getTenantSpreadsheet(session);
+  var jadwalSheet = ss.getSheetByName("JadwalMinggu");
+  var jadwalData = jadwalSheet ? jadwalSheet.getDataRange().getValues() : [];
+  for (var j = 1; j < jadwalData.length; j++) if (jadwalData[j][3] === id) {
+    return { ok: false, error: "Shift masih digunakan pada jadwal. Hapus atau ubah jadwal terkait dahulu." };
+  }
   var sheet = ss.getSheetByName("Shift") || ss.getSheetByName("Shifts");
   if (!sheet) return { ok: true, data: { id: id } };
 
@@ -542,6 +547,26 @@ function deleteShiftAction(session, payload) {
 /**
  * Action: save_checklist_kategori
  */
+function deleteChecklistKategoriAction(session, payload) {
+  if (session.user.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID kategori tidak valid." };
+  var ss = getTenantSpreadsheet(session);
+  var taskSheet = ss.getSheetByName("ChecklistTugas");
+  var taskData = taskSheet ? taskSheet.getDataRange().getValues() : [];
+  var used = 0;
+  for (var t = 1; t < taskData.length; t++) if (taskData[t][1] === id) used++;
+  if (used) return { ok: false, error: "Kategori masih memiliki " + used + " butir tugas. Hapus atau pindahkan tugas dahulu." };
+  var sheet = ss.getSheetByName("ChecklistKategori");
+  if (!sheet) return { ok: true, data: { id: id } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) {
+    sheet.deleteRow(r + 1);
+    return { ok: true, data: { id: id } };
+  }
+  return { ok: false, error: "Kategori tidak ditemukan." };
+}
+
 function saveChecklistKategoriAction(session, payload) {
   var nama = payload && payload.nama ? payload.nama.toString().trim() : "";
   if (!nama) {

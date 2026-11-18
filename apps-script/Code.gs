@@ -71,6 +71,8 @@ function doPost(e) {
         return jsonResponse(deleteMenuItemAction(session, payload));
       case "save_kategori_menu":
         return jsonResponse(saveKategoriMenuAction(session, payload));
+      case "delete_kategori_menu":
+        return jsonResponse(deleteKategoriMenuAction(session, payload));
 
       // Phase 2: Stock & Recipe Endpoints
       case "get_stok_bahan":
@@ -81,8 +83,12 @@ function doPost(e) {
         return jsonResponse(deleteBahanAction(session, payload));
       case "save_kategori_bahan":
         return jsonResponse(saveKategoriBahanAction(session, payload));
+      case "delete_kategori_bahan":
+        return jsonResponse(deleteKategoriBahanAction(session, payload));
       case "save_satuan_bahan":
         return jsonResponse(saveSatuanBahanAction(session, payload));
+      case "delete_satuan_bahan":
+        return jsonResponse(deleteSatuanBahanAction(session, payload));
       case "adjust_stok_bahan":
         return jsonResponse(adjustStokBahanAction(session, payload));
       case "save_nota_pembelian":
@@ -95,6 +101,8 @@ function doPost(e) {
         return jsonResponse(getOrdersAction(session, payload));
       case "create_order":
         return jsonResponse(createOrderAction(session, payload));
+      case "update_order":
+        return jsonResponse(updateOrderAction(session, payload));
       case "pay_order":
         return jsonResponse(payOrderAction(session, payload));
       case "void_refund_order":
@@ -111,6 +119,8 @@ function doPost(e) {
         return jsonResponse(deletePengeluaranAction(session, payload));
       case "save_kategori_pengeluaran":
         return jsonResponse(saveKategoriPengeluaranAction(session, payload));
+      case "delete_kategori_pengeluaran":
+        return jsonResponse(deleteKategoriPengeluaranAction(session, payload));
 
       // Phase 4: Staff, Shifts & Checklist Endpoints
       case "get_staff_list":
@@ -141,6 +151,8 @@ function doPost(e) {
         return jsonResponse(getChecklistDataAction(session, payload));
       case "save_checklist_kategori":
         return jsonResponse(saveChecklistKategoriAction(session, payload));
+      case "delete_checklist_kategori":
+        return jsonResponse(deleteChecklistKategoriAction(session, payload));
       case "save_checklist_task":
         return jsonResponse(saveChecklistTaskAction(session, payload));
       case "delete_checklist_task":

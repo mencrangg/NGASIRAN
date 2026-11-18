@@ -144,6 +144,13 @@ export const MenuManagement: React.FC = () => {
     }
   };
 
+  const handleDeleteCategory = async (id: string, name: string) => {
+    if (!confirm(`Hapus kategori "${name}"? Kategori yang masih dipakai menu tidak dapat dihapus.`)) return;
+    const res = await apiRequest('delete_kategori_menu', { id });
+    if (!res.ok) return setCategoryError(res.error || 'Gagal menghapus kategori.');
+    await fetchMenu();
+  };
+
   const handleDelete = async (id: string, name: string) => {
     if (confirm(`Yakin ingin menghapus menu "${name}"?`)) {
       try {
@@ -445,6 +452,9 @@ export const MenuManagement: React.FC = () => {
               {categoryError}
             </div>
           )}
+          <div className="space-y-1.5 max-h-36 overflow-y-auto">
+            {categories.map((category) => <div key={category.id} className="flex items-center justify-between gap-2 border border-[#111111] bg-[#FFFDF5] rounded-[5px] px-2.5 py-2"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} title="Hapus kategori" className="w-7 h-7 rounded border border-[#111111] bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111] flex items-center justify-center"><Trash2 size={13} /></button></div>)}
+          </div>
           <Input
             label="Nama Kategori Baru"
             placeholder="Contoh: Signature Coffee, Non-Coffee, Snack"

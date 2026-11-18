@@ -117,6 +117,27 @@ function deleteMenuItemAction(session, payload) {
   return { ok: false, error: "Menu tidak ditemukan" };
 }
 
+function deleteKategoriMenuAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID kategori tidak valid." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var menuSheet = ss.getSheetByName("Menu");
+  var menuData = menuSheet ? menuSheet.getDataRange().getValues() : [];
+  var used = 0;
+  for (var m = 1; m < menuData.length; m++) if (menuData[m][1] === id) used++;
+  if (used) return { ok: false, error: "Kategori masih dipakai oleh " + used + " menu. Pindahkan atau hapus menu tersebut dahulu." };
+  var sheet = ss.getSheetByName("KategoriMenu");
+  if (!sheet) return { ok: true, data: { id: id } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) {
+    sheet.deleteRow(r + 1);
+    clearCached(tenantCacheKey("menu", session));
+    return { ok: true, data: { id: id } };
+  }
+  return { ok: false, error: "Kategori tidak ditemukan." };
+}
+
 function saveKategoriMenuAction(session, payload) {
   if (session.role === "staff") {
     return { ok: false, error: "Akses ditolak: Hanya Owner dan Admin yang dapat menambah kategori." };

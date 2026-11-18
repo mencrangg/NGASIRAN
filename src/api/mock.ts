@@ -1270,6 +1270,13 @@ export async function handleMockAction(
       return { ok: true, data: { category: newCat, categories: db.getCategories() } };
     }
 
+    case 'delete_kategori_menu': {
+      const { id } = payload || {};
+      if (db.getMenuItems().some((item) => item.kategori_id === id)) return { ok: false, error: 'Kategori masih dipakai menu.' };
+      db.saveCategories(db.getCategories().filter((category) => category.id !== id));
+      return { ok: true, data: { id } };
+    }
+
     // -------------------------------------------------------------
     // PHASE 2: STOK BAHAN & KOMPOSISI
     // -------------------------------------------------------------
@@ -1395,6 +1402,23 @@ export async function handleMockAction(
       return { ok: true, data: { nomor_nota: nomorNota } };
     }
 
+    case 'delete_kategori_bahan': {
+      const { id } = payload || {};
+      if (db.getBahan().some((bahan) => bahan.kategori_id === id)) return { ok: false, error: 'Kategori masih dipakai bahan.' };
+      db.saveBahanCategories(db.getBahanCategories().filter((category) => category.id !== id));
+      return { ok: true, data: { id } };
+    }
+
+    case 'delete_satuan_bahan': {
+      const { nama } = payload || {};
+      const defaults = ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot'];
+      if (defaults.includes(nama)) return { ok: false, error: 'Satuan bawaan tidak dapat dihapus.' };
+      if (db.getBahan().some((bahan) => bahan.satuan === nama) || db.getKomposisi().some((item) => item.satuan === nama)) return { ok: false, error: 'Satuan masih dipakai bahan atau resep.' };
+      const satuan = db.getValue<string[]>('bahan_satuan', defaults).filter((item) => item !== nama);
+      db.setValue('bahan_satuan', satuan);
+      return { ok: true, data: { nama } };
+    }
+
     case 'save_kategori_bahan': {
       const { nama } = payload || {};
       if (!nama || !nama.trim()) {
@@ -1513,6 +1537,39 @@ export async function handleMockAction(
 
       db.saveOrders([newOrder, ...orders]);
       return { ok: true, data: { order: newOrder } };
+    }
+
+    case 'update_order': {
+      const { order } = payload || {};
+      const orders = db.getOrders();
+      const index = orders.findIndex((item) => item.id === order?.id);
+      if (index === -1 || orders[index].status !== 'belum_dibayar') return { ok: false, error: 'Pesanan aktif tidak ditemukan.' };
+      const before = orders[index];
+      const previousQty: Record<string, number> = {};
+      const nextQty: Record<string, number> = {};
+      before.items.forEach((item) => { previousQty[item.menu_id] = (previousQty[item.menu_id] || 0) + item.qty; });
+      order.items.forEach((item: any) => { nextQty[item.menu_id] = (nextQty[item.menu_id] || 0) + Number(item.qty || 0); });
+      const bahan = db.getBahan();
+      const komposisi = db.getKomposisi();
+      const logs = db.getStokLogs();
+      const now = new Date().toISOString();
+      const changes: StokLog[] = [];
+      const ids = new Set([...Object.keys(previousQty), ...Object.keys(nextQty)]);
+      ids.forEach((menuId) => {
+        const delta = (nextQty[menuId] || 0) - (previousQty[menuId] || 0);
+        if (!delta) return;
+        komposisi.filter((item) => item.menu_id === menuId).forEach((recipe) => {
+          const target = bahan.find((item) => item.id === recipe.bahan_id);
+          if (!target) return;
+          const perubahan = -(recipe.jumlah * delta);
+          target.stok_saat_ini += perubahan;
+          changes.push({ id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, bahan_id: target.id, bahan_nama: target.nama, perubahan, stok_akhir: target.stok_saat_ini, tipe: 'keluar_order', keterangan: `Perubahan pesanan #${before.nomor_struk}`, waktu: now, petugas_nama: order.kasir_nama || 'Kasir' });
+        });
+      });
+      const updated: Order = { ...before, ...order, id: before.id, nomor_struk: before.nomor_struk, waktu_pesan: before.waktu_pesan, status: 'belum_dibayar' };
+      orders[index] = updated;
+      db.saveOrders(orders); db.saveBahan(bahan); if (changes.length) db.saveStokLogs([...changes, ...logs]);
+      return { ok: true, data: { order: updated } };
     }
 
     case 'pay_order': {
@@ -1987,6 +2044,13 @@ export async function handleMockAction(
       return { ok: true, data: { id } };
     }
 
+    case 'delete_kategori_pengeluaran': {
+      const { id } = payload || {};
+      if (db.getPengeluaran().some((expense) => expense.kategori_id === id)) return { ok: false, error: 'Kategori masih dipakai pengeluaran.' };
+      db.savePengeluaranCategories(db.getPengeluaranCategories().filter((category) => category.id !== id));
+      return { ok: true, data: { id } };
+    }
+
     case 'save_kategori_pengeluaran': {
       const { nama } = payload || {};
       if (!nama || !nama.trim()) {
@@ -2166,6 +2230,7 @@ export async function handleMockAction(
 
     case 'delete_shift': {
       const { id } = payload || {};
+      if (db.getJadwal().some((item) => item.shift_id === id)) return { ok: false, error: 'Shift masih digunakan pada jadwal.' };
       const shifts = db.getShifts().filter((s) => s.id !== id);
       db.saveShifts(shifts);
       return { ok: true, data: { id } };
@@ -2359,6 +2424,7 @@ export async function handleMockAction(
 
     case 'delete_checklist_kategori': {
       const { id } = payload || {};
+      if (db.getChecklistTugas().some((task) => task.kategori_id === id)) return { ok: false, error: 'Kategori masih memiliki butir tugas.' };
       const cats = db.getChecklistKategori().filter((c) => c.id !== id);
       db.saveChecklistKategori(cats);
       return { ok: true, data: { id } };

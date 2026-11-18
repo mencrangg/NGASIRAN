@@ -412,6 +412,26 @@ function deletePengeluaranAction(session, payload) {
 /**
  * Action: save_kategori_pengeluaran
  */
+function deleteKategoriPengeluaranAction(session, payload) {
+  if (session.user.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID kategori tidak valid." };
+  var ss = getTenantSpreadsheet(session);
+  var expSheet = ss.getSheetByName("Pengeluaran");
+  var expData = expSheet ? expSheet.getDataRange().getValues() : [];
+  var used = 0;
+  for (var e = 1; e < expData.length; e++) if (expData[e][1] === id) used++;
+  if (used) return { ok: false, error: "Kategori masih dipakai oleh " + used + " pengeluaran." };
+  var sheet = ss.getSheetByName("KategoriPengeluaran");
+  if (!sheet) return { ok: true, data: { id: id } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) {
+    sheet.deleteRow(r + 1);
+    return { ok: true, data: { id: id } };
+  }
+  return { ok: false, error: "Kategori tidak ditemukan." };
+}
+
 function saveKategoriPengeluaranAction(session, payload) {
   var nama = payload && payload.nama;
   if (!nama || !nama.trim()) {

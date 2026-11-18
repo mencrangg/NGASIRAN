@@ -381,6 +381,50 @@ function saveKomposisiAction(session, payload) {
   }
 }
 
+function deleteKategoriBahanAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  if (!id) return { ok: false, error: "ID kategori tidak valid." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var bahanSheet = ss.getSheetByName("Bahan");
+  var bahanData = bahanSheet ? bahanSheet.getDataRange().getValues() : [];
+  var used = 0;
+  for (var b = 1; b < bahanData.length; b++) if (bahanData[b][1] === id) used++;
+  if (used) return { ok: false, error: "Kategori masih dipakai oleh " + used + " bahan. Pindahkan atau hapus bahan tersebut dahulu." };
+  var sheet = ss.getSheetByName("KategoriBahan");
+  if (!sheet) return { ok: true, data: { id: id } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) {
+    sheet.deleteRow(r + 1);
+    return { ok: true, data: { id: id } };
+  }
+  return { ok: false, error: "Kategori tidak ditemukan." };
+}
+
+function deleteSatuanBahanAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var nama = payload && payload.nama ? String(payload.nama).trim() : "";
+  if (!nama) return { ok: false, error: "Nama satuan tidak valid." };
+  var defaults = ["gram", "ml", "pcs", "lembar", "porsi", "shot"];
+  if (defaults.indexOf(nama) !== -1) return { ok: false, error: "Satuan bawaan tidak dapat dihapus." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var bahanData = ss.getSheetByName("Bahan").getDataRange().getValues();
+  var compSheet = ss.getSheetByName("Komposisi");
+  var compData = compSheet ? compSheet.getDataRange().getValues() : [];
+  var used = 0;
+  for (var b = 1; b < bahanData.length; b++) if (bahanData[b][3] === nama) used++;
+  for (var c = 1; c < compData.length; c++) if (compData[c][4] === nama) used++;
+  if (used) return { ok: false, error: "Satuan masih dipakai oleh bahan atau resep." };
+  var sheet = ss.getSheetByName("SatuanBahan");
+  if (!sheet) return { ok: true, data: { nama: nama } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (String(rows[r][0]).trim() === nama) {
+    sheet.deleteRow(r + 1);
+    return { ok: true, data: { nama: nama } };
+  }
+  return { ok: false, error: "Satuan tidak ditemukan." };
+}
+
 function saveKategoriBahanAction(session, payload) {
   if (session.role === "staff") {
     return { ok: false, error: "Hanya Owner dan Admin yang dapat menambah kategori bahan." };

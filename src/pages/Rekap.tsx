@@ -192,6 +192,15 @@ export const Rekap: React.FC = () => {
     }
   };
 
+  const handleDeleteExpenseCategory = async (id: string, nama: string) => {
+    if (!confirm(`Hapus kategori "${nama}"? Kategori yang masih dipakai pengeluaran tidak dapat dihapus.`)) return;
+    const res = await apiRequest('delete_kategori_pengeluaran', { id });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus kategori.');
+    setExpenseCategories((current) => current.filter((category) => category.id !== id));
+    if (expenseKategoriId === id) setExpenseKategoriId('');
+    showToast(`Kategori "${nama}" dihapus.`);
+  };
+
   // Export to CSV with UTF-8 BOM
   const handleExportCSV = () => {
     if (!laporanData) return;
@@ -1151,6 +1160,7 @@ export const Rekap: React.FC = () => {
         title="Tambah Kategori Pengeluaran"
       >
         <form onSubmit={handleAddCategory} className="space-y-4">
+          <div className="space-y-1 max-h-32 overflow-y-auto">{expenseCategories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#111111] rounded-[5px] bg-[#FFFDF5] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteExpenseCategory(category.id, category.nama)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input
             label="Nama Kategori Beban"
             placeholder="Contoh: Promosi & Marketing, Servis Mesin Kopi"

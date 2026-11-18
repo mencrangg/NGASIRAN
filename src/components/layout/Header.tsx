@@ -40,14 +40,16 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFDF5] border-b-[2.5px] border-[#111111] px-4 py-2.5 flex items-center justify-between select-none">
-      {/* Brand Zone: Yellow NG! block + Business Name */}
+      {/* Brand Zone */}
       <div className="flex items-center gap-3">
-        <div
+        <button
+          type="button"
           onClick={() => navigate('/')}
-          className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center font-display font-black text-lg tracking-tighter text-[#111111] cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
+          aria-label="Buka kasir"
+          className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
         >
-          NG!
-        </div>
+          <span className="font-black text-[30px] leading-none text-[#111111] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
+        </button>
 
         <div>
           <h1 className="font-display font-black text-sm sm:text-base tracking-tight text-[#111111] leading-none uppercase truncate max-w-[180px] sm:max-w-[320px]">

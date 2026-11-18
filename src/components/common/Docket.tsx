@@ -30,6 +30,7 @@ export interface DocketProps {
   taxPercent: number;
   isTaxActive: boolean;
   isSaving?: boolean;
+  isEditingOrder?: boolean;
 }
 
 export const Docket: React.FC<DocketProps> = ({
@@ -49,6 +50,7 @@ export const Docket: React.FC<DocketProps> = ({
   taxPercent,
   isTaxActive,
   isSaving = false,
+  isEditingOrder = false,
 }) => {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [tempNote, setTempNote] = useState<string>('');
@@ -295,7 +297,7 @@ export const Docket: React.FC<DocketProps> = ({
           onClick={onSaveAndPay}
           className="bg-[#FFE600] text-[#111111] hover:bg-[#FDD800]"
         >
-          {isSaving ? 'Menyimpan...' : 'Simpan & Bayar'}
+          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan Perubahan & Bayar' : 'Simpan & Bayar'}
         </Button>
 
         <Button
@@ -306,7 +308,7 @@ export const Docket: React.FC<DocketProps> = ({
           disabled={items.length === 0 || isSaving}
           onClick={onSaveOrder}
         >
-          {isSaving ? 'Menyimpan...' : 'Simpan (Belum Bayar)'}
+          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan Perubahan' : 'Simpan (Belum Bayar)'}
         </Button>
       </div>
     </div>

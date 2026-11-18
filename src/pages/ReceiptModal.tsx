@@ -64,7 +64,53 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   };
 
   const handleSystemPrint = () => {
-    window.print();
+    const receipt = document.getElementById('printable-receipt');
+    if (!receipt) {
+      setPrintStatus('Struk belum siap untuk dicetak.');
+      return;
+    }
+
+    const printWindow = window.open('', '_blank', 'width=420,height=720');
+    if (!printWindow) {
+      setPrintStatus('Popup cetak diblokir browser. Izinkan popup lalu coba lagi.');
+      window.print();
+      return;
+    }
+
+    const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map((node) => node.outerHTML)
+      .join('');
+
+    printWindow.document.write(`<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Struk ${order.nomor_struk}</title>
+  ${styles}
+  <style>
+    @page { size: 80mm auto; margin: 0; }
+    html, body { width: 80mm; margin: 0; padding: 0; background: #fff; }
+    #printable-receipt, #printable-receipt * { visibility: visible !important; }
+    #printable-receipt {
+      position: static !important;
+      display: block !important;
+      width: 80mm !important;
+      min-height: auto !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 10px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      color: #111 !important;
+    }
+  </style>
+</head>
+<body>${receipt.outerHTML}<script>window.onload = function () { setTimeout(function () { window.focus(); window.print(); }, 200); };</script></body>
+</html>`);
+    printWindow.document.close();
+    setPrintStatus('Membuka dialog cetak browser...');
   };
 
   const handleShare = async () => {

@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { OrderNotificationProvider } from './context/OrderNotificationContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { Login } from './pages/Login';
+import { Landing } from './pages/Landing';
 import { Kasir } from './pages/Kasir';
 import { Orders } from './pages/Orders';
 import { Stok } from './pages/Stok';
@@ -48,13 +49,15 @@ const AppRoutes: React.FC = () => {
   }
 
   if (!user) {
-    return <Login />;
+    if (location.pathname === '/login') return <Login />;
+    return <Landing />;
   }
 
   return (
     <AppLayout>
       <Routes>
         <Route path="/" element={<Kasir />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/stok" element={<Stok />} />
         <Route path="/qr-meja" element={<QrMeja />} />

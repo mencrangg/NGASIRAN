@@ -197,6 +197,14 @@ export const ChecklistOperasional: React.FC = () => {
     }
   };
 
+  const handleDeleteCategory = async (id: string, nama: string) => {
+    if (!confirm(`Hapus kategori "${nama}"? Kategori yang masih memiliki tugas tidak dapat dihapus.`)) return;
+    const res = await apiRequest('delete_checklist_kategori', { id });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus kategori.');
+    if (activeCatId === id) setActiveCatId('all');
+    fetchChecklist();
+  };
+
   // Delete task definition
   const handleDeleteTask = async (taskId: string) => {
     if (!confirm('Hapus butir tugas checklist ini?')) return;
@@ -569,6 +577,7 @@ export const ChecklistOperasional: React.FC = () => {
         maxWidth="sm"
       >
         <form onSubmit={handleSaveCategory} className="space-y-4">
+          <div className="space-y-1 max-h-32 overflow-y-auto">{categories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#111111] rounded-[5px] bg-[#FFFDF5] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input
             label="Nama Kategori Checklist"
             placeholder="Contoh: Barista Opening, Dapur & Sanitasi, Closing Kasir"

@@ -209,6 +209,61 @@ function createOrderAction(session, payload) {
   }
 }
 
+function updateOrderAction(session, payload) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var order = payload && payload.order;
+    if (!order || !order.id || !Array.isArray(order.items) || !order.items.length) return { ok: false, error: "Data pesanan tidak valid." };
+    var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+    var ordersSheet = ss.getSheetByName("Orders");
+    var itemsSheet = ss.getSheetByName("OrderItems");
+    var menuSheet = ss.getSheetByName("Menu");
+    var bahanSheet = ss.getSheetByName("Bahan");
+    var compSheet = ss.getSheetByName("Komposisi");
+    var logSheet = ss.getSheetByName("StokLog");
+    var ordersData = ordersSheet.getDataRange().getValues();
+    var orderRow = -1, previousOrder = null;
+    for (var o = 1; o < ordersData.length; o++) if (ordersData[o][0] === order.id) { orderRow = o + 1; previousOrder = ordersData[o]; break; }
+    if (orderRow === -1) return { ok: false, error: "Pesanan tidak ditemukan." };
+    if (previousOrder[5] !== "belum_dibayar") return { ok: false, error: "Hanya pesanan belum dibayar yang dapat diubah." };
+
+    var oldItemsData = itemsSheet.getDataRange().getValues();
+    var oldMenuQty = {}, newMenuQty = {};
+    for (var i = 1; i < oldItemsData.length; i++) if (oldItemsData[i][1] === order.id) oldMenuQty[oldItemsData[i][2]] = (oldMenuQty[oldItemsData[i][2]] || 0) + Number(oldItemsData[i][5] || 0);
+    for (var n = 0; n < order.items.length; n++) newMenuQty[order.items[n].menu_id] = (newMenuQty[order.items[n].menu_id] || 0) + Number(order.items[n].qty || 0);
+
+    var compData = compSheet.getDataRange().getValues(), compsByMenu = {};
+    for (var c = 1; c < compData.length; c++) { var menuId = compData[c][1]; if (!compsByMenu[menuId]) compsByMenu[menuId] = []; compsByMenu[menuId].push({ bahan_id: compData[c][2], jumlah: Number(compData[c][3]) || 0 }); }
+    var allMenuIds = {};
+    for (var oldId in oldMenuQty) allMenuIds[oldId] = true;
+    for (var newId in newMenuQty) allMenuIds[newId] = true;
+    var bahanDelta = {}, menuDelta = {};
+    for (var id in allMenuIds) {
+      var delta = (newMenuQty[id] || 0) - (oldMenuQty[id] || 0);
+      if (!delta) continue;
+      menuDelta[id] = delta;
+      var recipe = compsByMenu[id] || [];
+      for (var r = 0; r < recipe.length; r++) bahanDelta[recipe[r].bahan_id] = (bahanDelta[recipe[r].bahan_id] || 0) - (recipe[r].jumlah * delta);
+    }
+
+    var bahanData = bahanSheet.getDataRange().getValues();
+    for (var b = 1; b < bahanData.length; b++) if (bahanDelta[bahanData[b][0]]) {
+      var stockAfter = (Number(bahanData[b][4]) || 0) + bahanDelta[bahanData[b][0]];
+      bahanSheet.getRange(b + 1, 5).setValue(stockAfter);
+      logSheet.appendRow(["log-" + Utilities.getUuid().substring(0, 8), bahanData[b][0], bahanDelta[bahanData[b][0]], stockAfter, "keluar_order", "Perubahan pesanan #" + previousOrder[1], new Date().toISOString(), session.user ? session.user.name : "Kasir"]);
+    }
+    var menuData = menuSheet.getDataRange().getValues();
+    for (var m = 1; m < menuData.length; m++) if (menuDelta[menuData[m][0]]) menuSheet.getRange(m + 1, 8).setValue((Number(menuData[m][7]) || 0) - menuDelta[menuData[m][0]]);
+
+    for (var d = oldItemsData.length - 1; d >= 1; d--) if (oldItemsData[d][1] === order.id) itemsSheet.deleteRow(d + 1);
+    for (var a = 0; a < order.items.length; a++) { var item = order.items[a]; itemsSheet.appendRow([item.id || "item-" + Utilities.getUuid().substring(0, 8), order.id, item.menu_id, item.menu_nama, item.harga, item.qty, item.subtotal, item.catatan || ""]); }
+    ordersSheet.getRange(orderRow, 3, 1, 8).setValues([[order.tipe, order.nomor_meja || "", order.nama_pelanggan || "", "belum_dibayar", order.subtotal, order.pajak_nominal || 0, order.diskon_nominal || 0, order.total]]);
+    clearCached(tenantCacheKey("menu", session));
+    return { ok: true, data: { order: { id: order.id, nomor_struk: previousOrder[1], tipe: order.tipe, nomor_meja: order.nomor_meja || "", nama_pelanggan: order.nama_pelanggan || "", status: "belum_dibayar", items: order.items, subtotal: order.subtotal, pajak_nominal: order.pajak_nominal || 0, diskon_nominal: order.diskon_nominal || 0, total: order.total, waktu_pesan: previousOrder[10], kasir_nama: previousOrder[11], sumber: previousOrder[12] } } };
+  } finally { lock.releaseLock(); }
+}
+
 function payOrderAction(session, payload) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);

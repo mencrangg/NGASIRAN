@@ -289,6 +289,20 @@ export const Stok: React.FC = () => {
     } catch (err) { console.error(err); }
   };
 
+  const handleDeleteBahanCategory = async (id: string, nama: string) => {
+    if (!confirm(`Hapus kategori "${nama}"? Kategori yang masih dipakai bahan tidak dapat dihapus.`)) return;
+    const res = await apiRequest('delete_kategori_bahan', { id });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus kategori.');
+    fetchData();
+  };
+
+  const handleDeleteSatuan = async (nama: string) => {
+    if (!confirm(`Hapus satuan "${nama}"? Satuan yang masih dipakai bahan atau resep tidak dapat dihapus.`)) return;
+    const res = await apiRequest('delete_satuan_bahan', { nama });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus satuan.');
+    fetchData();
+  };
+
   const handleSaveNewSatuan = async () => {
     const nama = newSatuanName.trim().toLowerCase();
     if (!nama) return;
@@ -956,6 +970,7 @@ export const Stok: React.FC = () => {
         maxWidth="sm"
       >
         <div className="flex flex-col gap-3">
+          <div className="space-y-1 max-h-32 overflow-y-auto">{kategoriBahanList.map(category => <div key={category.id} className="flex justify-between items-center border border-[#111111] rounded-[5px] px-2 py-1.5 bg-[#FFFDF5]"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteBahanCategory(category.id, category.nama)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input
             label="Nama Kategori Baru"
             required
@@ -987,6 +1002,7 @@ export const Stok: React.FC = () => {
       {/* MODAL: Tambah Satuan Bahan */}
       <Modal isOpen={isSatuanModalOpen} onClose={() => setIsSatuanModalOpen(false)} title="Tambah Satuan Bahan" maxWidth="sm">
         <div className="flex flex-col gap-3">
+          <div className="space-y-1 max-h-32 overflow-y-auto">{satuanList.map(satuan => <div key={satuan} className="flex justify-between items-center border border-[#111111] rounded-[5px] px-2 py-1.5 bg-[#FFFDF5]"><span className="text-xs font-bold">{satuan}</span><button type="button" onClick={() => handleDeleteSatuan(satuan)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input label="Nama Satuan Baru" required value={newSatuanName} onChange={(e) => setNewSatuanName(e.target.value)} placeholder="Contoh: botol, kilogram, bungkus" />
           <p className="text-[10px] text-neutral-500">Gunakan bentuk tunggal, misalnya <b>botol</b>, <b>kg</b>, atau <b>pack</b>.</p>
           <div className="flex gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setIsSatuanModalOpen(false)} className="flex-1">Batal</Button><Button type="button" variant="primary" onClick={handleSaveNewSatuan} className="flex-1 font-black">Simpan Satuan</Button></div>
