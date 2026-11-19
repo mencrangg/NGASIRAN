@@ -43,6 +43,8 @@ function getMenuAction(session) {
     });
   }
 
+  categories.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); });
+  menu.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); });
   var data = { categories: categories, menu: menu };
   putCachedJson(cacheKey, data, 120);
   return { ok: true, data: data };

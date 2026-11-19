@@ -38,8 +38,8 @@ export const MenuManagement: React.FC = () => {
     try {
       const res = await apiRequest('get_menu');
       if (res.ok && res.data) {
-        setCategories(res.data.categories || []);
-        setMenuItems(res.data.menu || []);
+        setCategories([...(res.data.categories || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setMenuItems([...(res.data.menu || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
       }
     } catch (err) {
       console.error('Failed to load menu', err);
@@ -103,9 +103,14 @@ export const MenuManagement: React.FC = () => {
       };
 
       const res = await apiRequest('save_menu_item', { item: itemToSave });
-      if (res.ok) {
+      if (res.ok && res.data?.item) {
+        const saved = {
+          ...itemToSave,
+          ...res.data.item,
+          kategori_nama: categories.find((category) => category.id === itemToSave.kategori_id)?.nama || '',
+        } as MenuItem;
+        setMenuItems((items) => [...items.filter((item) => item.id !== saved.id), saved].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
         setIsModalOpen(false);
-        fetchMenu();
       } else {
         setErrorMsg(res.error || 'Gagal menyimpan menu');
       }

@@ -40,10 +40,12 @@ export function toggleForceMockMode(enable: boolean) {
   if (typeof window === 'undefined') return;
   if (enable) {
     localStorage.setItem('ngasiran_force_mock', 'true');
-    localStorage.setItem('ngasiran_auth_token', 'mock-token-user-01');
+    localStorage.removeItem('ngasiran_auth_token');
+    localStorage.removeItem('ngasiran_mock_authenticated');
   } else {
     localStorage.removeItem('ngasiran_force_mock');
     localStorage.removeItem('ngasiran_auth_token');
+    localStorage.removeItem('ngasiran_mock_authenticated');
   }
   const url = new URL(window.location.href);
   url.searchParams.delete('demo');

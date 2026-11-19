@@ -459,10 +459,15 @@ function getChecklistDataAction(session, payload) {
 /**
  * Action: toggle_checklist_task
  */
+function checklistTodayKey() {
+  return Utilities.formatDate(new Date(), "Asia/Jakarta", "yyyy-MM-dd");
+}
+
 function toggleChecklistTaskAction(session, payload) {
   var taskId = payload && payload.tugas_id;
-  var tanggal = (payload && payload.tanggal) || new Date().toISOString().split("T")[0];
+  var tanggal = (payload && payload.tanggal) || checklistTodayKey();
   if (!taskId) return { ok: false, error: "ID tugas tidak valid." };
+  if (tanggal !== checklistTodayKey()) return { ok: false, error: "Checklist hanya dapat diubah pada hari ini." };
 
   var ss = getTenantSpreadsheet(session);
   var logSheet = ss.getSheetByName("ChecklistLog") || ss.getSheetByName("ChecklistLogs");
@@ -499,6 +504,21 @@ function toggleChecklistTaskAction(session, payload) {
 /**
  * Action: save_shift
  */
+function resetChecklistTodayAction(session, payload) {
+  if (session.user.role !== "owner" && session.user.role !== "admin") return { ok: false, error: "Akses ditolak." };
+  var tanggal = (payload && payload.tanggal) || checklistTodayKey();
+  if (tanggal !== checklistTodayKey()) return { ok: false, error: "Hanya checklist hari ini yang dapat direset." };
+  var ss = getTenantSpreadsheet(session);
+  var logSheet = ss.getSheetByName("ChecklistLog") || ss.getSheetByName("ChecklistLogs");
+  if (!logSheet || logSheet.getLastRow() <= 1) return { ok: true, data: { tanggal: tanggal } };
+  var data = logSheet.getDataRange().getValues();
+  var kept = [data[0]];
+  for (var r = 1; r < data.length; r++) if (String(data[r][2]) !== tanggal) kept.push(data[r]);
+  logSheet.clearContents();
+  logSheet.getRange(1, 1, kept.length, kept[0].length).setValues(kept);
+  return { ok: true, data: { tanggal: tanggal } };
+}
+
 function saveShiftAction(session, payload) {
   var shift = payload && payload.shift;
   if (!shift || !shift.nama || !shift.jam_mulai || !shift.jam_selesai) {

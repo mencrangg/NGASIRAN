@@ -37,6 +37,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     async function initAuth() {
       const savedToken = localStorage.getItem('ngasiran_auth_token');
+      // A session is valid only after an explicit login. Earlier builds auto-created mock tokens.
+      if (IS_MOCK_MODE && !localStorage.getItem('ngasiran_mock_authenticated')) {
+        localStorage.removeItem('ngasiran_auth_token');
+        setToken(null);
+        setIsLoading(false);
+        return;
+      }
       if (savedToken) {
         const res = await apiRequest('auth_verify_session', {}, savedToken);
         if (res.ok && res.data?.user) {
@@ -44,40 +51,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setTenant(res.data.tenant);
           setToken(savedToken);
         } else {
-          // If session expired or invalid in real API, clear
-          if (!IS_MOCK_MODE) {
-            localStorage.removeItem('ngasiran_auth_token');
-            setToken(null);
-          } else {
-            // Auto-login to demo user 1 in mock mode if token fails
-            setUser(DEMO_USERS[0]);
-            setTenant({
-              id: 'tenant-demo-01',
-              code: 'NGASIR-KOP1',
-              name: 'Kopi Muwanis',
-              owner_email: 'owner@ngasiran.id',
-              spreadsheet_id: 'sheet-demo',
-              created_at: new Date().toISOString(),
-            });
-            setToken('mock-token-user-01');
-            localStorage.setItem('ngasiran_auth_token', 'mock-token-user-01');
-          }
+          localStorage.removeItem('ngasiran_auth_token');
+          setToken(null);
         }
-      } else if (IS_MOCK_MODE) {
-        // In mock mode, pre-seed with default staff/owner for seamless instant experience
-        const defaultUser = DEMO_USERS[0];
-        setUser(defaultUser);
-        setTenant({
-          id: 'tenant-demo-01',
-          code: 'NGASIR-KOP1',
-          name: 'Kopi Muwanis',
-          owner_email: 'owner@ngasiran.id',
-          spreadsheet_id: 'sheet-demo',
-          created_at: new Date().toISOString(),
-        });
-        const mockTok = `mock-token-${defaultUser.id}`;
-        setToken(mockTok);
-        localStorage.setItem('ngasiran_auth_token', mockTok);
       }
       setIsLoading(false);
     }
@@ -94,6 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTenant(res.data.tenant);
       setToken(res.data.token);
       localStorage.setItem('ngasiran_auth_token', res.data.token);
+      if (IS_MOCK_MODE) localStorage.setItem('ngasiran_mock_authenticated', 'true');
       return { success: true };
     }
     return { success: false, error: res.error || 'Login gagal' };
@@ -109,6 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setTenant(res.data.tenant);
       setToken(res.data.token);
       localStorage.setItem('ngasiran_auth_token', res.data.token);
+      if (IS_MOCK_MODE) localStorage.setItem('ngasiran_mock_authenticated', 'true');
       return { success: true };
     }
     return { success: false, error: res.error || 'Registrasi gagal' };
@@ -119,6 +97,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setTenant(null);
     setToken(null);
     localStorage.removeItem('ngasiran_auth_token');
+    localStorage.removeItem('ngasiran_mock_authenticated');
   };
 
   const switchDemoUser = async (role: UserRole) => {

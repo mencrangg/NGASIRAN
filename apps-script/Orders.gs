@@ -260,6 +260,7 @@ function updateOrderAction(session, payload) {
     for (var a = 0; a < order.items.length; a++) { var item = order.items[a]; itemsSheet.appendRow([item.id || "item-" + Utilities.getUuid().substring(0, 8), order.id, item.menu_id, item.menu_nama, item.harga, item.qty, item.subtotal, item.catatan || ""]); }
     ordersSheet.getRange(orderRow, 3, 1, 8).setValues([[order.tipe, order.nomor_meja || "", order.nama_pelanggan || "", "belum_dibayar", order.subtotal, order.pajak_nominal || 0, order.diskon_nominal || 0, order.total]]);
     clearCached(tenantCacheKey("menu", session));
+    clearCached(tenantCacheKey("stok-master", session));
     return { ok: true, data: { order: { id: order.id, nomor_struk: previousOrder[1], tipe: order.tipe, nomor_meja: order.nomor_meja || "", nama_pelanggan: order.nama_pelanggan || "", status: "belum_dibayar", items: order.items, subtotal: order.subtotal, pajak_nominal: order.pajak_nominal || 0, diskon_nominal: order.diskon_nominal || 0, total: order.total, waktu_pesan: previousOrder[10], kasir_nama: previousOrder[11], sumber: previousOrder[12] } } };
   } finally { lock.releaseLock(); }
 }

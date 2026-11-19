@@ -159,6 +159,8 @@ function doPost(e) {
         return jsonResponse(deleteChecklistTaskAction(session, payload));
       case "toggle_checklist_task":
         return jsonResponse(toggleChecklistTaskAction(session, payload));
+      case "reset_checklist_today":
+        return jsonResponse(resetChecklistTodayAction(session, payload));
 
       // Phase 5: Secure Server-Side AI Chatbot Endpoint
       case "chat":

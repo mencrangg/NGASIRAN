@@ -11,74 +11,72 @@ function ensureStockHeaders(sheet, headers) {
 }
 
 function getStokBahanAction(session, payload) {
-  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
-  var bahanSheet = ss.getSheetByName("Bahan");
-  var katSheet = ss.getSheetByName("KategoriBahan");
-  var satuanSheet = ss.getSheetByName("SatuanBahan") || ss.insertSheet("SatuanBahan");
-  var logSheet = ss.getSheetByName("StokLog");
-  var compSheet = ss.getSheetByName("Komposisi");
-  ensureStockHeaders(satuanSheet, ["nama"]);
-  ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
-  ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
+  payload = payload || {};
+  var cacheKey = tenantCacheKey("stok-master", session);
+  var master = getCachedJson(cacheKey);
+  var ss, logSheet;
 
-  var katData = katSheet.getDataRange().getValues();
-  var katMap = {};
-  var categories = [];
-  for (var k = 1; k < katData.length; k++) {
-    var c = { id: katData[k][0], nama: katData[k][1] };
-    categories.push(c);
-    katMap[c.id] = c.nama;
-  }
+  if (!master) {
+    ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+    var bahanSheet = ss.getSheetByName("Bahan");
+    var katSheet = ss.getSheetByName("KategoriBahan");
+    var satuanSheet = ss.getSheetByName("SatuanBahan") || ss.insertSheet("SatuanBahan");
+    logSheet = ss.getSheetByName("StokLog");
+    var compSheet = ss.getSheetByName("Komposisi");
+    ensureStockHeaders(satuanSheet, ["nama"]);
+    ensureStockHeaders(bahanSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum", "harga_beli", "isi_kemasan", "harga_rata_rata"]);
+    ensureStockHeaders(logSheet, ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]);
 
-  var satuan = ["gram", "ml", "pcs", "lembar", "porsi", "shot"];
-  if (satuanSheet.getLastRow() > 1) {
-    var savedSatuan = satuanSheet.getRange(2, 1, satuanSheet.getLastRow() - 1, 1).getValues();
-    for (var s = 0; s < savedSatuan.length; s++) {
-      var value = String(savedSatuan[s][0] || "").trim();
-      if (value && satuan.indexOf(value) === -1) satuan.push(value);
+    var katData = katSheet.getDataRange().getValues();
+    var katMap = {}, categories = [];
+    for (var k = 1; k < katData.length; k++) {
+      var c = { id: katData[k][0], nama: katData[k][1] };
+      categories.push(c);
+      katMap[c.id] = c.nama;
     }
+
+    var satuan = ["gram", "ml", "pcs", "lembar", "porsi", "shot"];
+    if (satuanSheet.getLastRow() > 1) {
+      var savedSatuan = satuanSheet.getRange(2, 1, satuanSheet.getLastRow() - 1, 1).getValues();
+      for (var s = 0; s < savedSatuan.length; s++) {
+        var value = String(savedSatuan[s][0] || "").trim();
+        if (value && satuan.indexOf(value) === -1) satuan.push(value);
+      }
+    }
+
+    var bahanData = bahanSheet.getDataRange().getValues(), bahan = [];
+    for (var b = 1; b < bahanData.length; b++) {
+      var bCatId = bahanData[b][1];
+      bahan.push({ id: bahanData[b][0], kategori_id: bCatId, kategori_nama: katMap[bCatId] || "", nama: bahanData[b][2], satuan: bahanData[b][3], stok_saat_ini: Number(bahanData[b][4]) || 0, batas_minimum: Number(bahanData[b][5]) || 0, harga_beli: Number(bahanData[b][6]) || 0, isi_kemasan: Number(bahanData[b][7]) || 0, harga_rata_rata: Number(bahanData[b][8]) || 0 });
+    }
+
+    var compData = compSheet.getDataRange().getValues(), komposisi = [];
+    for (var cp = 1; cp < compData.length; cp++) komposisi.push({ id: compData[cp][0], menu_id: compData[cp][1], bahan_id: compData[cp][2], jumlah: Number(compData[cp][3]) || 0, satuan: compData[cp][4] });
+    categories.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); });
+    satuan.sort(function(a, b) { return String(a).localeCompare(String(b), 'id'); });
+    bahan.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); });
+    master = { bahan: bahan, categories: categories, satuan: satuan, komposisi: komposisi };
+    putCachedJson(cacheKey, master, 120);
   }
 
-  var bahanData = bahanSheet.getDataRange().getValues();
-  var bahan = [];
-  for (var b = 1; b < bahanData.length; b++) {
-    var bCatId = bahanData[b][1];
-    bahan.push({
-      id: bahanData[b][0],
-      kategori_id: bCatId,
-      kategori_nama: katMap[bCatId] || "",
-      nama: bahanData[b][2],
-      satuan: bahanData[b][3],
-      stok_saat_ini: Number(bahanData[b][4]) || 0,
-      batas_minimum: Number(bahanData[b][5]) || 0,
-      harga_beli: Number(bahanData[b][6]) || 0,
-      isi_kemasan: Number(bahanData[b][7]) || 0,
-      harga_rata_rata: Number(bahanData[b][8]) || 0
-    });
+  if (!logSheet) {
+    ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+    logSheet = ss.getSheetByName("StokLog");
   }
 
-  var compData = compSheet.getDataRange().getValues();
-  var komposisi = [];
-  for (var cp = 1; cp < compData.length; cp++) {
-    komposisi.push({
-      id: compData[cp][0],
-      menu_id: compData[cp][1],
-      bahan_id: compData[cp][2],
-      jumlah: Number(compData[cp][3]) || 0,
-      satuan: compData[cp][4]
-    });
-  }
-
-  var requestedLimit = Number(payload && payload.log_limit) || 50;
+  var requestedLimit = Number(payload.log_limit) || 50;
   var logLimit = Math.max(1, Math.min(requestedLimit, 200));
   var logBefore = payload && payload.log_before ? new Date(payload.log_before).getTime() : 0;
   var logFrom = payload && payload.log_from ? String(payload.log_from) : "";
   var logTo = payload && payload.log_to ? String(payload.log_to) : "";
-  var logData = logSheet.getDataRange().getValues();
+  // A stock screen only needs recent history; avoid reading an ever-growing log sheet.
+  var logRowCount = Math.max(0, logSheet.getLastRow() - 1);
+  var logReadCount = Math.min(logRowCount, Math.max(logLimit * 4, 200));
+  var logData = logReadCount ? logSheet.getRange(logSheet.getLastRow() - logReadCount + 1, 1, logReadCount, 13).getValues() : [];
   var logs = [];
 
   // Read newest first and stop at the requested page size.
-  for (var l = logData.length - 1; l >= 1 && logs.length < logLimit; l--) {
+  for (var l = logData.length - 1; l >= 0 && logs.length < logLimit; l--) {
     var waktu = logData[l][6];
     var waktuMs = new Date(waktu).getTime();
     var dateKey = Utilities.formatDate(new Date(waktu), "Asia/Jakarta", "yyyy-MM-dd");
@@ -105,10 +103,10 @@ function getStokBahanAction(session, payload) {
   return {
     ok: true,
     data: {
-      bahan: bahan,
-      categories: categories,
-      satuan: satuan,
-      komposisi: komposisi,
+      bahan: master.bahan,
+      categories: master.categories,
+      satuan: master.satuan,
+      komposisi: master.komposisi,
       logs: logs,
       next_log_before: logs.length === logLimit ? logs[logs.length - 1].waktu : ""
     }
@@ -161,6 +159,7 @@ function saveBahanAction(session, payload) {
   }
 
   b.id = id;
+  clearCached(tenantCacheKey("stok-master", session));
   return { ok: true, data: { bahan: b } };
 }
 
@@ -177,6 +176,7 @@ function deleteBahanAction(session, payload) {
   for (var i = 1; i < bahanData.length; i++) {
     if (bahanData[i][0] === id) {
       bahanSheet.deleteRow(i + 1);
+      clearCached(tenantCacheKey("stok-master", session));
       return { ok: true, data: { id: id } };
     }
   }
@@ -241,6 +241,7 @@ function adjustStokBahanAction(session, payload) {
       session.user.name, "", "", 0, Number(bahanData[targetRow - 1][8]) || 0, ""
     ]);
 
+    clearCached(tenantCacheKey("stok-master", session));
     return {
       ok: true,
       data: {
@@ -268,6 +269,7 @@ function saveSatuanBahanAction(session, payload) {
     if (String(values[i][0]).trim().toLowerCase() === nama) return { ok: true, data: { satuan: nama } };
   }
   sheet.appendRow([nama]);
+  clearCached(tenantCacheKey("stok-master", session));
   return { ok: true, data: { satuan: nama } };
 }
 
@@ -321,8 +323,10 @@ function saveNotaPembelianAction(session, payload) {
     var stokBaru = stokLama + totalJumlah;
     var hargaRataBaru = ((Math.max(stokLama, 0) * hargaRataLama) + totalHarga) / (Math.max(stokLama, 0) + totalJumlah);
 
-    bahanSheet.getRange(row + 1, 5).setValue(stokBaru);
-    bahanSheet.getRange(row + 1, 7, 1, 3).setValues([[totalHarga, totalJumlah, hargaRataBaru]]);
+    bahanData[row][4] = stokBaru;
+    bahanData[row][6] = totalHarga;
+    bahanData[row][7] = totalJumlah;
+    bahanData[row][8] = hargaRataBaru;
     logRows.push([
       "log-" + Utilities.getUuid().substring(0, 8), bahanId, totalJumlah, stokBaru, "masuk",
       nota.catatan || "Pembelian bahan", now, session.user.name || "Petugas", nomorNota, supplier,
@@ -331,7 +335,9 @@ function saveNotaPembelianAction(session, payload) {
     saved.push({ bahan_id: bahanId, stok_akhir: stokBaru, harga_rata_rata: hargaRataBaru });
   }
 
+  if (saved.length) bahanSheet.getRange(2, 1, bahanData.length - 1, 9).setValues(bahanData.slice(1));
   if (logRows.length) logSheet.getRange(logSheet.getLastRow() + 1, 1, logRows.length, logRows[0].length).setValues(logRows);
+  clearCached(tenantCacheKey("stok-master", session));
   return { ok: true, data: { nomor_nota: nomorNota, items: saved } };
 }
 
@@ -363,18 +369,16 @@ function saveKomposisiAction(session, payload) {
     }
 
     // Append new rows
-    for (var j = 0; j < items.length; j++) {
-      var item = items[j];
-      var compId = "c-" + menuId + "-" + j;
-      compSheet.appendRow([
-        compId,
-        menuId,
-        item.bahan_id,
-        Number(item.jumlah) || 0,
-        item.satuan || "pcs"
-      ]);
+    if (items.length) {
+      var newRows = [];
+      for (var j = 0; j < items.length; j++) {
+        var item = items[j];
+        newRows.push(["c-" + menuId + "-" + j, menuId, item.bahan_id, Number(item.jumlah) || 0, item.satuan || "pcs"]);
+      }
+      compSheet.getRange(compSheet.getLastRow() + 1, 1, newRows.length, 5).setValues(newRows);
     }
 
+    clearCached(tenantCacheKey("stok-master", session));
     return { ok: true, data: { menu_id: menuId, items: items } };
   } finally {
     lock.releaseLock();
@@ -396,6 +400,7 @@ function deleteKategoriBahanAction(session, payload) {
   var rows = sheet.getDataRange().getValues();
   for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) {
     sheet.deleteRow(r + 1);
+    clearCached(tenantCacheKey("stok-master", session));
     return { ok: true, data: { id: id } };
   }
   return { ok: false, error: "Kategori tidak ditemukan." };
@@ -420,6 +425,7 @@ function deleteSatuanBahanAction(session, payload) {
   var rows = sheet.getDataRange().getValues();
   for (var r = 1; r < rows.length; r++) if (String(rows[r][0]).trim() === nama) {
     sheet.deleteRow(r + 1);
+    clearCached(tenantCacheKey("stok-master", session));
     return { ok: true, data: { nama: nama } };
   }
   return { ok: false, error: "Satuan tidak ditemukan." };
@@ -444,6 +450,7 @@ function saveKategoriBahanAction(session, payload) {
 
   var id = "kb-" + Utilities.getUuid().substring(0, 8);
   katSheet.appendRow([id, nama]);
+  clearCached(tenantCacheKey("stok-master", session));
 
   return { ok: true, data: { category: { id: id, nama: nama } } };
 }

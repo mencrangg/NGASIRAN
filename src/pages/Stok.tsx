@@ -95,15 +95,15 @@ export const Stok: React.FC = () => {
       ]);
 
       if (stokRes.ok && stokRes.data) {
-        setBahanList(stokRes.data.bahan || []);
-        setKategoriBahanList(stokRes.data.categories || []);
-        setSatuanList(stokRes.data.satuan || ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
+        setBahanList([...(stokRes.data.bahan || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setKategoriBahanList([...(stokRes.data.categories || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setSatuanList([...(stokRes.data.satuan || ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot'])].sort((a, b) => a.localeCompare(b, 'id')));
         setKomposisiList(stokRes.data.komposisi || []);
         setStokLogs(stokRes.data.logs || []);
       }
 
       if (menuRes.ok && menuRes.data?.menu) {
-        setMenuList(menuRes.data.menu || []);
+        setMenuList([...(menuRes.data.menu || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
       }
     } catch (err) {
       console.error('Failed to load stock data', err);
@@ -158,8 +158,9 @@ export const Stok: React.FC = () => {
     try {
       const res = await apiRequest('save_bahan', { bahan: editingBahan });
       if (res.ok) {
+        const saved = { ...editingBahan, ...res.data?.bahan } as Bahan;
+        setBahanList((items) => [...items.filter((item) => item.id !== saved.id), saved].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
         setIsBahanModalOpen(false);
-        fetchData();
       } else {
         alert(res.error || 'Gagal menyimpan bahan');
       }
@@ -196,7 +197,12 @@ export const Stok: React.FC = () => {
     try {
       const res = await apiRequest('save_nota_pembelian', { nota: { supplier: purchaseSupplier.trim(), nomor_nota: purchaseNoteNumber.trim(), tanggal: new Date(`${purchaseDate}T00:00:00`).toISOString(), catatan: purchaseNote.trim(), items } });
       if (!res.ok) throw new Error(res.error || 'Gagal menyimpan nota pembelian.');
-      setIsPurchaseModalOpen(false); fetchData();
+      const savedItems = new Map((res.data?.items || []).map((item: { bahan_id: string; stok_akhir: number; harga_rata_rata: number }) => [item.bahan_id, item]));
+      setBahanList((items) => items.map((item) => {
+        const saved = savedItems.get(item.id);
+        return saved ? { ...item, stok_saat_ini: saved.stok_akhir, harga_rata_rata: saved.harga_rata_rata } : item;
+      }));
+      setIsPurchaseModalOpen(false);
     } catch (err: any) { alert(err.message || 'Gagal menyimpan nota pembelian.'); }
     finally { setIsSubmitting(false); }
   };
@@ -219,8 +225,10 @@ export const Stok: React.FC = () => {
         keterangan: adjustNote.trim() || 'Penambahan stok manual',
         petugas_nama: user?.name || 'Petugas',
       });
-      if (res.ok) { setIsAdjustModalOpen(false); fetchData(); }
-      else setAdjustError(res.error || 'Gagal menyimpan mutasi');
+      if (res.ok) {
+        setBahanList((items) => items.map((item) => item.id === adjustTargetBahan?.id ? { ...item, stok_saat_ini: res.data?.stok_akhir ?? item.stok_saat_ini } : item));
+        setIsAdjustModalOpen(false);
+      } else setAdjustError(res.error || 'Gagal menyimpan mutasi');
     } catch (err: any) { setAdjustError(err.message || 'Error simpan mutasi'); }
     finally { setIsSubmitting(false); }
   };
@@ -263,8 +271,15 @@ export const Stok: React.FC = () => {
       });
 
       if (res.ok) {
+        const saved = res.data?.items || validItems;
+        setKomposisiList((items) => [
+          ...items.filter((item) => item.menu_id !== selectedMenuForRecipe.id),
+          ...saved.map((item: { bahan_id: string; jumlah: number; satuan: string }, index: number) => {
+            const bahan = bahanList.find((candidate) => candidate.id === item.bahan_id);
+            return { id: `c-${selectedMenuForRecipe.id}-${index}`, menu_id: selectedMenuForRecipe.id, bahan_id: item.bahan_id, bahan_nama: bahan?.nama || '', jumlah: item.jumlah, satuan: item.satuan };
+          }),
+        ]);
         setIsKomposisiModalOpen(false);
-        fetchData();
       } else {
         alert(res.error || 'Gagal menyimpan resep komposisi');
       }
@@ -673,7 +688,10 @@ export const Stok: React.FC = () => {
         const filteredLogs = stokLogs.filter((log) => {
           const logKey = jakartaDateKey(log.waktu);
           const periodOk = logDate ? logKey === logDate : logPeriod === 'all' || (logPeriod === 'today' && logKey === todayKey) || (logPeriod === 'week' && logKey >= mondayKey) || (logPeriod === 'month' && logKey >= monthKey);
-          return periodOk;
+          const bahanName = log.bahan_nama || bahanList.find((bahan) => bahan.id === log.bahan_id)?.nama || '';
+          const needle = searchQuery.trim().toLowerCase();
+          const matchesSearch = !needle || bahanName.toLowerCase().includes(needle);
+          return periodOk && matchesSearch;
         });
         const logsMasuk = filteredLogs.filter(log => log.perubahan > 0);
         const logsKeluar = filteredLogs.filter(log => log.perubahan < 0);

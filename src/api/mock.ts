@@ -1216,8 +1216,8 @@ export async function handleMockAction(
       return {
         ok: true,
         data: {
-          categories: db.getCategories(),
-          menu: computedMenu,
+          categories: db.getCategories().sort((a, b) => a.nama.localeCompare(b.nama, 'id')),
+          menu: computedMenu.sort((a, b) => a.nama.localeCompare(b.nama, 'id')),
         },
       };
     }
@@ -1290,9 +1290,9 @@ export async function handleMockAction(
       return {
         ok: true,
         data: {
-          bahan,
-          categories,
-          satuan,
+          bahan: bahan.sort((a, b) => a.nama.localeCompare(b.nama, 'id')),
+          categories: categories.sort((a, b) => a.nama.localeCompare(b.nama, 'id')),
+          satuan: satuan.sort((a, b) => a.localeCompare(b, 'id')),
           komposisi,
           logs: logs.sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()),
         },
@@ -1399,7 +1399,7 @@ export async function handleMockAction(
       }
       db.saveBahan(bahanList);
       db.saveStokLogs([...newLogs, ...logs]);
-      return { ok: true, data: { nomor_nota: nomorNota } };
+      return { ok: true, data: { nomor_nota: nomorNota, items: bahanList.filter((bahan) => nota.items.some((item: { bahan_id: string }) => item.bahan_id === bahan.id)).map((bahan) => ({ bahan_id: bahan.id, stok_akhir: bahan.stok_saat_ini, harga_rata_rata: bahan.harga_rata_rata || 0 })) } };
     }
 
     case 'delete_kategori_bahan': {
@@ -2335,7 +2335,9 @@ export async function handleMockAction(
 
     case 'toggle_checklist_task': {
       const { tugas_id, tanggal = new Date().toISOString().split('T')[0] } = payload || {};
+      const today = new Date().toISOString().split('T')[0];
       if (!tugas_id) return { ok: false, error: 'ID tugas tidak valid.' };
+      if (tanggal !== today) return { ok: false, error: 'Checklist hanya dapat diubah pada hari ini.' };
 
       const userId = token ? token.split('-')[2] : '';
       const user = db.getUsers().find((u) => u.id === userId) || db.getUsers()[0];
@@ -2432,6 +2434,7 @@ export async function handleMockAction(
 
     case 'reset_checklist_today': {
       const { tanggal = new Date().toISOString().split('T')[0] } = payload || {};
+      if (tanggal !== new Date().toISOString().split('T')[0]) return { ok: false, error: 'Hanya checklist hari ini yang dapat direset.' };
       const allLogs = db.getChecklistLogs();
       const filtered = allLogs.filter((l) => l.tanggal !== tanggal);
       db.saveChecklistLogs(filtered);

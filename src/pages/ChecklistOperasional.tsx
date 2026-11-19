@@ -39,6 +39,12 @@ import { Input } from '../components/common/Input';
 import { Chip } from '../components/common/Chip';
 import { CategoryScroll } from '../components/common/CategoryScroll';
 
+const jakartaDateKey = (value = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(value);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value || '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+};
+
 export const ChecklistOperasional: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -46,7 +52,7 @@ export const ChecklistOperasional: React.FC = () => {
   const [tasks, setTasks] = useState<ChecklistTugas[]>([]);
   const [logs, setLogs] = useState<ChecklistLog[]>([]);
   const [activeCatId, setActiveCatId] = useState<string>('all');
-  const [tanggal, setTanggal] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [tanggal, setTanggal] = useState<string>(() => jakartaDateKey());
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -63,6 +69,7 @@ export const ChecklistOperasional: React.FC = () => {
   const [isSubmittingCat, setIsSubmittingCat] = useState(false);
 
   const isOwnerOrAdmin = user?.role === 'owner' || user?.role === 'admin';
+  const isToday = tanggal === jakartaDateKey();
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -105,6 +112,7 @@ export const ChecklistOperasional: React.FC = () => {
 
   // Toggle task completion
   const handleToggleTask = async (taskId: string) => {
+    if (!isToday) return;
     try {
       const res: ApiResponse<{ log: ChecklistLog }> = await apiRequest(
         'toggle_checklist_task',
@@ -223,7 +231,7 @@ export const ChecklistOperasional: React.FC = () => {
 
   // Reset checklist for today
   const handleResetToday = async () => {
-    if (!confirm('Reset semua centang checklist untuk tanggal ini?')) return;
+    if (!isToday || !confirm('Reset semua centang checklist hari ini?')) return;
     try {
       const res = await apiRequest('reset_checklist_today', { tanggal });
       if (res.ok) {
@@ -342,14 +350,16 @@ export const ChecklistOperasional: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {!isToday && <span className="rounded-full border border-[#111111] bg-[#E5E7EB] px-2 py-1 text-[10px] font-black uppercase">Mode Lihat</span>}
             <input
               type="date"
               value={tanggal}
+              max={jakartaDateKey()}
               onChange={(e) => setTanggal(e.target.value)}
               className="bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] px-3 py-1.5 text-xs font-mono font-bold text-[#111111] shadow-[2px_2px_0_#111111]"
             />
-            {isOwnerOrAdmin && (
+            {isOwnerOrAdmin && isToday && (
               <Button
                 variant="secondary"
                 size="sm"
@@ -358,7 +368,7 @@ export const ChecklistOperasional: React.FC = () => {
                 leftIcon={<RotateCcw size={14} />}
                 className="text-xs font-bold"
               >
-                Reset
+                Reset Hari Ini
               </Button>
             )}
           </div>
@@ -450,11 +460,14 @@ export const ChecklistOperasional: React.FC = () => {
                   {/* Big Kinetic Checkbox Button */}
                   <button
                     type="button"
+                    disabled={!isToday}
                     onClick={() => handleToggleTask(task.id)}
-                    className={`w-7 h-7 rounded-[6px] border-[2px] border-[#111111] flex items-center justify-center shrink-0 mt-0.5 transition-all cursor-pointer ${
-                      isCompleted
-                        ? 'bg-[#A3E635] text-[#111111] shadow-[1.5px_1.5px_0_#111111] scale-105'
-                        : 'bg-white text-transparent hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                    aria-label={isToday ? `Tandai ${task.judul}` : 'Checklist tanggal lampau hanya dapat dilihat'}
+                    className={`w-7 h-7 rounded-[6px] border-[2px] border-[#111111] flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+                      !isToday ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
+                    } ${isCompleted
+                      ? 'bg-[#A3E635] text-[#111111] shadow-[1.5px_1.5px_0_#111111] scale-105'
+                      : 'bg-white text-transparent hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
                     }`}
                   >
                     <Check size={18} strokeWidth={3} className={isCompleted ? 'block' : 'hidden'} />

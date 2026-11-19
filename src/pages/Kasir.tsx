@@ -42,8 +42,8 @@ export const Kasir: React.FC = () => {
     try {
       const [menuRes, settingsRes] = await Promise.all([apiRequest('get_menu'), apiRequest('get_pengaturan')]);
       if (menuRes.ok && menuRes.data) {
-        setCategories(menuRes.data.categories || []);
-        setMenuItems(menuRes.data.menu || []);
+        setCategories([...(menuRes.data.categories || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setMenuItems([...(menuRes.data.menu || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
       }
       if (settingsRes.ok && settingsRes.data?.settings) setSettings(settingsRes.data.settings);
     } catch (error) {
