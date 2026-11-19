@@ -25,7 +25,7 @@ export const Lainnya: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex-1 max-w-4xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-4">
+    <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-4">
       {/* User Header Profile Card */}
       <div className="bg-white rounded-[8px] border-[2px] border-[#111111] p-4 shadow-[3px_3px_0_#111111] flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -77,7 +77,7 @@ export const Lainnya: React.FC = () => {
             <ChevronRight size={18} className="text-neutral-400" />
           </button>
 
-          <button
+          {canManageSettings && <button
             type="button"
             onClick={() => navigate('/settings')}
             className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
@@ -96,7 +96,7 @@ export const Lainnya: React.FC = () => {
               </div>
             </div>
             <ChevronRight size={18} className="text-neutral-400" />
-          </button>
+          </button>}
 
           <button
             type="button"

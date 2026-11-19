@@ -266,7 +266,7 @@ export const JadwalShift: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 max-w-6xl mx-auto w-full p-3 sm:p-6 space-y-5">
+    <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-5">
       {toast && <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2"><Check size={16} className="text-[#A3E635]" />{toast}</div>}
 
       {/* Header */}

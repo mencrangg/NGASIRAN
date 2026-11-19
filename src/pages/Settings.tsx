@@ -189,7 +189,7 @@ export const Settings: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 max-w-4xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
+    <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-5">
       {/* Page Title */}
       <div className="page-sticky-header flex items-center gap-3 bg-[#FFFDF5] py-2">
         <button

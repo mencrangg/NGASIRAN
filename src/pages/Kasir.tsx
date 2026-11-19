@@ -201,8 +201,8 @@ export const Kasir: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 lg:pb-6">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+    <div className="kasir-workspace flex-1 w-full max-w-[1800px] mx-auto p-3 sm:p-4 lg:px-8 lg:py-6 lg:pb-20">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
         <section className="min-w-0 space-y-4">
           {editingOrder && (
             <div className="flex items-center justify-between gap-3 bg-[#FFE600] border-[2px] border-[#111111] rounded-[8px] px-3.5 py-3 shadow-[3px_3px_0_#111111]">
@@ -260,7 +260,7 @@ export const Kasir: React.FC = () => {
           </div>
         </section>
 
-        <aside className="hidden lg:block h-[calc(100vh-6.5rem)] sticky top-20"><Docket {...docketProps} /></aside>
+        <aside className="kasir-docket-fixed hidden lg:block"><Docket {...docketProps} /></aside>
       </div>
 
       <div className="lg:hidden fixed bottom-16 left-0 right-0 z-30 px-3 pb-1">

@@ -80,7 +80,7 @@ export const Chatbot: React.FC = () => {
   // Settings Modal State: choice between Asisten AI (Groq via backend) and Asisten Lokal
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [aiMode, setAiMode] = useState<'groq' | 'local'>(() => {
-    return localStorage.getItem('ngasiran_ai_mode') === 'local' ? 'local' : 'groq';
+    return localStorage.getItem('ngasiran_ai_mode') === 'groq' ? 'groq' : 'local';
   });
   const [tempAiMode, setTempAiMode] = useState<'groq' | 'local'>(aiMode);
 
@@ -268,7 +268,7 @@ export const Chatbot: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 max-w-4xl mx-auto w-full h-[calc(100vh-60px)] flex flex-col p-2 sm:p-4 gap-3">
+    <div className="flex-1 w-full h-[calc(100vh-60px)] flex flex-col p-2 sm:p-4 lg:px-8 gap-3">
       {/* Top Header Card */}
       <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-3 sm:p-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -513,73 +513,8 @@ export const Chatbot: React.FC = () => {
         maxWidth="md"
       >
         <form onSubmit={handleSaveSettings} className="space-y-4">
-          <p className="text-xs text-neutral-600">
-            Pilih mesin yang digunakan untuk memproses percakapan dan pertanyaan operasional POS:
-          </p>
-
-          <div className="space-y-3">
-            {/* Opsi 1: Asisten AI (Groq) */}
-            <label
-              className={`p-3.5 rounded-[8px] border-[2px] border-[#111111] flex items-start gap-3 cursor-pointer transition-all ${
-                tempAiMode === 'groq'
-                  ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]'
-                  : 'bg-white hover:bg-neutral-50 shadow-[1px_1px_0_#111111]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="aiEngineChoice"
-                checked={tempAiMode === 'groq'}
-                onChange={() => setTempAiMode('groq')}
-                className="mt-0.5 accent-[#2563EB]"
-              />
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-display font-black text-xs uppercase tracking-tight text-[#111111]">
-                    Asisten AI (Groq)
-                  </span>
-                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-[#2563EB] text-white rounded">
-                    Rekomendasi
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-700 leading-relaxed">
-                  Memproses pertanyaan melalui server backend dengan integrasi model AI Groq dan tool calling otomatis (stok bahan, sisa porsi menu, rekap omzet, dan pesanan terbaru).
-                </p>
-                <p className="text-[11px] text-neutral-500 font-mono">
-                  🔒 Kunci API tersimpan aman di server Google Apps Script (tidak pernah masuk ke browser).
-                </p>
-              </div>
-            </label>
-
-            {/* Opsi 2: Asisten Lokal */}
-            <label
-              className={`p-3.5 rounded-[8px] border-[2px] border-[#111111] flex items-start gap-3 cursor-pointer transition-all ${
-                tempAiMode === 'local'
-                  ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]'
-                  : 'bg-white hover:bg-neutral-50 shadow-[1px_1px_0_#111111]'
-              }`}
-            >
-              <input
-                type="radio"
-                name="aiEngineChoice"
-                checked={tempAiMode === 'local'}
-                onChange={() => setTempAiMode('local')}
-                className="mt-0.5 accent-[#2563EB]"
-              />
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-display font-black text-xs uppercase tracking-tight text-[#111111]">
-                    Asisten Lokal
-                  </span>
-                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 bg-[#A3E635] text-[#111111] border border-[#111111] rounded">
-                    Offline Fallback
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-700 leading-relaxed">
-                  Berjalan 100% mandiri di dalam browser menggunakan analisis intent lokal. Cocok jika server belum memiliki kunci API atau perangkat sedang offline.
-                </p>
-              </div>
-            </label>
+          <div className="space-y-2">
+            {([['local', 'Asisten Lokal'], ['groq', 'Asisten AI (Groq)']] as const).map(([mode, label]) => <label key={mode} className={`flex items-center gap-3 rounded-[7px] border-[2px] border-[#111111] p-3 cursor-pointer transition-all ${tempAiMode === mode ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]' : 'bg-white hover:bg-neutral-50'}`}><input type="radio" name="aiEngineChoice" checked={tempAiMode === mode} onChange={() => setTempAiMode(mode)} className="accent-[#2563EB]" /><span className="font-display text-xs font-black uppercase tracking-tight">{label}</span></label>)}
           </div>
 
           <div className="pt-3 border-t border-neutral-200 flex items-center justify-end gap-2">

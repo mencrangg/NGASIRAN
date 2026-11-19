@@ -106,7 +106,7 @@ export const Orders: React.FC = () => {
   ];
 
   return (
-    <div className="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4">
+    <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 space-y-4">
       <header className="page-sticky-header rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>

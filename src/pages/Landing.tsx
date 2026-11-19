@@ -16,7 +16,7 @@ export const Landing: React.FC = () => {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_12%,rgba(255,230,0,0.48),transparent_26%),radial-gradient(circle_at_9%_75%,rgba(163,230,53,0.26),transparent_21%),radial-gradient(circle_at_91%_64%,rgba(37,99,235,0.15),transparent_24%)]" />
 
       <header className="fixed inset-x-0 top-0 z-50 border-b-[2.5px] border-[#111111] bg-[#FFFDF5]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[72px] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12">
           <Link to="/" className="flex items-center gap-3" aria-label="NGASIRAN beranda">
             <span className="grid h-11 w-11 place-items-center rounded-[8px] border-[3px] border-[#111111] bg-[#FFE600] shadow-[3px_3px_0_#111111] font-black text-[32px] leading-none [font-family:'Arial_Black',Arial,sans-serif]">N</span>
             <span><span className="block font-display text-lg font-black leading-none tracking-tight">NGASIRAN</span><span className="hidden pt-0.5 text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-600 sm:block">POS untuk usaha kuliner</span></span>
@@ -25,7 +25,7 @@ export const Landing: React.FC = () => {
         </div>
       </header>
 
-      <div className="relative mx-auto max-w-7xl px-4 pt-[72px] sm:px-6 lg:px-8">
+      <div className="relative w-full px-4 pt-[72px] sm:px-6 lg:px-8 xl:px-12">
         <section className="grid gap-10 pb-16 pt-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:pb-28 lg:pt-16">
           <div className="max-w-2xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border-[2px] border-[#111111] bg-white px-3 py-1.5 shadow-[2px_2px_0_#111111]"><Sparkles size={14} className="text-[#2563EB]" /><span className="font-display text-[11px] font-black uppercase tracking-wide">POS • Stok • Operasional</span></div>

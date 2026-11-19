@@ -263,7 +263,7 @@ export const ChecklistOperasional: React.FC = () => {
   }, [tasks, activeCatId]);
 
   return (
-    <div className="flex-1 max-w-5xl mx-auto w-full p-3 sm:p-6 space-y-6">
+    <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">

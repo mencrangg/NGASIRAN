@@ -27,7 +27,7 @@ import { ChecklistOperasional } from './pages/ChecklistOperasional';
 import { Chatbot } from './pages/Chatbot';
 
 const AppRoutes: React.FC = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, canManageSettings } = useAuth();
   const location = useLocation();
 
   // Public route: /order (QR customer table ordering does NOT require staff login)
@@ -62,7 +62,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/stok" element={<Stok />} />
         <Route path="/qr-meja" element={<QrMeja />} />
         <Route path="/menu" element={<MenuManagement />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={canManageSettings ? <Settings /> : <Navigate to="/lainnya" replace />} />
         <Route path="/rekap" element={<Rekap />} />
         <Route path="/staff" element={<StaffManagement />} />
         <Route path="/jadwal" element={<JadwalShift />} />

@@ -7,9 +7,10 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
-import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bot, Bell } from 'lucide-react';
+import { User as UserIcon, Shield, Sparkles, LogOut, ChevronDown, Bell, Bluetooth } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOrderNotification } from '../../context/OrderNotificationContext';
+import { bluetoothPrinter } from '../../lib/bluetoothPrinter';
 
 interface HeaderProps {
   businessName?: string;
@@ -19,7 +20,16 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
   const { user, tenant, isMockMode, switchDemoUser, logout } = useAuth();
   const { hasNotificationPermission, requestPermission, playTestChime } = useOrderNotification();
   const [showRoleMenu, setShowRoleMenu] = useState<boolean>(false);
+  const [isConnectingPrinter, setIsConnectingPrinter] = useState(false);
   const navigate = useNavigate();
+
+  const handleConnectPrinter = async () => {
+    if (isConnectingPrinter) return;
+    setIsConnectingPrinter(true);
+    const result = await bluetoothPrinter.connect();
+    setIsConnectingPrinter(false);
+    if (!result.success) alert(result.error || 'Gagal menyambungkan printer Bluetooth.');
+  };
 
   const handleRoleSwitch = async (role: UserRole) => {
     setShowRoleMenu(false);
@@ -94,17 +104,15 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
           <Bell size={16} strokeWidth={2.5} />
         </button>
 
-        {/* AI Assistant Quick Trigger */}
         <button
           type="button"
-          onClick={() => navigate('/chatbot')}
-          className="h-10 px-2.5 sm:px-3 bg-[#FFE600] hover:bg-[#FACC15] text-[#111111] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer transition-all"
-          title="Tanya AI Assistant Groq"
+          onClick={handleConnectPrinter}
+          disabled={isConnectingPrinter}
+          aria-label="Sambungkan printer Bluetooth"
+          title={bluetoothPrinter.isConnected ? `Printer terhubung: ${bluetoothPrinter.deviceName || 'Thermal Printer'}` : 'Sambungkan printer Bluetooth'}
+          className={`h-10 w-10 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center transition-all ${bluetoothPrinter.isConnected ? 'bg-[#A3E635] text-[#111111]' : 'bg-white hover:bg-[#2563EB] hover:text-white'} ${isConnectingPrinter ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
         >
-          <Bot size={16} strokeWidth={2.5} />
-          <span className="font-display text-xs font-black uppercase tracking-wider hidden sm:inline">
-            AI Bot
-          </span>
+          <Bluetooth size={17} strokeWidth={2.5} className={isConnectingPrinter ? 'animate-pulse' : ''} />
         </button>
 
         {/* User Role Profile Trigger */}
