@@ -439,28 +439,16 @@ export const Stok: React.FC = () => {
           </button>
 
           {canManageSettings && (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={openPurchase}
-                leftIcon={<Plus size={16} strokeWidth={3} />}
-                className="font-black"
-              >
-                Catat Pembelian
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                onClick={handleOpenAddBahan}
-                leftIcon={<Plus size={16} strokeWidth={3} />}
-                className="font-black"
-              >
-                Tambah Bahan
-              </Button>
-            </>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={openPurchase}
+              leftIcon={<Plus size={16} strokeWidth={3} />}
+              className="font-black"
+            >
+              Catat Pembelian
+            </Button>
           )}
         </div>
       </div>
@@ -574,6 +562,12 @@ export const Stok: React.FC = () => {
               </button>
             )}
           </CategoryScroll>
+
+          {canManageSettings && (
+            <div className="flex justify-end">
+              <Button type="button" variant="primary" size="sm" onClick={handleOpenAddBahan} leftIcon={<Plus size={14} />} className="font-black">Tambah Bahan</Button>
+            </div>
+          )}
 
           {/* Bahan Grid Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
