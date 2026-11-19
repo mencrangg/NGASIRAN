@@ -165,7 +165,7 @@ export const Docket: React.FC<DocketProps> = ({
       </div>
 
       {/* Cart Items List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-[160px]">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 space-y-2.5">
         {items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-neutral-400">
             <ShoppingBag size={40} strokeWidth={1.5} className="mb-2 text-neutral-300" />
@@ -287,28 +287,28 @@ export const Docket: React.FC<DocketProps> = ({
       </div>
 
       {/* Dual Cashier Action Buttons */}
-      <div className="p-3 bg-[#FFFDF5] border-t-[2.5px] border-[#111111] flex flex-col gap-2">
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          fullWidth
-          disabled={items.length === 0 || isSaving}
-          onClick={onSaveAndPay}
-          className="bg-[#FFE600] text-[#111111] hover:bg-[#FDD800]"
-        >
-          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan Perubahan & Bayar' : 'Simpan & Bayar'}
-        </Button>
-
+      <div className="grid grid-cols-2 gap-2 p-3 bg-[#FFFDF5] border-t-[2.5px] border-[#111111]">
         <Button
           type="button"
           variant="secondary"
-          size="md"
+          size="sm"
           fullWidth
           disabled={items.length === 0 || isSaving}
           onClick={onSaveOrder}
+          className="min-w-0 px-2 text-[10px]"
         >
-          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan Perubahan' : 'Simpan (Belum Bayar)'}
+          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan' : 'Belum Bayar'}
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          fullWidth
+          disabled={items.length === 0 || isSaving}
+          onClick={onSaveAndPay}
+          className="min-w-0 px-2 text-[10px] bg-[#FFE600] text-[#111111] hover:bg-[#FDD800]"
+        >
+          {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan & Bayar' : 'Bayar'}
         </Button>
       </div>
     </div>

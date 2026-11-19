@@ -214,7 +214,7 @@ export const Kasir: React.FC = () => {
             </div>
           )}
 
-          <div className="rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-3 sm:p-4 space-y-3">
+          <div className="sticky top-[4.75rem] z-20 rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-3 sm:p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="font-display font-black text-lg uppercase tracking-tight">Pilih Produk</h1>
@@ -269,7 +269,7 @@ export const Kasir: React.FC = () => {
           <span className="flex items-center gap-2 font-display font-black">{formatRupiah(subtotal)}<ChevronUp size={20} /></span>
         </button>
       </div>
-      {isMobileDocketOpen && <div className="lg:hidden fixed inset-0 z-50 bg-black/60 flex items-end"><button type="button" className="absolute inset-0" aria-label="Tutup" onClick={() => setIsMobileDocketOpen(false)} /><div className="relative w-full max-h-[92vh] bg-[#FFFDF5] rounded-t-[16px] border-t-[3px] border-[#111111] p-2"><Docket {...docketProps} /></div></div>}
+      {isMobileDocketOpen && <div className="lg:hidden fixed inset-0 z-50 bg-black/60 flex items-end"><button type="button" className="absolute inset-0" aria-label="Tutup" onClick={() => setIsMobileDocketOpen(false)} /><div className="relative w-full h-[88vh] bg-[#FFFDF5] rounded-t-[16px] border-t-[3px] border-[#111111] p-2"><Docket {...docketProps} /></div></div>}
       <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} order={currentOrder} settings={settings} onConfirmPayment={confirmPayment} isProcessing={isSaving} />
       <ReceiptModal isOpen={isReceiptOpen} onClose={() => setIsReceiptOpen(false)} order={currentOrder} settings={settings} isKitchenTicket={isKitchenTicket} />
     </div>
