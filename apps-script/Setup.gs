@@ -118,7 +118,7 @@ function createTenantSpreadsheet(tenantName, ownerEmail) {
     "ChecklistKategori": ["id", "nama"],
     "ChecklistTugas": ["id", "kategori_id", "judul"],
     "ChecklistLog": ["id", "tugas_id", "tanggal", "selesai", "petugas_nama", "waktu_selesai"],
-    "Pengaturan": ["nama_usaha", "alamat", "telepon", "pajak_persen", "pajak_aktif", "header_struk", "footer_struk", "ukuran_kertas", "pin_hash", "pin_salt"],
+    "Pengaturan": ["nama_usaha", "alamat", "telepon", "pajak_persen", "pajak_aktif", "header_struk", "footer_struk", "ukuran_kertas", "pin_hash", "pin_salt", "ukuran_font_nama", "ukuran_font_isi"],
     "StokLog": ["id", "bahan_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama", "nomor_nota", "supplier", "harga_total", "harga_per_satuan", "referensi"]
   };
 

@@ -199,6 +199,8 @@ const DEFAULT_PENGATURAN: Pengaturan = {
   header_struk: 'Selamat Menikmati Racikan Spesial Kami',
   footer_struk: 'Instagram: @kopicerita.id • WiFi: ceritakopi42',
   ukuran_kertas: '58mm',
+  ukuran_font_nama: 'sedang',
+  ukuran_font_isi: 'sedang',
   pin_configured: true,
   jumlah_meja: 12,
 };

@@ -14,7 +14,7 @@ import { ReceiptModal } from './ReceiptModal';
 
 const emptySettings: Pengaturan = {
   nama_usaha: '', alamat: '', telepon: '', pajak_persen: 10, pajak_aktif: true,
-  header_struk: '', footer_struk: '', ukuran_kertas: '58mm', pin_configured: true,
+  header_struk: '', footer_struk: '', ukuran_kertas: '58mm', ukuran_font_nama: 'sedang', ukuran_font_isi: 'sedang', pin_configured: true,
 };
 
 export const Kasir: React.FC = () => {

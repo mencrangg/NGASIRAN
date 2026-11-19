@@ -44,6 +44,8 @@ export const QrMeja: React.FC = () => {
     header_struk: '',
     footer_struk: '',
     ukuran_kertas: '58mm',
+    ukuran_font_nama: 'sedang',
+    ukuran_font_isi: 'sedang',
     pin_configured: true,
     jumlah_meja: 10,
   });
@@ -118,7 +120,7 @@ export const QrMeja: React.FC = () => {
   return (
     <div className="flex-1 max-w-6xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
       {/* Header & Print Control (Hidden when printing) */}
-      <div className="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
+      <div className="print:hidden page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
         <div className="flex items-center gap-3">
           <button
             type="button"

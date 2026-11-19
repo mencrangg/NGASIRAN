@@ -270,7 +270,7 @@ export const JadwalShift: React.FC = () => {
       {toast && <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2"><Check size={16} className="text-[#A3E635]" />{toast}</div>}
 
       {/* Header */}
-      <header className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <header className="page-sticky-header bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => navigate('/lainnya')} className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center cursor-pointer"><ArrowLeft size={20} /></button>
           <div>

@@ -10,7 +10,7 @@ function getPengaturanAction(session) {
 
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var pengaturanSheet = ss.getSheetByName("Pengaturan");
-  var row = pengaturanSheet.getRange(2, 1, 1, 10).getValues()[0];
+  var row = pengaturanSheet.getRange(2, 1, 1, Math.max(12, pengaturanSheet.getLastColumn())).getValues()[0];
 
   var settings = {
     nama_usaha: row[0] || session.tenant.name,
@@ -21,6 +21,8 @@ function getPengaturanAction(session) {
     header_struk: row[5] || "",
     footer_struk: row[6] || "",
     ukuran_kertas: row[7] || "58mm",
+    ukuran_font_nama: row[10] || "sedang",
+    ukuran_font_isi: row[11] || "sedang",
     pin_configured: Boolean(row[8])
   };
 
@@ -40,11 +42,14 @@ function updatePengaturanAction(session, payload) {
   var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
   var pengaturanSheet = ss.getSheetByName("Pengaturan");
 
-  // Keep existing PIN hash and salt in columns 9 and 10
+  // Keep existing PIN hash and salt in columns 9 and 10.
   var existingPinHash = pengaturanSheet.getRange(2, 9).getValue();
   var existingPinSalt = pengaturanSheet.getRange(2, 10).getValue();
+  var headers = pengaturanSheet.getRange(1, 1, 1, Math.max(12, pengaturanSheet.getLastColumn())).getValues()[0];
+  if (headers.indexOf("ukuran_font_nama") === -1) pengaturanSheet.getRange(1, pengaturanSheet.getLastColumn() + 1).setValue("ukuran_font_nama");
+  if (headers.indexOf("ukuran_font_isi") === -1) pengaturanSheet.getRange(1, pengaturanSheet.getLastColumn() + 1).setValue("ukuran_font_isi");
 
-  pengaturanSheet.getRange(2, 1, 1, 10).setValues([[
+  pengaturanSheet.getRange(2, 1, 1, 12).setValues([[
     s.nama_usaha || session.tenant.name,
     s.alamat || "",
     s.telepon || "",
@@ -54,7 +59,9 @@ function updatePengaturanAction(session, payload) {
     s.footer_struk || "",
     s.ukuran_kertas || "58mm",
     existingPinHash,
-    existingPinSalt
+    existingPinSalt,
+    s.ukuran_font_nama || "sedang",
+    s.ukuran_font_isi || "sedang"
   ]]);
 
   clearCached(tenantCacheKey("settings", session));

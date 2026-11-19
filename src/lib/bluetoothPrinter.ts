@@ -164,6 +164,8 @@ export class BluetoothPrinterService {
   ): Uint8Array {
     const is80 = settings.ukuran_kertas === '80mm';
     const lineWidth = is80 ? 48 : 32;
+    const businessSize = settings.ukuran_font_nama === 'besar' ? `${GS}!\x11` : settings.ukuran_font_nama === 'kecil' ? `${GS}!\x00` : `${GS}!\x01`;
+    const contentSize = settings.ukuran_font_isi === 'besar' ? `${GS}!\x01` : `${GS}!\x00`;
 
     const alignCenter = `${ESC}a\x01`;
     const alignLeft = `${ESC}a\x00`;
@@ -179,6 +181,7 @@ export class BluetoothPrinterService {
     const divider = '-'.repeat(lineWidth) + lineFeed;
     const doubleDivider = '='.repeat(lineWidth) + lineFeed;
 
+    const truncate = (value: string, max: number): string => value.length > max ? value.slice(0, Math.max(0, max - 3)) + '...' : value;
     const padRow = (left: string, right: string): string => {
       const spaceNeeded = lineWidth - left.length - right.length;
       if (spaceNeeded < 1) {
@@ -211,9 +214,9 @@ export class BluetoothPrinterService {
       text += alignCenter + lineFeed + lineFeed + cutPaper;
     } else {
       // Regular customer receipt
-      text += alignCenter + boldOn + doubleHeightOn;
-      text += (settings.nama_usaha || 'NGASIRAN CAFE') + lineFeed;
-      text += normalSize + boldOff;
+      text += alignCenter + boldOn + businessSize;
+      text += truncate(settings.nama_usaha || 'NGASIRAN CAFE', settings.ukuran_font_nama === 'besar' ? Math.floor(lineWidth / 2) : settings.ukuran_font_nama === 'sedang' ? Math.floor(lineWidth / 1.5) : lineWidth) + lineFeed;
+      text += contentSize + boldOff;
 
       if (settings.alamat) {
         text += settings.alamat + lineFeed;

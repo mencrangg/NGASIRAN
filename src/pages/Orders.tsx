@@ -17,7 +17,7 @@ type DateFilter = 'all' | 'today' | 'week' | 'month';
 
 const emptySettings: Pengaturan = {
   nama_usaha: '', alamat: '', telepon: '', pajak_persen: 10, pajak_aktif: true,
-  header_struk: '', footer_struk: '', ukuran_kertas: '58mm', pin_configured: true,
+  header_struk: '', footer_struk: '', ukuran_kertas: '58mm', ukuran_font_nama: 'sedang', ukuran_font_isi: 'sedang', pin_configured: true,
 };
 
 export const Orders: React.FC = () => {
@@ -107,7 +107,7 @@ export const Orders: React.FC = () => {
 
   return (
     <div className="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4">
-      <header className="rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5">
+      <header className="page-sticky-header rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight flex items-center gap-2"><ClipboardList size={25} />Daftar Pesanan</h1>
@@ -174,7 +174,7 @@ export const Orders: React.FC = () => {
         })}
       </section>
 
-      {selectedOrder && <Modal isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} title={`Rincian #${selectedOrder.nomor_struk}`} subtitle={formatDateTime(selectedOrder.waktu_pesan)} maxWidth="md"><div className="space-y-3"><div className="border-[2px] border-[#111111] rounded-[6px] overflow-hidden"><div className="bg-[#FFE600] px-3 py-2 border-b-[2px] border-[#111111] font-display font-black text-xs uppercase">Item Pesanan</div>{selectedOrder.items.map((item) => <div key={item.id} className="p-3 flex justify-between text-xs border-b last:border-0"><div><p className="font-bold">{item.menu_nama}</p><p className="text-neutral-500">{item.qty} x {formatRupiah(item.harga)}</p>{item.catatan && <p className="text-neutral-500 italic">↳ {item.catatan}</p>}</div><b>{formatRupiah(item.subtotal)}</b></div>)}</div><div className="p-3 bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] text-xs space-y-1"><div className="flex justify-between"><span>Subtotal</span><b>{formatRupiah(selectedOrder.subtotal)}</b></div><div className="border-t border-[#111111] pt-1 flex justify-between font-display font-black"><span>Total</span><span>{formatRupiah(selectedOrder.total)}</span></div></div></div></Modal>}
+      {selectedOrder && <Modal isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} title={`Rincian #${selectedOrder.nomor_struk}`} subtitle={formatDateTime(selectedOrder.waktu_pesan)} maxWidth="md"><div className="space-y-3"><div className="border-[2px] border-[#111111] rounded-[6px] overflow-hidden"><div className="bg-[#FFE600] px-3 py-2 border-b-[2px] border-[#111111] font-display font-black text-xs uppercase">Item Pesanan</div>{selectedOrder.items.map((item) => <div key={item.id} className="p-3 flex justify-between text-xs border-b last:border-0"><div><p className="font-bold">{item.menu_nama}</p><p className="text-neutral-500">{item.qty} x {formatRupiah(item.harga)}</p>{item.catatan && <p className="text-neutral-500 italic">↳ {item.catatan}</p>}</div><b>{formatRupiah(item.subtotal)}</b></div>)}</div><div className="p-3 bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] text-xs space-y-1"><div className="flex justify-between"><span>Subtotal</span><b>{formatRupiah(selectedOrder.subtotal)}</b></div>{selectedOrder.pajak_nominal > 0 && <div className="flex justify-between"><span>Pajak</span><b>{formatRupiah(selectedOrder.pajak_nominal)}</b></div>}{selectedOrder.diskon_nominal > 0 && <div className="flex justify-between"><span>Diskon</span><b>-{formatRupiah(selectedOrder.diskon_nominal)}</b></div>}<div className="border-t border-[#111111] pt-1 flex justify-between font-display font-black"><span>Total</span><span>{formatRupiah(selectedOrder.total)}</span></div></div></div></Modal>}
       <PinPadModal isOpen={isPinPadOpen} onClose={() => setIsPinPadOpen(false)} actionType={pinActionType} title={pinActionType === 'void' ? 'Otorisasi Void Pesanan' : 'Otorisasi Refund Pesanan'} subtitle={`Pesanan #${selectedOrder?.nomor_struk} • ${formatRupiah(selectedOrder?.total || 0)}`} orderTotal={selectedOrder?.total || 0} onSuccess={handlePinSuccess} />
       <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} order={selectedOrder} settings={settings} onConfirmPayment={handleConfirmPayment} />
       <ReceiptModal isOpen={isReceiptOpen} onClose={() => setIsReceiptOpen(false)} order={selectedOrder} settings={settings} />

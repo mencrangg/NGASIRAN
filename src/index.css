@@ -43,6 +43,12 @@
 }
 
 /* Neo-Brutalist Kinetic Elevation & Shadows */
+.page-sticky-header {
+  position: sticky;
+  top: 4.75rem;
+  z-index: 20;
+}
+
 .shadow-brutal-1 {
   box-shadow: 3px 3px 0 #111111;
 }

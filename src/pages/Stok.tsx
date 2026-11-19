@@ -417,7 +417,7 @@ export const Stok: React.FC = () => {
   return (
     <div className="flex-1 max-w-6xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFDF5] py-2">
         <div>
           <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
             <Boxes size={26} strokeWidth={2.5} />

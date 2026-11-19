@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UtensilsCrossed, Plus, Edit2, Trash2, CheckCircle2, XCircle, ArrowLeft } from 'lucide-react';
+import { UtensilsCrossed, Plus, Edit2, Trash2, CheckCircle2, XCircle, ArrowLeft, Search } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import { KategoriMenu, MenuItem } from '../types';
 import { formatRupiah, parseRupiahInput } from '../lib/currency';
@@ -33,6 +33,8 @@ export const MenuManagement: React.FC = () => {
   const [priceInput, setPriceInput] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
 
   // Category modal states
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState<boolean>(false);
@@ -58,6 +60,12 @@ export const MenuManagement: React.FC = () => {
   useEffect(() => {
     fetchMenu();
   }, []);
+
+  const filteredMenuItems = menuItems.filter((item) => {
+    const needle = searchQuery.trim().toLowerCase();
+    return (selectedCategory === 'all' || item.kategori_id === selectedCategory)
+      && (!needle || item.nama.toLowerCase().includes(needle) || (item.deskripsi || '').toLowerCase().includes(needle));
+  });
 
   const handleOpenAdd = () => {
     setEditingItem({
@@ -177,7 +185,7 @@ export const MenuManagement: React.FC = () => {
   return (
     <div className="flex-1 max-w-5xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFDF5] py-2">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -224,9 +232,14 @@ export const MenuManagement: React.FC = () => {
         </div>
       </div>
 
+      <div className="rounded-[8px] border-[2px] border-[#111111] bg-white p-3 shadow-[3px_3px_0_#111111] space-y-3">
+        <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari menu..." className="h-10 w-full rounded-[6px] border-[2px] border-[#111111] bg-[#FFFDF5] pl-9 pr-3 text-xs font-bold outline-none focus:bg-[#FEF9C3]" /></div>
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedCategory('all')} className={`rounded-full border border-[#111111] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === 'all' ? 'bg-[#111111] text-white' : 'bg-white'}`}>Semua ({menuItems.length})</button>{categories.map((category) => <button key={category.id} type="button" onClick={() => setSelectedCategory(category.id)} className={`rounded-full border border-[#111111] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === category.id ? 'bg-[#FFE600] text-[#111111]' : 'bg-white'}`}>{category.nama} ({menuItems.filter((item) => item.kategori_id === category.id).length})</button>)}</div>
+      </div>
+
       {/* Menu Items Table / Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {menuItems.map((item) => (
+        {filteredMenuItems.map((item) => (
           <div
             key={item.id}
             className="bg-white rounded-[8px] border-[2px] border-[#111111] p-3.5 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-2.5"
@@ -293,6 +306,7 @@ export const MenuManagement: React.FC = () => {
             </div>
           </div>
         ))}
+        {!filteredMenuItems.length && <div className="col-span-full rounded-[8px] border-[2px] border-[#111111] bg-white p-10 text-center text-xs font-bold">Menu tidak ditemukan.</div>}
       </div>
 
       {/* Add / Edit Menu Modal */}

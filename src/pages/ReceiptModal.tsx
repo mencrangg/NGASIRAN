@@ -33,6 +33,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
   if (!order) return null;
 
+  const businessFontClass = settings.ukuran_font_nama === 'kecil' ? 'text-sm' : settings.ukuran_font_nama === 'besar' ? 'text-xl' : 'text-base';
+  const receiptBodyFontClass = settings.ukuran_font_isi === 'kecil' ? '[&_*]:!text-[9px]' : settings.ukuran_font_isi === 'besar' ? '[&_*]:!text-[13px]' : '[&_*]:!text-[11px]';
+
   const handleBluetoothPrint = async () => {
     setIsPrinting(true);
     setBluetoothError('');
@@ -164,11 +167,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         {/* Printable Receipt Paper Container */}
         <div
           id="printable-receipt"
-          className="bg-white border-[2.5px] border-[#111111] rounded-[8px] p-5 shadow-[4px_4px_0_#111111] font-mono-code text-xs text-[#111111] space-y-2 select-text"
+          className={`bg-white border-[2.5px] border-[#111111] rounded-[8px] p-5 shadow-[4px_4px_0_#111111] font-mono-code text-[#111111] space-y-2 select-text ${receiptBodyFontClass}`}
         >
           {/* Header */}
           <div className="text-center space-y-0.5 border-b-[2px] border-dashed border-[#111111] pb-3">
-            <h3 className="font-display font-black text-base uppercase tracking-tight text-[#111111]">
+            <h3 className={`overflow-hidden text-ellipsis whitespace-nowrap font-display font-black uppercase tracking-tight text-[#111111] ${businessFontClass}`}>
               {settings.nama_usaha || 'NGASIRAN CAFE'}
             </h3>
             {settings.alamat && <p className="text-[11px] text-neutral-600">{settings.alamat}</p>}

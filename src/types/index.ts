@@ -121,6 +121,8 @@ export interface Pengaturan {
   header_struk: string;
   footer_struk: string;
   ukuran_kertas: '58mm' | '80mm';
+  ukuran_font_nama?: 'kecil' | 'sedang' | 'besar';
+  ukuran_font_isi?: 'kecil' | 'sedang' | 'besar';
   pin_configured: boolean;
   jumlah_meja?: number;
 }

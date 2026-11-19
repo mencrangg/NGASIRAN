@@ -46,6 +46,8 @@ export const Settings: React.FC = () => {
     header_struk: '',
     footer_struk: '',
     ukuran_kertas: '58mm',
+    ukuran_font_nama: 'sedang',
+    ukuran_font_isi: 'sedang',
     pin_configured: true,
   });
 
@@ -189,7 +191,7 @@ export const Settings: React.FC = () => {
   return (
     <div className="flex-1 max-w-4xl mx-auto w-full p-3 sm:p-4 lg:p-6 flex flex-col gap-5">
       {/* Page Title */}
-      <div className="flex items-center gap-3">
+      <div className="page-sticky-header flex items-center gap-3 bg-[#FFFDF5] py-2">
         <button
           type="button"
           onClick={() => navigate('/lainnya')}
@@ -345,20 +347,29 @@ export const Settings: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <Input
-              label="Catatan Header Struk"
-              value={settings.header_struk}
-              onChange={(e) => setSettings({ ...settings, header_struk: e.target.value })}
-              placeholder="Contoh: Selamat Menikmati Racikan Kami"
-            />
+          <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_220px]">
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <Input
+                  label="Catatan Header Struk"
+                  value={settings.header_struk}
+                  onChange={(e) => setSettings({ ...settings, header_struk: e.target.value })}
+                  placeholder="Contoh: Selamat Menikmati Racikan Kami"
+                />
 
-            <Input
-              label="Catatan Footer Struk"
-              value={settings.footer_struk}
-              onChange={(e) => setSettings({ ...settings, footer_struk: e.target.value })}
-              placeholder="Contoh: IG: @kafe • WiFi Password"
-            />
+                <Input
+                  label="Catatan Footer Struk"
+                  value={settings.footer_struk}
+                  onChange={(e) => setSettings({ ...settings, footer_struk: e.target.value })}
+                  placeholder="Contoh: IG: @kafe • WiFi Password"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Nama Usaha</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_nama: size })} className={`h-10 rounded-[5px] border-[2px] border-[#111111] text-[10px] font-black uppercase ${settings.ukuran_font_nama === size ? 'bg-[#FFE600] shadow-[2px_2px_0_#111111]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Pilih kecil untuk nama usaha panjang.</p></div>
+                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Isi Struk</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_isi: size })} className={`h-10 rounded-[5px] border-[2px] border-[#111111] text-[10px] font-black uppercase ${settings.ukuran_font_isi === size ? 'bg-[#FFE600] shadow-[2px_2px_0_#111111]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Memengaruhi detail dan total struk.</p></div>
+              </div>
+            </div>
+            <div className="rounded-[7px] border-[2px] border-[#111111] bg-[#FFFDF5] p-3 shadow-[3px_3px_0_#111111]"><p className="mb-2 font-display text-[10px] font-black uppercase">Preview Struk</p><div className={`mx-auto border border-dashed border-[#111111] bg-white p-3 font-mono-code text-center ${settings.ukuran_kertas === '58mm' ? 'w-[150px]' : 'w-[190px]'} ${settings.ukuran_font_isi === 'kecil' ? 'text-[8px]' : settings.ukuran_font_isi === 'besar' ? 'text-[11px]' : 'text-[9px]'}`}><p className={`overflow-hidden text-ellipsis whitespace-nowrap font-display font-black uppercase ${settings.ukuran_font_nama === 'kecil' ? 'text-[10px]' : settings.ukuran_font_nama === 'besar' ? 'text-[15px]' : 'text-[12px]'}`}>{settings.nama_usaha || 'NAMA USAHA'}</p><p className="mt-1 truncate text-neutral-500">{settings.alamat || 'Alamat usaha'}</p><p className="border-y border-dashed border-[#111111] py-1.5">Kopi Susu <span className="float-right">22.000</span><br />Subtotal <span className="float-right">22.000</span><br /><b>Total</b> <b className="float-right">22.000</b></p><p className="mt-1 truncate text-neutral-500">{settings.footer_struk || 'Terima kasih'}</p></div><p className="mt-2 text-[10px] leading-relaxed text-neutral-500">Preview berubah langsung. Nama usaha dipaksa satu baris.</p></div>
           </div>
         </div>
 
