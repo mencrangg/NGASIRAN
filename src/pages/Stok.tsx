@@ -529,7 +529,10 @@ export const Stok: React.FC = () => {
       {/* TAB 1: STOK BAHAN BAKU */}
       {activeTab === 'bahan' && (
         <div className="space-y-3">
-          {/* Category Chips for Bahan with Mouse Drag, Wheel & Arrow support for PC */}
+          <div className="flex flex-col gap-3 rounded-[8px] border-[2px] border-[#111111] bg-[#FFFDF5] p-3 shadow-[3px_3px_0_#111111] sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="font-display text-xs font-black uppercase">Bahan baku resep</p><p className="mt-1 text-[11px]">Bahan yang dipakai untuk komposisi menu, perhitungan HPP, dan stok menu otomatis.</p></div>
+            {canManageSettings && <div className="flex gap-2"><Button type="button" variant="secondary" size="sm" onClick={() => setIsCategoryModalOpen(true)}>+ Kategori</Button><Button type="button" variant="primary" size="sm" onClick={handleOpenAddBahan} leftIcon={<Plus size={14} />}>Tambah Bahan</Button></div>}
+          </div>
           <CategoryScroll>
             <Chip
               label="Semua Kategori"
@@ -551,23 +554,8 @@ export const Stok: React.FC = () => {
                 />
               );
             })}
-
-            {canManageSettings && (
-              <button
-                type="button"
-                onClick={() => setIsCategoryModalOpen(true)}
-                className="h-9 px-3 rounded-full border-[1.5px] border-dashed border-[#111111] bg-white text-xs font-bold font-display uppercase tracking-wider text-[#111111] hover:bg-neutral-100 whitespace-nowrap cursor-pointer"
-              >
-                + Kategori Bahan
-              </button>
-            )}
           </CategoryScroll>
 
-          {canManageSettings && (
-            <div className="flex justify-end">
-              <Button type="button" variant="primary" size="sm" onClick={handleOpenAddBahan} leftIcon={<Plus size={14} />} className="font-black">Tambah Bahan</Button>
-            </div>
-          )}
 
           {/* Bahan Grid Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
