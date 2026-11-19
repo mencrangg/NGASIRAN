@@ -95,6 +95,18 @@ function doPost(e) {
         return jsonResponse(saveNotaPembelianAction(session, payload));
       case "save_komposisi":
         return jsonResponse(saveKomposisiAction(session, payload));
+      case "get_stok_operasional":
+        return jsonResponse(getStokOperasionalAction(session));
+      case "save_stok_operasional":
+        return jsonResponse(saveStokOperasionalAction(session, payload));
+      case "delete_stok_operasional":
+        return jsonResponse(deleteStokOperasionalAction(session, payload));
+      case "adjust_stok_operasional":
+        return jsonResponse(adjustStokOperasionalAction(session, payload));
+      case "save_kategori_operasional":
+        return jsonResponse(saveKategoriOperasionalAction(session, payload));
+      case "delete_kategori_operasional":
+        return jsonResponse(deleteKategoriOperasionalAction(session, payload));
 
       // Orders & Payments Endpoints
       case "get_orders":

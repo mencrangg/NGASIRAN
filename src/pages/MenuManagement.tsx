@@ -14,7 +14,14 @@ import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { Modal } from '../components/common/Modal';
 
-const POPULAR_EMOJIS = ['☕', '🍵', '🧋', '🥤', '🧊', '🥐', '🍞', '🍳', '🍝', '🥪', '🍰', '🍔', '🥩', '🥗', '🍲', '🍿'];
+const POPULAR_EMOJIS = [
+  '☕', '🍵', '🧋', '🥤', '🧃', '🍹', '🍺', '🧊',
+  '🍚', '🍛', '🍜', '🍝', '🍲', '🥘', '🍳', '🍱', '🍣',
+  '🍗', '🍖', '🥩', '🍔', '🍟', '🍕', '🌭', '🥪', '🌮', '🌯',
+  '🐟', '🦐', '🦑', '🦀', '🍤', '🐓', '🥚', '🥗', '🥬', '🍄',
+  '🥐', '🍞', '🥞', '🧇', '🍩', '🍪', '🍰', '🧁', '🍫', '🍮',
+  '🍉', '🍓', '🍌', '🍊', '🥭', '🍋', '🍍', '🥑', '🌶️', '🧀',
+];
 
 export const MenuManagement: React.FC = () => {
   const navigate = useNavigate();

@@ -30,6 +30,8 @@ import {
   Komposisi,
   MenuItem,
   StokLog,
+  StokOperasional,
+  KategoriOperasional,
 } from '../types';
 import { formatDateTime, formatRupiah } from '../lib/currency';
 import { Button } from '../components/common/Button';
@@ -41,13 +43,26 @@ import { Input } from '../components/common/Input';
 
 export const Stok: React.FC = () => {
   const { user, canManageSettings } = useAuth();
-  const [activeTab, setActiveTab] = useState<'bahan' | 'menu_komposisi' | 'log'>('bahan');
+  const [activeTab, setActiveTab] = useState<'bahan' | 'operasional' | 'menu_komposisi' | 'log'>('bahan');
   const [bahanList, setBahanList] = useState<Bahan[]>([]);
   const [kategoriBahanList, setKategoriBahanList] = useState<KategoriBahan[]>([]);
   const [satuanList, setSatuanList] = useState<string[]>(['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
   const [menuList, setMenuList] = useState<MenuItem[]>([]);
   const [komposisiList, setKomposisiList] = useState<Komposisi[]>([]);
   const [stokLogs, setStokLogs] = useState<StokLog[]>([]);
+  const [operasionalList, setOperasionalList] = useState<StokOperasional[]>([]);
+  const [kategoriOperasionalList, setKategoriOperasionalList] = useState<KategoriOperasional[]>([]);
+  const [operasionalLogs, setOperasionalLogs] = useState<StokLog[]>([]);
+  const [selectedOperasionalCategory, setSelectedOperasionalCategory] = useState('all');
+  const [isOperasionalModalOpen, setIsOperasionalModalOpen] = useState(false);
+  const [editingOperasional, setEditingOperasional] = useState<Partial<StokOperasional> | null>(null);
+  const [isOperasionalAdjustOpen, setIsOperasionalAdjustOpen] = useState(false);
+  const [operasionalAdjustTarget, setOperasionalAdjustTarget] = useState<StokOperasional | null>(null);
+  const [operasionalAdjustAmount, setOperasionalAdjustAmount] = useState('');
+  const [operasionalAdjustDirection, setOperasionalAdjustDirection] = useState<'masuk' | 'keluar'>('masuk');
+  const [operasionalAdjustNote, setOperasionalAdjustNote] = useState('');
+  const [isOperasionalCategoryModalOpen, setIsOperasionalCategoryModalOpen] = useState(false);
+  const [newOperasionalCategoryName, setNewOperasionalCategoryName] = useState('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Filters & search
@@ -89,9 +104,10 @@ export const Stok: React.FC = () => {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [stokRes, menuRes] = await Promise.all([
+      const [stokRes, menuRes, operasionalRes] = await Promise.all([
         apiRequest('get_stok_bahan'),
         apiRequest('get_menu'),
+        apiRequest('get_stok_operasional'),
       ]);
 
       if (stokRes.ok && stokRes.data) {
@@ -104,6 +120,12 @@ export const Stok: React.FC = () => {
 
       if (menuRes.ok && menuRes.data?.menu) {
         setMenuList([...(menuRes.data.menu || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+      }
+
+      if (operasionalRes.ok && operasionalRes.data) {
+        setOperasionalList([...(operasionalRes.data.items || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setKategoriOperasionalList([...(operasionalRes.data.categories || [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+        setOperasionalLogs(operasionalRes.data.logs || []);
       }
     } catch (err) {
       console.error('Failed to load stock data', err);
@@ -231,6 +253,68 @@ export const Stok: React.FC = () => {
       } else setAdjustError(res.error || 'Gagal menyimpan mutasi');
     } catch (err: any) { setAdjustError(err.message || 'Error simpan mutasi'); }
     finally { setIsSubmitting(false); }
+  };
+
+  const filteredOperasional = operasionalList.filter((item) => (selectedOperasionalCategory === 'all' || item.kategori_id === selectedOperasionalCategory) && item.nama.toLowerCase().includes(searchQuery.toLowerCase()));
+
+  const handleOpenOperasional = (item?: StokOperasional) => {
+    setEditingOperasional(item ? { ...item } : { id: '', nama: '', kategori_id: kategoriOperasionalList[0]?.id || '', satuan: 'pcs', stok_saat_ini: 0, batas_minimum: 0 });
+    setIsOperasionalModalOpen(true);
+  };
+
+  const handleSaveOperasional = async () => {
+    if (!editingOperasional?.nama?.trim() || !editingOperasional.satuan?.trim()) return alert('Nama barang dan satuan wajib diisi.');
+    setIsSubmitting(true);
+    try {
+      const res = await apiRequest('save_stok_operasional', { item: editingOperasional });
+      if (!res.ok || !res.data?.item) throw new Error(res.error || 'Gagal menyimpan barang operasional.');
+      const categoryName = kategoriOperasionalList.find((category) => category.id === res.data.item.kategori_id)?.nama || '';
+      const saved = { ...res.data.item, kategori_nama: categoryName } as StokOperasional;
+      setOperasionalList((items) => [...items.filter((item) => item.id !== saved.id), saved].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+      setIsOperasionalModalOpen(false);
+    } catch (error: any) { alert(error.message || 'Gagal menyimpan barang operasional.'); }
+    finally { setIsSubmitting(false); }
+  };
+
+  const handleDeleteOperasional = async (item: StokOperasional) => {
+    if (!confirm(`Hapus barang operasional "${item.nama}"?`)) return;
+    const res = await apiRequest('delete_stok_operasional', { id: item.id });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus barang operasional.');
+    setOperasionalList((items) => items.filter((current) => current.id !== item.id));
+  };
+
+  const handleSaveOperasionalAdjust = async () => {
+    const amount = Number(operasionalAdjustAmount);
+    if (!amount || amount <= 0 || !operasionalAdjustNote.trim() || !operasionalAdjustTarget) return alert('Jumlah dan catatan wajib diisi.');
+    setIsSubmitting(true);
+    try {
+      const delta = operasionalAdjustDirection === 'masuk' ? amount : -amount;
+      const res = await apiRequest('adjust_stok_operasional', { item_id: operasionalAdjustTarget.id, perubahan: delta, keterangan: operasionalAdjustNote.trim() });
+      if (!res.ok) throw new Error(res.error || 'Gagal menyimpan mutasi.');
+      setOperasionalList((items) => items.map((item) => item.id === operasionalAdjustTarget.id ? { ...item, stok_saat_ini: res.data?.stok_akhir ?? item.stok_saat_ini } : item));
+      setOperasionalLogs((logs) => [{ id: `local-${Date.now()}`, bahan_id: operasionalAdjustTarget.id, bahan_nama: operasionalAdjustTarget.nama, perubahan: delta, stok_akhir: res.data?.stok_akhir ?? operasionalAdjustTarget.stok_saat_ini + delta, tipe: delta > 0 ? 'masuk' : 'penyesuaian', keterangan: operasionalAdjustNote.trim(), waktu: res.data?.waktu || new Date().toISOString(), petugas_nama: user?.name || 'Petugas', sumber: 'operasional' }, ...logs]);
+      setIsOperasionalAdjustOpen(false);
+    } catch (error: any) { alert(error.message || 'Gagal menyimpan mutasi.'); }
+    finally { setIsSubmitting(false); }
+  };
+
+  const handleSaveOperasionalCategory = async () => {
+    const nama = newOperasionalCategoryName.trim();
+    if (!nama) return;
+    const res = await apiRequest('save_kategori_operasional', { nama });
+    if (!res.ok || !res.data?.category) return alert(res.error || 'Gagal menyimpan kategori.');
+    const category = res.data.category as KategoriOperasional;
+    setKategoriOperasionalList((items) => [...items, category].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
+    setEditingOperasional((item) => item ? { ...item, kategori_id: category.id } : item);
+    setNewOperasionalCategoryName('');
+    setIsOperasionalCategoryModalOpen(false);
+  };
+
+  const handleDeleteOperasionalCategory = async (category: KategoriOperasional) => {
+    if (!confirm(`Hapus kategori "${category.nama}"?`)) return;
+    const res = await apiRequest('delete_kategori_operasional', { id: category.id });
+    if (!res.ok) return alert(res.error || 'Gagal menghapus kategori.');
+    setKategoriOperasionalList((items) => items.filter((item) => item.id !== category.id));
   };
 
   // Open Recipe Composition modal
@@ -399,6 +483,19 @@ export const Stok: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => setActiveTab('operasional')}
+            className={`px-3 sm:px-4 py-2 rounded-[6px] text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+              activeTab === 'operasional'
+                ? 'bg-[#FF5C8A] text-[#111111] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]'
+                : 'text-neutral-600 hover:text-[#111111]'
+            }`}
+          >
+            <Boxes size={15} />
+            <span>Stok Operasional ({operasionalList.length})</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('menu_komposisi')}
             className={`px-3 sm:px-4 py-2 rounded-[6px] text-xs font-display font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'menu_komposisi'
@@ -548,6 +645,21 @@ export const Stok: React.FC = () => {
         </div>
       )}
 
+      {/* TAB: STOK OPERASIONAL */}
+      {activeTab === 'operasional' && (
+        <div className="space-y-3">
+          <div className="flex flex-col gap-3 rounded-[8px] border-[2px] border-[#111111] bg-[#FFF1F2] p-3 shadow-[3px_3px_0_#111111] sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="font-display text-xs font-black uppercase">Barang operasional</p><p className="mt-1 text-[11px]">Perlengkapan, kebersihan, baterai, kemasan, dan barang lain. Tidak memengaruhi resep, HPP, atau stok menu.</p></div>
+            {canManageSettings && <div className="flex gap-2"><Button type="button" variant="secondary" size="sm" onClick={() => setIsOperasionalCategoryModalOpen(true)}>+ Kategori</Button><Button type="button" variant="primary" size="sm" onClick={() => handleOpenOperasional()} leftIcon={<Plus size={14} />}>Tambah Barang</Button></div>}
+          </div>
+          <CategoryScroll><Chip label="Semua" count={operasionalList.length} active={selectedOperasionalCategory === 'all'} activeColor="coral" onClick={() => setSelectedOperasionalCategory('all')} />{kategoriOperasionalList.map((category) => <Chip key={category.id} label={category.nama} count={operasionalList.filter((item) => item.kategori_id === category.id).length} active={selectedOperasionalCategory === category.id} activeColor="cobalt" onClick={() => setSelectedOperasionalCategory(category.id)} />)}</CategoryScroll>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredOperasional.map((item) => { const low = item.stok_saat_ini <= item.batas_minimum; return <article key={item.id} className="flex flex-col gap-3 rounded-[8px] border-[2px] border-[#111111] bg-white p-4 shadow-[3px_3px_0_#111111]"><div className="flex items-start justify-between gap-2"><div><span className="rounded border border-[#111111] bg-[#FFFDF5] px-1.5 py-0.5 text-[9px] font-black uppercase">{item.kategori_nama || 'Tanpa Kategori'}</span><h3 className="mt-2 font-display text-sm font-black">{item.nama}</h3></div>{canManageSettings && <div className="flex gap-1"><button type="button" onClick={() => handleOpenOperasional(item)} className="grid h-7 w-7 place-items-center rounded border border-[#111111] bg-white"><Edit size={13} /></button><button type="button" onClick={() => handleDeleteOperasional(item)} className="grid h-7 w-7 place-items-center rounded border border-[#111111] bg-[#FFF1F2] text-[#BA1A1A]"><Trash2 size={13} /></button></div>}</div><div className="flex items-end justify-between rounded-[6px] border border-[#111111] bg-[#FFFDF5] p-2"><span className="text-[10px] font-bold uppercase text-neutral-500">Sisa stok</span><span className={`font-display text-lg font-black ${low ? 'text-[#BA1A1A]' : ''}`}>{item.stok_saat_ini} <small className="text-xs">{item.satuan}</small></span></div><p className="text-[10px] text-neutral-500">Minimum: {item.batas_minimum} {item.satuan}</p><div className="grid grid-cols-2 gap-2 border-t pt-2"><Button type="button" variant="primary" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('masuk'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Masuk</Button><Button type="button" variant="coral" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('keluar'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Keluar</Button></div></article>; })}
+            {!filteredOperasional.length && <div className="col-span-full rounded-[8px] border-[2px] border-[#111111] bg-white p-10 text-center text-xs font-bold">Belum ada barang operasional.</div>}
+          </div>
+        </div>
+      )}
+
       {/* TAB 2: STOK MENU & KOMPOSISI RESEP */}
       {activeTab === 'menu_komposisi' && (
         <div className="space-y-3">
@@ -685,10 +797,10 @@ export const Stok: React.FC = () => {
         todayUtc.setUTCDate(todayUtc.getUTCDate() - daysFromMonday + 1);
         const mondayKey = todayUtc.toISOString().slice(0, 10);
         const monthKey = `${todayKey.slice(0, 8)}01`;
-        const filteredLogs = stokLogs.filter((log) => {
+        const filteredLogs = [...stokLogs.map((log) => ({ ...log, sumber: 'bahan' as const })), ...operasionalLogs].sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()).filter((log) => {
           const logKey = jakartaDateKey(log.waktu);
           const periodOk = logDate ? logKey === logDate : logPeriod === 'all' || (logPeriod === 'today' && logKey === todayKey) || (logPeriod === 'week' && logKey >= mondayKey) || (logPeriod === 'month' && logKey >= monthKey);
-          const bahanName = log.bahan_nama || bahanList.find((bahan) => bahan.id === log.bahan_id)?.nama || '';
+          const bahanName = log.bahan_nama || (log.sumber === 'operasional' ? operasionalList.find((item) => item.id === log.bahan_id)?.nama : bahanList.find((bahan) => bahan.id === log.bahan_id)?.nama) || '';
           const needle = searchQuery.trim().toLowerCase();
           const matchesSearch = !needle || bahanName.toLowerCase().includes(needle);
           return periodOk && matchesSearch;
@@ -699,8 +811,9 @@ export const Stok: React.FC = () => {
         const keluar = logsKeluar.reduce((sum, log) => sum + Math.abs(log.perubahan), 0);
         const renderLog = (log: StokLog) => {
           const isPositive = log.perubahan > 0;
-          const label = log.tipe === 'masuk' ? 'PEMBELIAN' : log.tipe === 'keluar_order' ? 'TERPAKAI RESEP' : log.tipe === 'void_refund' ? 'VOID / REFUND' : 'KURANG MANUAL';
-          return <div key={log.id} className="p-3 bg-white border-b border-neutral-200 last:border-0 hover:bg-[#FFFDF5] flex items-start justify-between gap-3 text-xs"><div className="min-w-0"><p className="font-bold text-[#111111]">{log.bahan_nama || bahanList.find(b => b.id === log.bahan_id)?.nama || 'Bahan'} <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-[#FFFDF5]">{label}</span></p><p className="text-neutral-600 text-[11px] mt-1 line-clamp-2">{log.keterangan}</p><p className="text-[10px] text-neutral-400 mt-1">{formatDateTime(log.waktu)} • {log.petugas_nama || 'Petugas'}{log.nomor_nota ? ` • ${log.nomor_nota}` : ''}</p>{(log.harga_total ?? 0) > 0 && <p className="text-[10px] font-bold text-[#2563EB] mt-1">{formatRupiah(log.harga_total!)} • {formatRupiah(log.harga_per_satuan || 0)}/satuan</p>}</div><div className="text-right shrink-0"><span className={`font-display font-black text-sm ${isPositive ? 'text-green-700' : 'text-[#BA1A1A]'}`}>{isPositive ? `+${log.perubahan}` : log.perubahan}</span><p className="text-[10px] text-neutral-500">Sisa {log.stok_akhir}</p></div></div>;
+          const label = log.tipe === 'masuk' ? 'MASUK' : log.tipe === 'keluar_order' ? 'TERPAKAI RESEP' : log.tipe === 'void_refund' ? 'VOID / REFUND' : 'KELUAR MANUAL';
+          const itemName = log.bahan_nama || (log.sumber === 'operasional' ? operasionalList.find((item) => item.id === log.bahan_id)?.nama : bahanList.find((bahan) => bahan.id === log.bahan_id)?.nama) || 'Barang';
+          return <div key={log.id} className="p-3 bg-white border-b border-neutral-200 last:border-0 hover:bg-[#FFFDF5] flex items-start justify-between gap-3 text-xs"><div className="min-w-0"><p className="font-bold text-[#111111]">{itemName} <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-[#FFFDF5]">{log.sumber === 'operasional' ? 'OPERASIONAL' : 'BAHAN'}</span> <span className="ml-1 px-1.5 py-0.5 text-[9px] border border-[#111111] rounded bg-[#FFFDF5]">{label}</span></p><p className="text-neutral-600 text-[11px] mt-1 line-clamp-2">{log.keterangan}</p><p className="text-[10px] text-neutral-400 mt-1">{formatDateTime(log.waktu)} • {log.petugas_nama || 'Petugas'}{log.nomor_nota ? ` • ${log.nomor_nota}` : ''}</p>{(log.harga_total ?? 0) > 0 && <p className="text-[10px] font-bold text-[#2563EB] mt-1">{formatRupiah(log.harga_total!)} • {formatRupiah(log.harga_per_satuan || 0)}/satuan</p>}</div><div className="text-right shrink-0"><span className={`font-display font-black text-sm ${isPositive ? 'text-green-700' : 'text-[#BA1A1A]'}`}>{isPositive ? `+${log.perubahan}` : log.perubahan}</span><p className="text-[10px] text-neutral-500">Sisa {log.stok_akhir}</p></div></div>;
         };
         return <div className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
@@ -720,6 +833,12 @@ export const Stok: React.FC = () => {
         </div>
         </div>;
       })()}
+
+      <Modal isOpen={isOperasionalModalOpen} onClose={() => setIsOperasionalModalOpen(false)} title={editingOperasional?.id ? 'Ubah Barang Operasional' : 'Tambah Barang Operasional'} subtitle="Barang ini tidak dipakai dalam resep atau HPP." maxWidth="md"><div className="space-y-3"><Input label="Nama Barang" required value={editingOperasional?.nama || ''} onChange={(event) => setEditingOperasional((item) => item ? { ...item, nama: event.target.value } : item)} placeholder="Contoh: Baterai remote AC" /><div className="grid grid-cols-2 gap-3"><div><div className="mb-1 flex items-center justify-between"><label className="font-display text-xs font-bold uppercase">Kategori</label><button type="button" onClick={() => setIsOperasionalCategoryModalOpen(true)} className="text-[10px] font-black text-[#2563EB]">+ Kategori</button></div><select value={editingOperasional?.kategori_id || ''} onChange={(event) => setEditingOperasional((item) => item ? { ...item, kategori_id: event.target.value } : item)} className="h-12 w-full rounded-[6px] border-[2px] border-[#111111] bg-white px-3 text-xs font-bold">{kategoriOperasionalList.map((category) => <option key={category.id} value={category.id}>{category.nama}</option>)}</select></div><Input label="Satuan" required value={editingOperasional?.satuan || ''} onChange={(event) => setEditingOperasional((item) => item ? { ...item, satuan: event.target.value } : item)} placeholder="pcs, botol, pack" /></div><div className="grid grid-cols-2 gap-3"><Input label="Stok Saat Ini" type="number" value={editingOperasional?.stok_saat_ini ?? 0} onChange={(event) => setEditingOperasional((item) => item ? { ...item, stok_saat_ini: Number(event.target.value) || 0 } : item)} /><Input label="Batas Minimum" type="number" value={editingOperasional?.batas_minimum ?? 0} onChange={(event) => setEditingOperasional((item) => item ? { ...item, batas_minimum: Number(event.target.value) || 0 } : item)} /></div><div className="flex gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setIsOperasionalModalOpen(false)} className="flex-1">Batal</Button><Button type="button" variant="primary" disabled={isSubmitting} onClick={handleSaveOperasional} className="flex-1">{isSubmitting ? 'Menyimpan...' : 'Simpan Barang'}</Button></div></div></Modal>
+
+      <Modal isOpen={isOperasionalAdjustOpen} onClose={() => setIsOperasionalAdjustOpen(false)} title={operasionalAdjustDirection === 'masuk' ? 'Barang Operasional Masuk' : 'Barang Operasional Keluar'} subtitle={`${operasionalAdjustTarget?.nama || ''} • stok: ${operasionalAdjustTarget?.stok_saat_ini || 0} ${operasionalAdjustTarget?.satuan || ''}`} maxWidth="sm"><div className="space-y-3"><Input label={`Jumlah ${operasionalAdjustTarget?.satuan || ''}`} type="number" required value={operasionalAdjustAmount} onChange={(event) => setOperasionalAdjustAmount(event.target.value)} /><Input label="Catatan" required value={operasionalAdjustNote} onChange={(event) => setOperasionalAdjustNote(event.target.value)} placeholder={operasionalAdjustDirection === 'masuk' ? 'Contoh: Pembelian toko hardware' : 'Contoh: Dipakai untuk penggantian remote'} /><div className="flex gap-2 pt-2"><Button type="button" variant="secondary" onClick={() => setIsOperasionalAdjustOpen(false)} className="flex-1">Batal</Button><Button type="button" variant={operasionalAdjustDirection === 'masuk' ? 'primary' : 'coral'} disabled={isSubmitting} onClick={handleSaveOperasionalAdjust} className="flex-1">{isSubmitting ? 'Menyimpan...' : 'Simpan Mutasi'}</Button></div></div></Modal>
+
+      <Modal isOpen={isOperasionalCategoryModalOpen} onClose={() => setIsOperasionalCategoryModalOpen(false)} title="Kategori Barang Operasional" maxWidth="sm"><div className="space-y-3"><div className="max-h-40 space-y-1 overflow-y-auto">{kategoriOperasionalList.map((category) => <div key={category.id} className="flex items-center justify-between rounded border border-[#111111] bg-[#FFFDF5] p-2"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteOperasionalCategory(category)} className="grid h-7 w-7 place-items-center rounded border border-[#111111] bg-[#FFF1F2] text-[#BA1A1A]"><Trash2 size={13} /></button></div>)}</div><Input label="Kategori Baru" value={newOperasionalCategoryName} onChange={(event) => setNewOperasionalCategoryName(event.target.value)} placeholder="Contoh: Kebersihan" /><div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => setIsOperasionalCategoryModalOpen(false)} className="flex-1">Batal</Button><Button type="button" variant="primary" onClick={handleSaveOperasionalCategory} className="flex-1">Simpan Kategori</Button></div></div></Modal>
 
       {/* MODAL: Tambah / Edit Bahan */}
       <Modal

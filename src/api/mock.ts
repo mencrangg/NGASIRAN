@@ -16,6 +16,7 @@ import {
   JadwalMinggu,
   KategoriBahan,
   KategoriMenu,
+  KategoriOperasional,
   KategoriPengeluaran,
   Komposisi,
   LaporanKeuanganData,
@@ -27,6 +28,7 @@ import {
   RekapPenjualanData,
   Shift,
   StokLog,
+  StokOperasional,
   Tenant,
   TugasMasak,
   User,
@@ -215,6 +217,22 @@ const DEFAULT_KATEGORI_BAHAN: KategoriBahan[] = [
   { id: 'kb-3', nama: 'Sirup & Pemanis' },
   { id: 'kb-4', nama: 'Bakery & Dapur' },
   { id: 'kb-5', nama: 'Packaging & Cup' },
+];
+
+const DEFAULT_KATEGORI_OPERASIONAL: KategoriOperasional[] = [
+  { id: 'kop-1', nama: 'Kebersihan' },
+  { id: 'kop-2', nama: 'Perlengkapan' },
+  { id: 'kop-3', nama: 'Kemasan Non-Resep' },
+];
+
+const DEFAULT_STOK_OPERASIONAL: StokOperasional[] = [
+  { id: 'op-1', kategori_id: 'kop-1', kategori_nama: 'Kebersihan', nama: 'Tisu Dapur', satuan: 'pack', stok_saat_ini: 8, batas_minimum: 3 },
+  { id: 'op-2', kategori_id: 'kop-2', kategori_nama: 'Perlengkapan', nama: 'Baterai Remote AC', satuan: 'pcs', stok_saat_ini: 4, batas_minimum: 2 },
+  { id: 'op-3', kategori_id: 'kop-3', kategori_nama: 'Kemasan Non-Resep', nama: 'Kantong Plastik Take Away', satuan: 'pack', stok_saat_ini: 12, batas_minimum: 4 },
+];
+
+const DEFAULT_STOK_OPERASIONAL_LOGS: StokLog[] = [
+  { id: 'oplog-1', bahan_id: 'op-1', bahan_nama: 'Tisu Dapur', perubahan: 4, stok_akhir: 8, tipe: 'masuk', keterangan: 'Pembelian kebutuhan kebersihan', waktu: new Date(Date.now() - 86400000).toISOString(), petugas_nama: 'Admin', sumber: 'operasional' },
 ];
 
 const DEFAULT_BAHAN: Bahan[] = [
@@ -897,6 +915,30 @@ class MockDatabase {
     this.set('bahan', items);
   }
 
+  public getStokOperasional(): StokOperasional[] {
+    return this.get<StokOperasional[]>('stok_operasional', DEFAULT_STOK_OPERASIONAL);
+  }
+
+  public saveStokOperasional(items: StokOperasional[]): void {
+    this.set('stok_operasional', items);
+  }
+
+  public getKategoriOperasional(): KategoriOperasional[] {
+    return this.get<KategoriOperasional[]>('kategori_operasional', DEFAULT_KATEGORI_OPERASIONAL);
+  }
+
+  public saveKategoriOperasional(categories: KategoriOperasional[]): void {
+    this.set('kategori_operasional', categories);
+  }
+
+  public getStokOperasionalLogs(): StokLog[] {
+    return this.get<StokLog[]>('stok_operasional_logs', DEFAULT_STOK_OPERASIONAL_LOGS);
+  }
+
+  public saveStokOperasionalLogs(logs: StokLog[]): void {
+    this.set('stok_operasional_logs', logs);
+  }
+
   public getKomposisi(): Komposisi[] {
     return this.get<Komposisi[]>('komposisi', DEFAULT_KOMPOSISI);
   }
@@ -1297,6 +1339,56 @@ export async function handleMockAction(
           logs: logs.sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()),
         },
       };
+    }
+
+    case 'get_stok_operasional': {
+      const items = db.getStokOperasional();
+      const categories = db.getKategoriOperasional();
+      const categoryNames = new Map(categories.map((category) => [category.id, category.nama]));
+      return { ok: true, data: { items: items.map((item) => ({ ...item, kategori_nama: categoryNames.get(item.kategori_id) || '' })).sort((a, b) => a.nama.localeCompare(b.nama, 'id')), categories: [...categories].sort((a, b) => a.nama.localeCompare(b.nama, 'id')), logs: [...db.getStokOperasionalLogs()].sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()) } };
+    }
+
+    case 'save_stok_operasional': {
+      const item: StokOperasional = payload?.item;
+      if (!item?.nama?.trim() || !item.satuan?.trim()) return { ok: false, error: 'Nama dan satuan barang wajib diisi.' };
+      const items = db.getStokOperasional();
+      const saved = { ...item, id: item.id || `op-${Date.now()}` };
+      db.saveStokOperasional(item.id ? items.map((current) => current.id === item.id ? saved : current) : [...items, saved]);
+      return { ok: true, data: { item: saved } };
+    }
+
+    case 'delete_stok_operasional': {
+      const id = payload?.id;
+      db.saveStokOperasional(db.getStokOperasional().filter((item) => item.id !== id));
+      return { ok: true, data: { id } };
+    }
+
+    case 'adjust_stok_operasional': {
+      const id = payload?.item_id, delta = Number(payload?.perubahan), note = String(payload?.keterangan || '').trim();
+      if (!id || !delta || !note) return { ok: false, error: 'Jumlah dan catatan wajib diisi.' };
+      const items = db.getStokOperasional();
+      const item = items.find((current) => current.id === id);
+      if (!item) return { ok: false, error: 'Barang operasional tidak ditemukan.' };
+      item.stok_saat_ini += delta;
+      const log: StokLog = { id: `oplog-${Date.now()}`, bahan_id: id, bahan_nama: item.nama, perubahan: delta, stok_akhir: item.stok_saat_ini, tipe: delta > 0 ? 'masuk' : 'penyesuaian', keterangan: note, waktu: new Date().toISOString(), petugas_nama: 'Petugas', sumber: 'operasional' };
+      db.saveStokOperasional(items);
+      db.saveStokOperasionalLogs([log, ...db.getStokOperasionalLogs()]);
+      return { ok: true, data: { item_id: id, stok_akhir: item.stok_saat_ini, waktu: log.waktu } };
+    }
+
+    case 'save_kategori_operasional': {
+      const nama = String(payload?.nama || '').trim();
+      if (!nama) return { ok: false, error: 'Nama kategori wajib diisi.' };
+      const category: KategoriOperasional = { id: `kop-${Date.now()}`, nama };
+      db.saveKategoriOperasional([...db.getKategoriOperasional(), category]);
+      return { ok: true, data: { category } };
+    }
+
+    case 'delete_kategori_operasional': {
+      const id = payload?.id;
+      if (db.getStokOperasional().some((item) => item.kategori_id === id)) return { ok: false, error: 'Kategori masih dipakai barang operasional.' };
+      db.saveKategoriOperasional(db.getKategoriOperasional().filter((category) => category.id !== id));
+      return { ok: true, data: { id } };
     }
 
     case 'save_bahan': {

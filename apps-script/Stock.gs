@@ -454,3 +454,106 @@ function saveKategoriBahanAction(session, payload) {
 
   return { ok: true, data: { category: { id: id, nama: nama } } };
 }
+
+function getStokOperasionalAction(session) {
+  var cacheKey = tenantCacheKey("stok-operasional", session);
+  var cached = getCachedJson(cacheKey);
+  if (cached) return { ok: true, data: cached };
+
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var itemSheet = ss.getSheetByName("StokOperasional") || ss.insertSheet("StokOperasional");
+  var categorySheet = ss.getSheetByName("KategoriOperasional") || ss.insertSheet("KategoriOperasional");
+  var logSheet = ss.getSheetByName("StokOperasionalLog") || ss.insertSheet("StokOperasionalLog");
+  ensureStockHeaders(itemSheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum"]);
+  ensureStockHeaders(categorySheet, ["id", "nama"]);
+  ensureStockHeaders(logSheet, ["id", "item_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama"]);
+
+  var categoryRows = categorySheet.getDataRange().getValues(), categoryMap = {}, categories = [];
+  for (var c = 1; c < categoryRows.length; c++) {
+    var category = { id: categoryRows[c][0], nama: categoryRows[c][1] };
+    categories.push(category);
+    categoryMap[category.id] = category.nama;
+  }
+  var itemRows = itemSheet.getDataRange().getValues(), items = [];
+  for (var i = 1; i < itemRows.length; i++) items.push({ id: itemRows[i][0], kategori_id: itemRows[i][1], kategori_nama: categoryMap[itemRows[i][1]] || "", nama: itemRows[i][2], satuan: itemRows[i][3], stok_saat_ini: Number(itemRows[i][4]) || 0, batas_minimum: Number(itemRows[i][5]) || 0 });
+
+  var logCount = Math.max(0, logSheet.getLastRow() - 1);
+  var logRows = logCount ? logSheet.getRange(Math.max(2, logSheet.getLastRow() - 199), 1, Math.min(logCount, 200), 8).getValues() : [], itemMap = {}, logs = [];
+  for (var x = 0; x < items.length; x++) itemMap[items[x].id] = items[x].nama;
+  for (var l = logRows.length - 1; l >= 0 && logs.length < 50; l--) logs.push({ id: logRows[l][0], bahan_id: logRows[l][1], bahan_nama: itemMap[logRows[l][1]] || "Barang operasional", perubahan: Number(logRows[l][2]) || 0, stok_akhir: Number(logRows[l][3]) || 0, tipe: logRows[l][4], keterangan: logRows[l][5], waktu: logRows[l][6], petugas_nama: logRows[l][7] || "", sumber: "operasional" });
+  categories.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), "id"); });
+  items.sort(function(a, b) { return String(a.nama).localeCompare(String(b.nama), "id"); });
+  var data = { items: items, categories: categories, logs: logs };
+  putCachedJson(cacheKey, data, 120);
+  return { ok: true, data: data };
+}
+
+function saveStokOperasionalAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Hanya Owner dan Admin yang dapat mengelola stok operasional." };
+  var item = payload && payload.item;
+  if (!item || !String(item.nama || "").trim() || !String(item.satuan || "").trim()) return { ok: false, error: "Nama dan satuan barang wajib diisi." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var sheet = ss.getSheetByName("StokOperasional") || ss.insertSheet("StokOperasional");
+  ensureStockHeaders(sheet, ["id", "kategori_id", "nama", "satuan", "stok_saat_ini", "batas_minimum"]);
+  var data = sheet.getDataRange().getValues(), targetRow = -1;
+  for (var i = 1; i < data.length; i++) if (data[i][0] === item.id) { targetRow = i + 1; break; }
+  var id = item.id || "op-" + Utilities.getUuid().substring(0, 8);
+  var row = [id, item.kategori_id || "", String(item.nama).trim(), String(item.satuan).trim(), Number(item.stok_saat_ini) || 0, Number(item.batas_minimum) || 0];
+  if (targetRow > 0) sheet.getRange(targetRow, 1, 1, 6).setValues([row]); else sheet.appendRow(row);
+  clearCached(tenantCacheKey("stok-operasional", session));
+  return { ok: true, data: { item: { id: id, kategori_id: row[1], nama: row[2], satuan: row[3], stok_saat_ini: row[4], batas_minimum: row[5] } } };
+}
+
+function deleteStokOperasionalAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId), sheet = ss.getSheetByName("StokOperasional");
+  if (!sheet) return { ok: true, data: { id: id } };
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) if (data[i][0] === id) { sheet.deleteRow(i + 1); clearCached(tenantCacheKey("stok-operasional", session)); return { ok: true, data: { id: id } }; }
+  return { ok: false, error: "Barang operasional tidak ditemukan." };
+}
+
+function adjustStokOperasionalAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.item_id, delta = Number(payload && payload.perubahan), note = String((payload && payload.keterangan) || "").trim();
+  if (!id || !delta || !note) return { ok: false, error: "Jumlah dan catatan wajib diisi." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId);
+  var itemSheet = ss.getSheetByName("StokOperasional"), logSheet = ss.getSheetByName("StokOperasionalLog") || ss.insertSheet("StokOperasionalLog");
+  if (!itemSheet) return { ok: false, error: "Barang operasional tidak ditemukan." };
+  ensureStockHeaders(logSheet, ["id", "item_id", "perubahan", "stok_akhir", "tipe", "keterangan", "waktu", "petugas_nama"]);
+  var data = itemSheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) if (data[i][0] === id) {
+    var stockAfter = (Number(data[i][4]) || 0) + delta;
+    itemSheet.getRange(i + 1, 5).setValue(stockAfter);
+    var time = new Date().toISOString();
+    logSheet.appendRow(["oplog-" + Utilities.getUuid().substring(0, 8), id, delta, stockAfter, delta > 0 ? "masuk" : "penyesuaian", note, time, session.user.name || "Petugas"]);
+    clearCached(tenantCacheKey("stok-operasional", session));
+    return { ok: true, data: { item_id: id, stok_akhir: stockAfter, waktu: time } };
+  }
+  return { ok: false, error: "Barang operasional tidak ditemukan." };
+}
+
+function saveKategoriOperasionalAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var nama = String((payload && payload.nama) || "").trim();
+  if (!nama) return { ok: false, error: "Nama kategori wajib diisi." };
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId), sheet = ss.getSheetByName("KategoriOperasional") || ss.insertSheet("KategoriOperasional");
+  ensureStockHeaders(sheet, ["id", "nama"]);
+  var category = { id: "kop-" + Utilities.getUuid().substring(0, 8), nama: nama };
+  sheet.appendRow([category.id, category.nama]);
+  clearCached(tenantCacheKey("stok-operasional", session));
+  return { ok: true, data: { category: category } };
+}
+
+function deleteKategoriOperasionalAction(session, payload) {
+  if (session.role === "staff") return { ok: false, error: "Akses ditolak." };
+  var id = payload && payload.id;
+  var ss = SpreadsheetApp.openById(session.tenantSpreadsheetId), itemSheet = ss.getSheetByName("StokOperasional"), sheet = ss.getSheetByName("KategoriOperasional");
+  var itemRows = itemSheet ? itemSheet.getDataRange().getValues() : [];
+  for (var i = 1; i < itemRows.length; i++) if (itemRows[i][1] === id) return { ok: false, error: "Kategori masih dipakai barang operasional." };
+  if (!sheet) return { ok: true, data: { id: id } };
+  var rows = sheet.getDataRange().getValues();
+  for (var r = 1; r < rows.length; r++) if (rows[r][0] === id) { sheet.deleteRow(r + 1); clearCached(tenantCacheKey("stok-operasional", session)); return { ok: true, data: { id: id } }; }
+  return { ok: false, error: "Kategori tidak ditemukan." };
+}

@@ -147,6 +147,21 @@ export interface KategoriBahan {
   nama: string;
 }
 
+export interface StokOperasional {
+  id: string;
+  kategori_id: string;
+  kategori_nama?: string;
+  nama: string;
+  satuan: string;
+  stok_saat_ini: number;
+  batas_minimum: number;
+}
+
+export interface KategoriOperasional {
+  id: string;
+  nama: string;
+}
+
 export interface Komposisi {
   id: string;
   menu_id: string;
@@ -281,6 +296,7 @@ export interface ChecklistLog {
 export interface StokLog {
   id: string;
   bahan_id: string;
+  sumber?: 'bahan' | 'operasional';
   bahan_nama?: string;
   perubahan: number;
   stok_akhir: number;
