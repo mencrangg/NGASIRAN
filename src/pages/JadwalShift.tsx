@@ -218,7 +218,7 @@ export const JadwalShift: React.FC = () => {
         <select
           value={currentVal}
           onChange={e => setPendingCell(staffItem.id, day.key, e.target.value)}
-          className="w-full border-2 border-[#111111] rounded-[5px] p-1.5 text-xs font-bold bg-white cursor-pointer"
+          className="w-full border-2 border-[#121212] rounded-[5px] p-1.5 text-xs font-bold bg-white cursor-pointer"
         >
           <option value="">— Libur —</option>
           {shifts.map(s => <option key={s.id} value={s.id}>{s.nama}</option>)}
@@ -231,7 +231,7 @@ export const JadwalShift: React.FC = () => {
       return (
         <div className="space-y-1.5">
           {entries.map(item => (
-            <div key={item.id} className="bg-[#FFFDF5] border border-[#111111] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#111111]">
+            <div key={item.id} className="bg-[#FFF8E7] border border-[#121212] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#121212]">
               <p className="text-xs font-display font-black leading-tight truncate" title={shiftLabel(item)}>{shiftLabel(item)}</p>
             </div>
           ))}
@@ -247,7 +247,7 @@ export const JadwalShift: React.FC = () => {
       return (
         <div className="space-y-1.5">
           {entries.map(item => (
-            <div key={item.id} className="bg-[#FFFDF5] border border-[#111111] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#111111]">
+            <div key={item.id} className="bg-[#FFF8E7] border border-[#121212] rounded-[5px] px-1.5 py-1 shadow-[1px_1px_0_#121212]">
               <div className="flex items-start gap-1">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold leading-tight line-clamp-2">{item.catatan}</p>
@@ -267,29 +267,29 @@ export const JadwalShift: React.FC = () => {
 
   return (
     <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-5">
-      {toast && <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2"><Check size={16} className="text-[#A3E635]" />{toast}</div>}
+      {toast && <div className="fixed top-20 right-4 z-50 bg-[#121212] text-white px-4 py-2.5 rounded-[10px] border-[2px] border-white shadow-[2px_2px_0_#FFEA00] font-display font-black text-xs uppercase flex items-center gap-2"><Check size={16} className="text-[#A3E635]" />{toast}</div>}
 
       {/* Header */}
-      <header className="page-sticky-header bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <header className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => navigate('/lainnya')} className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center cursor-pointer"><ArrowLeft size={20} /></button>
+          <button type="button" onClick={() => navigate('/lainnya')} className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer"><ArrowLeft size={20} /></button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-[#FFE600] px-2.5 py-0.5 rounded-full border border-[#111111] font-display font-black text-[10px] uppercase">Operasional Kafe</span>
+              <span className="bg-[#FFEA00] px-2.5 py-0.5 rounded-full border border-[#121212] font-display font-black text-[10px] uppercase">Operasional Kafe</span>
               <span className="text-xs text-neutral-500 font-mono">Jadwal Mingguan</span>
             </div>
             <h1 className="font-display font-black text-2xl sm:text-3xl uppercase mt-1">Jadwal Shift &amp; Tugas Masak</h1>
             <p className="text-xs text-neutral-600 mt-0.5">Tanggal aktual, nama staff di kiri, dan hari dalam satu tabel mingguan.</p>
           </div>
         </div>
-        <div className="flex bg-[#FFFDF5] p-1.5 rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] w-full sm:w-auto">
-          <button type="button" onClick={() => { setTab('shift'); if (isEditMode) cancelEditMode(); }} className={`flex-1 px-4 py-2 rounded-[6px] font-display font-black text-xs uppercase flex justify-center gap-1.5 ${tab === 'shift' ? 'bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]' : 'text-neutral-600'}`}><Users size={16} />Jadwal Shift</button>
-          <button type="button" onClick={() => { setTab('masak'); if (isEditMode) cancelEditMode(); }} className={`flex-1 px-4 py-2 rounded-[6px] font-display font-black text-xs uppercase flex justify-center gap-1.5 ${tab === 'masak' ? 'bg-[#2563EB] text-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]' : 'text-neutral-600'}`}><ChefHat size={16} />Tugas Masak</button>
+        <div className="flex bg-[#FFF8E7] p-1.5 rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] w-full sm:w-auto">
+          <button type="button" onClick={() => { setTab('shift'); if (isEditMode) cancelEditMode(); }} className={`flex-1 px-4 py-2 rounded-[10px] font-display font-black text-xs uppercase flex justify-center gap-1.5 ${tab === 'shift' ? 'bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]' : 'text-neutral-600'}`}><Users size={16} />Jadwal Shift</button>
+          <button type="button" onClick={() => { setTab('masak'); if (isEditMode) cancelEditMode(); }} className={`flex-1 px-4 py-2 rounded-[10px] font-display font-black text-xs uppercase flex justify-center gap-1.5 ${tab === 'masak' ? 'bg-[#2563EB] text-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]' : 'text-neutral-600'}`}><ChefHat size={16} />Tugas Masak</button>
         </div>
       </header>
 
       {/* Week nav */}
-      <section className="bg-[#FFFDF5] rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-3 flex flex-col sm:flex-row justify-between gap-3">
+      <section className="bg-[#FFF8E7] rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 flex flex-col sm:flex-row justify-between gap-3">
         <div className="flex items-center gap-2">
           <CalendarDays size={19} className="text-[#2563EB]" />
           <div>
@@ -304,7 +304,7 @@ export const JadwalShift: React.FC = () => {
         </div>
       </section>
 
-      {isLoading && <div className="bg-white rounded-[10px] border-[2px] border-[#111111] p-12 text-center"><RotateCcw className="mx-auto animate-spin" /><p className="text-xs mt-3">Memuat jadwal...</p></div>}
+      {isLoading && <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-12 text-center"><RotateCcw className="mx-auto animate-spin" /><p className="text-xs mt-3">Memuat jadwal...</p></div>}
       {error && !isLoading && <div className="bg-red-50 border-2 border-red-700 p-4 text-xs font-bold flex justify-between"><span>{error}</span><Button size="sm" variant="secondary" onClick={load}>Coba Lagi</Button></div>}
 
       {!isLoading && !error && (
@@ -324,38 +324,38 @@ export const JadwalShift: React.FC = () => {
                 <Button type="button" variant="secondary" onClick={() => setIsMasterShiftOpen(true)} leftIcon={<Settings size={15} />}>Master Shift</Button>
               )}
               {canManage && tab === 'shift' && !isEditMode && (
-                <Button type="button" onClick={enterEditMode} leftIcon={<Edit2 size={15} />} className="bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase px-4 py-2 rounded-[6px]">Edit Jadwal Shift</Button>
+                <Button type="button" onClick={enterEditMode} leftIcon={<Edit2 size={15} />} className="bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase px-4 py-2 rounded-[10px]">Edit Jadwal Shift</Button>
               )}
               {canManage && tab === 'shift' && isEditMode && (
                 <>
                   <Button type="button" variant="secondary" onClick={cancelEditMode} leftIcon={<X size={15} />}>Batal</Button>
-                  <Button type="button" onClick={saveAllShifts} disabled={bulkSaving} leftIcon={<Save size={15} />} className="bg-[#A3E635] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase px-4 py-2 rounded-[6px]">
+                  <Button type="button" onClick={saveAllShifts} disabled={bulkSaving} leftIcon={<Save size={15} />} className="bg-[#A3E635] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase px-4 py-2 rounded-[10px]">
                     {bulkSaving ? 'Menyimpan...' : 'Simpan Shift'}
                   </Button>
                 </>
               )}
               {canManage && tab === 'masak' && (
-                <Button type="button" onClick={() => openTugas()} leftIcon={<Plus size={16} />} className="bg-[#2563EB] text-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase px-4 py-2 rounded-[6px]">Tambah Tugas Masak</Button>
+                <Button type="button" onClick={() => openTugas()} leftIcon={<Plus size={16} />} className="bg-[#2563EB] text-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase px-4 py-2 rounded-[10px]">Tambah Tugas Masak</Button>
               )}
             </div>
           </div>
 
           {/* Edit mode banner */}
           {isEditMode && (
-            <div className="bg-[#FFE600] border-[2px] border-[#111111] rounded-[8px] px-4 py-2.5 flex items-center gap-2 text-xs font-display font-black uppercase shadow-[2px_2px_0_#111111]">
+            <div className="bg-[#FFEA00] border-[2px] border-[#121212] rounded-[12px] px-4 py-2.5 flex items-center gap-2 text-xs font-display font-black uppercase shadow-[1px_1px_0_#121212]">
               <Edit2 size={14} />
               Mode Edit Aktif — Atur shift setiap sel lalu klik <span className="underline">Simpan Shift</span> untuk menyimpan semua sekaligus.
             </div>
           )}
 
           {/* Weekly table */}
-          <div className="overflow-x-auto bg-white rounded-[10px] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111]">
+          <div className="overflow-x-auto bg-white rounded-[10px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212]">
             <table className="w-full min-w-[900px] border-collapse">
-              <thead className={tab === 'shift' ? (isEditMode ? 'bg-[#FFE600]' : 'bg-[#FFE600]') : 'bg-[#2563EB] text-white'}>
+              <thead className={tab === 'shift' ? (isEditMode ? 'bg-[#FFEA00]' : 'bg-[#FFEA00]') : 'bg-[#2563EB] text-white'}>
                 <tr>
-                  <th className={`p-3 text-left text-sm font-display font-black uppercase sticky left-0 z-10 min-w-48 ${tab === 'shift' ? 'bg-[#FFE600]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
+                  <th className={`p-3 text-left text-sm font-display font-black uppercase sticky left-0 z-10 min-w-48 ${tab === 'shift' ? 'bg-[#FFEA00]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
                   {days.map(day => (
-                    <th key={day.key} className="p-3 text-center text-sm font-display font-black uppercase min-w-32 border-l border-[#111111]">
+                    <th key={day.key} className="p-3 text-center text-sm font-display font-black uppercase min-w-32 border-l border-[#121212]">
                       <span className="block">{day.name}</span>
                       <span className="block text-xs font-mono normal-case mt-0.5">{formatDate(day.date)}</span>
                     </th>
@@ -364,10 +364,10 @@ export const JadwalShift: React.FC = () => {
               </thead>
               <tbody>
                 {scheduledStaff.length ? scheduledStaff.map(staffItem => (
-                  <tr key={staffItem.id} className={`border-b border-neutral-200 last:border-0 ${isEditMode ? 'bg-[#FFFDF5]' : ''}`}>
-                    <td className={`p-3 text-left sticky left-0 border-r border-neutral-200 z-10 ${isEditMode ? 'bg-[#FFFDF5]' : 'bg-white'}`}>
+                  <tr key={staffItem.id} className={`border-b border-neutral-200 last:border-0 ${isEditMode ? 'bg-[#FFF8E7]' : ''}`}>
+                    <td className={`p-3 text-left sticky left-0 border-r border-neutral-200 z-10 ${isEditMode ? 'bg-[#FFF8E7]' : 'bg-white'}`}>
                       <div className="flex gap-2 items-center">
-                        <span className="w-8 h-8 rounded-full bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center font-display font-black text-sm">{staffItem.name.charAt(0)}</span>
+                        <span className="w-8 h-8 rounded-full bg-[#2563EB] text-white border border-[#121212] flex items-center justify-center font-display font-black text-sm">{staffItem.name.charAt(0)}</span>
                         <div>
                           <p className="font-display font-black text-sm">{staffItem.name}</p>
                           <p className="text-xs uppercase text-neutral-500">{staffItem.role}</p>
@@ -396,7 +396,7 @@ export const JadwalShift: React.FC = () => {
           {/* Existing shifts */}
           <div className="space-y-2">
             {shifts.map(s => (
-              <div key={s.id} className="flex items-center justify-between bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] px-3 py-2 shadow-[2px_2px_0_#111111]">
+              <div key={s.id} className="flex items-center justify-between bg-[#FFF8E7] border-[2px] border-[#121212] rounded-[10px] px-3 py-2 shadow-[1px_1px_0_#121212]">
                 <div>
                   <p className="font-display font-black text-xs">{s.nama}</p>
                   <p className="text-[10px] font-mono text-neutral-500">{s.jam_mulai} – {s.jam_selesai}</p>
@@ -413,16 +413,16 @@ export const JadwalShift: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-display font-bold uppercase mb-1">Jam Mulai</label>
-                <input type="time" value={newShiftMulai} onChange={e => setNewShiftMulai(e.target.value)} className="w-full border-2 border-[#111111] rounded-[6px] p-2 text-xs font-mono" />
+                <input type="time" value={newShiftMulai} onChange={e => setNewShiftMulai(e.target.value)} className="w-full border-2 border-[#121212] rounded-[10px] p-2 text-xs font-mono" />
               </div>
               <div>
                 <label className="block text-xs font-display font-bold uppercase mb-1">Jam Selesai</label>
-                <input type="time" value={newShiftSelesai} onChange={e => setNewShiftSelesai(e.target.value)} className="w-full border-2 border-[#111111] rounded-[6px] p-2 text-xs font-mono" />
+                <input type="time" value={newShiftSelesai} onChange={e => setNewShiftSelesai(e.target.value)} className="w-full border-2 border-[#121212] rounded-[10px] p-2 text-xs font-mono" />
               </div>
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setIsMasterShiftOpen(false)}>Tutup</Button>
-              <Button type="submit" disabled={savingShift} className="bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase px-4 py-2 rounded-[6px]">{savingShift ? 'Menyimpan...' : 'Tambah Shift'}</Button>
+              <Button type="submit" disabled={savingShift} className="bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase px-4 py-2 rounded-[10px]">{savingShift ? 'Menyimpan...' : 'Tambah Shift'}</Button>
             </div>
           </form>
         </div>
@@ -433,22 +433,22 @@ export const JadwalShift: React.FC = () => {
         <form onSubmit={saveTugas} className="space-y-4">
           <div>
             <label className="block text-xs font-display font-bold uppercase mb-1">Tanggal</label>
-            <input type="date" value={tugasTanggal} min={days[0].key} max={days[6].key} onChange={e => setTugasTanggal(e.target.value)} required className="w-full border-2 border-[#111111] rounded-[6px] p-2 text-xs font-mono" />
+            <input type="date" value={tugasTanggal} min={days[0].key} max={days[6].key} onChange={e => setTugasTanggal(e.target.value)} required className="w-full border-2 border-[#121212] rounded-[10px] p-2 text-xs font-mono" />
           </div>
           <div>
             <label className="block text-xs font-display font-bold uppercase mb-1">Nama Staff</label>
-            <select value={tugasUserId} onChange={e => setTugasUserId(e.target.value)} className="w-full border-2 border-[#111111] rounded-[6px] p-2 text-xs font-bold">
+            <select value={tugasUserId} onChange={e => setTugasUserId(e.target.value)} className="w-full border-2 border-[#121212] rounded-[10px] p-2 text-xs font-bold">
               {scheduledStaff.map(item => <option key={item.id} value={item.id}>{item.name} ({item.role})</option>)}
             </select>
           </div>
           <Input label="Label Target Tampilan (Opsional)" value={target} onChange={e => setTarget(e.target.value)} />
           <div>
             <label className="block text-xs font-display font-bold uppercase mb-1">Tugas Masak</label>
-            <textarea rows={3} required value={catatan} onChange={e => setCatatan(e.target.value)} className="w-full border-2 border-[#111111] rounded-[6px] p-2 text-xs" placeholder="Contoh: Seduh Cold Brew 10L..." />
+            <textarea rows={3} required value={catatan} onChange={e => setCatatan(e.target.value)} className="w-full border-2 border-[#121212] rounded-[10px] p-2 text-xs" placeholder="Contoh: Seduh Cold Brew 10L..." />
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setIsTugasModalOpen(false)}>Batal</Button>
-            <Button type="submit" disabled={saving} className="bg-[#2563EB] text-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase px-4 py-2 rounded-[6px]">{saving ? 'Menyimpan...' : 'Simpan Tugas Masak'}</Button>
+            <Button type="submit" disabled={saving} className="bg-[#2563EB] text-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase px-4 py-2 rounded-[10px]">{saving ? 'Menyimpan...' : 'Simpan Tugas Masak'}</Button>
           </div>
         </form>
       </Modal>
@@ -458,14 +458,14 @@ export const JadwalShift: React.FC = () => {
         <div className="space-y-3">
           <p className="text-xs text-neutral-600">Owner tidak dapat dimasukkan ke jadwal. Pilih role yang boleh tampil dan menerima jadwal shift maupun tugas masak.</p>
           {(['staff', 'admin'] as UserRole[]).map(role => (
-            <label key={role} className="flex gap-2 p-3 border-2 border-[#111111] rounded-[6px] cursor-pointer">
+            <label key={role} className="flex gap-2 p-3 border-2 border-[#121212] rounded-[10px] cursor-pointer">
               <input type="checkbox" checked={allowedRoles.includes(role)} onChange={() => setAllowedRoles(roles => roles.includes(role) ? roles.filter(r => r !== role) : [...roles, role])} />
               <span className="font-display font-black text-xs uppercase">{role === 'staff' ? 'Staff Kasir' : 'Admin'}</span>
             </label>
           ))}
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setIsRoleModalOpen(false)}>Batal</Button>
-            <Button variant="primary" onClick={saveRoles} disabled={!allowedRoles.length} className="bg-[#FFE600] font-black">Simpan Role</Button>
+            <Button variant="primary" onClick={saveRoles} disabled={!allowedRoles.length} className="bg-[#FFEA00] font-black">Simpan Role</Button>
           </div>
         </div>
       </Modal>

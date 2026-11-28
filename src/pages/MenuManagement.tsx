@@ -31,6 +31,7 @@ export const MenuManagement: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingItem, setEditingItem] = useState<Partial<MenuItem> | null>(null);
   const [priceInput, setPriceInput] = useState<string>('');
+  const [pendingItems, setPendingItems] = useState<MenuItem[]>([]);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -68,6 +69,7 @@ export const MenuManagement: React.FC = () => {
   });
 
   const handleOpenAdd = () => {
+    setPendingItems([]);
     setEditingItem({
       id: '',
       nama: '',
@@ -84,51 +86,80 @@ export const MenuManagement: React.FC = () => {
   };
 
   const handleOpenEdit = (item: MenuItem) => {
+    setPendingItems([]);
     setEditingItem({ ...item });
     setPriceInput(String(item.harga));
     setErrorMsg('');
     setIsModalOpen(true);
   };
 
-  const handleSave = async () => {
+  const currentItem = (): MenuItem | null => {
     if (!editingItem?.nama?.trim()) {
       setErrorMsg('Nama menu wajib diisi.');
-      return;
+      return null;
     }
 
     const numericPrice = parseRupiahInput(priceInput);
     if (numericPrice <= 0) {
       setErrorMsg('Harga menu harus lebih dari 0.');
-      return;
+      return null;
     }
+
+    return {
+      id: editingItem.id || `menu-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+      nama: editingItem.nama.trim(),
+      harga: numericPrice,
+      kategori_id: editingItem.kategori_id || categories[0]?.id || 'cat-1',
+      deskripsi: editingItem.deskripsi || '',
+      gambar: editingItem.gambar || '☕',
+      tersedia: editingItem.tersedia ?? true,
+      stok: typeof editingItem.stok === 'number' ? editingItem.stok : 20,
+    };
+  };
+
+  const handleQueueItem = () => {
+    const item = currentItem();
+    if (!item) return;
+    setPendingItems((items) => [...items, item]);
+    setEditingItem({ ...editingItem, nama: '', deskripsi: '' });
+    setErrorMsg('');
+  };
+
+  const handleSave = async () => {
+    const hasCurrentName = Boolean(editingItem?.nama?.trim());
+    const item = hasCurrentName || pendingItems.length === 0 ? currentItem() : null;
+    if ((hasCurrentName || pendingItems.length === 0) && !item) return;
+    const itemsToSave = [...pendingItems, ...(item ? [item] : [])];
+    const isEditing = Boolean(editingItem?.id);
 
     setIsSaving(true);
     setErrorMsg('');
+    if (!isEditing) {
+      setPendingItems(itemsToSave);
+      setEditingItem((previous) => previous ? { ...previous, nama: '', deskripsi: '' } : previous);
+    }
 
     try {
-      const itemToSave: MenuItem = {
-        id: editingItem.id || '',
-        nama: editingItem.nama.trim(),
-        harga: numericPrice,
-        kategori_id: editingItem.kategori_id || categories[0]?.id || 'cat-1',
-        deskripsi: editingItem.deskripsi || '',
-        gambar: editingItem.gambar || '☕',
-        tersedia: editingItem.tersedia ?? true,
-        stok: typeof editingItem.stok === 'number' ? editingItem.stok : 20,
-      };
-
-      const res = await apiRequest('save_menu_item', { item: itemToSave });
-      if (res.ok && res.data?.item) {
+      for (let index = 0; index < itemsToSave.length; index++) {
+        const itemToSave = itemsToSave[index];
+        const res = await apiRequest('save_menu_item', { item: itemToSave });
+        if (!res.ok || !res.data?.item) {
+          if (!isEditing) {
+            setPendingItems(itemsToSave.slice(index));
+            setEditingItem((previous) => previous ? { ...previous, nama: '', deskripsi: '' } : previous);
+          }
+          setErrorMsg(res.error || 'Gagal menyimpan menu. Menu yang belum tersimpan tetap dalam daftar.');
+          return;
+        }
         const saved = {
           ...itemToSave,
           ...res.data.item,
           kategori_nama: categories.find((category) => category.id === itemToSave.kategori_id)?.nama || '',
         } as MenuItem;
         setMenuItems((items) => [...items.filter((item) => item.id !== saved.id), saved].sort((a, b) => a.nama.localeCompare(b.nama, 'id')));
-        setIsModalOpen(false);
-      } else {
-        setErrorMsg(res.error || 'Gagal menyimpan menu');
+        setPendingItems(itemsToSave.slice(index + 1));
       }
+      setIsModalOpen(false);
     } catch (err: any) {
       setErrorMsg(err.message || 'Error simpan menu');
     } finally {
@@ -185,18 +216,18 @@ export const MenuManagement: React.FC = () => {
   return (
     <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-4">
       {/* Header */}
-      <div className="page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFDF5] py-2">
+      <div className="page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFF8E7] py-2">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/lainnya')}
-            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
             title="Kembali ke Lainnya"
           >
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
-            <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+            <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] flex items-center gap-2">
               <UtensilsCrossed size={26} strokeWidth={2.5} />
               <span>Kelola Daftar Menu</span>
             </h2>
@@ -232,9 +263,9 @@ export const MenuManagement: React.FC = () => {
         </div>
       </div>
 
-      <div className="rounded-[8px] border-[2px] border-[#111111] bg-white p-3 shadow-[3px_3px_0_#111111] space-y-3">
-        <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari menu..." className="h-10 w-full rounded-[6px] border-[2px] border-[#111111] bg-[#FFFDF5] pl-9 pr-3 text-xs font-bold outline-none focus:bg-[#FEF9C3]" /></div>
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedCategory('all')} className={`rounded-full border border-[#111111] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === 'all' ? 'bg-[#111111] text-white' : 'bg-white'}`}>Semua ({menuItems.length})</button>{categories.map((category) => <button key={category.id} type="button" onClick={() => setSelectedCategory(category.id)} className={`rounded-full border border-[#111111] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === category.id ? 'bg-[#FFE600] text-[#111111]' : 'bg-white'}`}>{category.nama} ({menuItems.filter((item) => item.kategori_id === category.id).length})</button>)}</div>
+      <div className="rounded-[12px] border-[2px] border-[#121212] bg-white p-3 shadow-[1px_1px_0_#121212] space-y-3">
+        <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari menu..." className="h-10 w-full rounded-[10px] border-[2px] border-[#121212] bg-[#FFF8E7] pl-9 pr-3 text-xs font-bold outline-none focus:bg-[#FEF9C3]" /></div>
+        <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedCategory('all')} className={`rounded-full border border-[#121212] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === 'all' ? 'bg-[#121212] text-white' : 'bg-white'}`}>Semua ({menuItems.length})</button>{categories.map((category) => <button key={category.id} type="button" onClick={() => setSelectedCategory(category.id)} className={`rounded-full border border-[#121212] px-3 py-1.5 text-[10px] font-display font-black uppercase ${selectedCategory === category.id ? 'bg-[#FFEA00] text-[#121212]' : 'bg-white'}`}>{category.nama} ({menuItems.filter((item) => item.kategori_id === category.id).length})</button>)}</div>
       </div>
 
       {/* Menu Items Table / Grid */}
@@ -242,10 +273,10 @@ export const MenuManagement: React.FC = () => {
         {filteredMenuItems.map((item) => (
           <div
             key={item.id}
-            className="bg-white rounded-[8px] border-[2px] border-[#111111] p-3.5 shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-2.5"
+            className="bg-white rounded-[12px] border-[2px] border-[#121212] p-3.5 shadow-[1px_1px_0_#121212] flex flex-col justify-between gap-2.5"
           >
             <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-[6px] bg-[#FFFDF5] border-[1.5px] border-[#111111] flex items-center justify-center text-2xl shadow-[1.5px_1.5px_0_#111111] shrink-0">
+              <div className="w-12 h-12 rounded-[10px] bg-[#FFF8E7] border-[1.5px] border-[#121212] flex items-center justify-center text-2xl shadow-[1px_1px_0_#121212] shrink-0">
                 {item.gambar || '☕'}
               </div>
 
@@ -255,17 +286,17 @@ export const MenuManagement: React.FC = () => {
                     {item.kategori_nama || 'Menu'}
                   </span>
                   {item.tersedia ? (
-                    <span className="text-[10px] font-extrabold text-[#111111] bg-[#A3E635] px-1.5 py-0.5 rounded border border-[#111111]">
+                    <span className="text-[10px] font-extrabold text-[#121212] bg-[#A3E635] px-1.5 py-0.5 rounded border border-[#121212]">
                       Tersedia
                     </span>
                   ) : (
-                    <span className="text-[10px] font-extrabold text-white bg-neutral-600 px-1.5 py-0.5 rounded border border-[#111111]">
+                    <span className="text-[10px] font-extrabold text-white bg-neutral-600 px-1.5 py-0.5 rounded border border-[#121212]">
                       Nonaktif
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-display font-black text-sm text-[#111111] mt-1 truncate">
+                <h3 className="font-display font-black text-sm text-[#121212] mt-1 truncate">
                   {item.nama}
                 </h3>
                 <p className="font-mono-code font-bold text-xs text-[#2563EB] mt-0.5">
@@ -306,24 +337,37 @@ export const MenuManagement: React.FC = () => {
             </div>
           </div>
         ))}
-        {!filteredMenuItems.length && <div className="col-span-full rounded-[8px] border-[2px] border-[#111111] bg-white p-10 text-center text-xs font-bold">Menu tidak ditemukan.</div>}
+        {!filteredMenuItems.length && <div className="col-span-full rounded-[12px] border-[2px] border-[#121212] bg-white p-10 text-center text-xs font-bold">Menu tidak ditemukan.</div>}
       </div>
 
       {/* Add / Edit Menu Modal */}
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => { if (!isSaving) setIsModalOpen(false); }}
         title={editingItem?.id ? 'Ubah Data Menu' : 'Tambah Menu Baru'}
         subtitle="Pastikan harga dan kategori sudah sesuai dengan operasional kasir."
         maxWidth="md"
       >
         <div className="flex flex-col gap-3.5">
+          {!editingItem?.id && pendingItems.length > 0 && (
+            <div className="rounded-[10px] border-2 border-[#121212] bg-[#FFF8E7] p-3">
+              <p className="font-display text-xs font-bold uppercase">Daftar menu ({pendingItems.length})</p>
+              <ul className="mt-2 space-y-2">
+                {pendingItems.map((item, index) => (
+                  <li key={index} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="min-w-0 break-words">{item.gambar} {item.nama} · {formatRupiah(item.harga)}</span>
+                    <button type="button" disabled={isSaving} onClick={() => setPendingItems((items) => items.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Hapus ${item.nama} dari daftar`} className="shrink-0 rounded p-2 hover:bg-white"><Trash2 size={16} /></button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* Quick Emoji Picker */}
           <div>
-            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1">
               Pilih Icon Emoji / Simbol
             </label>
-            <div className="flex flex-wrap gap-1.5 bg-[#FFFDF5] p-2 rounded-[6px] border-[1.5px] border-[#111111]">
+            <div className="flex flex-wrap gap-1.5 bg-[#FFF8E7] p-2 rounded-[10px] border-[1.5px] border-[#121212]">
               {POPULAR_EMOJIS.map((emoji) => (
                 <button
                   key={emoji}
@@ -331,7 +375,7 @@ export const MenuManagement: React.FC = () => {
                   onClick={() => setEditingItem({ ...editingItem, gambar: emoji })}
                   className={`w-9 h-9 text-lg rounded-[5px] border-[1.5px] flex items-center justify-center cursor-pointer transition-all ${
                     editingItem?.gambar === emoji
-                      ? 'bg-[#FFE600] border-[#111111] shadow-[2px_2px_0_#111111]'
+                      ? 'bg-[#FFEA00] border-[#121212] shadow-[1px_1px_0_#121212]'
                       : 'bg-white border-neutral-300 hover:border-black'
                   }`}
                 >
@@ -352,7 +396,7 @@ export const MenuManagement: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212]">
                   Kategori <span className="text-[#FF5C8A]">*</span>
                 </label>
                 <button
@@ -371,7 +415,7 @@ export const MenuManagement: React.FC = () => {
               <select
                 value={editingItem?.kategori_id || ''}
                 onChange={(e) => setEditingItem({ ...editingItem, kategori_id: e.target.value })}
-                className="w-full h-12 px-3 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+                className="w-full h-12 px-3 bg-white text-[#121212] text-xs font-bold rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -401,7 +445,7 @@ export const MenuManagement: React.FC = () => {
             />
 
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1">
                 Status Ketersediaan
               </label>
               <button
@@ -409,9 +453,9 @@ export const MenuManagement: React.FC = () => {
                 onClick={() =>
                   setEditingItem({ ...editingItem, tersedia: !editingItem?.tersedia })
                 }
-                className={`w-full h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                className={`w-full h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                   editingItem?.tersedia
-                    ? 'bg-[#A3E635] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    ? 'bg-[#A3E635] text-[#121212] shadow-[1px_1px_0_#121212]'
                     : 'bg-neutral-200 text-neutral-600'
                 }`}
               >
@@ -443,12 +487,19 @@ export const MenuManagement: React.FC = () => {
             </p>
           )}
 
+          {!editingItem?.id && (
+            <Button type="button" variant="secondary" onClick={handleQueueItem} disabled={isSaving} leftIcon={<Plus size={16} />}>
+              Tambahkan ke Daftar
+            </Button>
+          )}
+
           <div className="flex gap-2.5 pt-2">
             <Button
               type="button"
               variant="secondary"
               onClick={() => setIsModalOpen(false)}
               className="flex-1"
+              disabled={isSaving}
             >
               Batal
             </Button>
@@ -459,7 +510,7 @@ export const MenuManagement: React.FC = () => {
               className="flex-1 font-black"
               disabled={isSaving}
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan Menu'}
+              {isSaving ? 'Menyimpan...' : pendingItems.length ? `Simpan ${pendingItems.length + (editingItem?.nama?.trim() ? 1 : 0)} Menu` : 'Simpan Menu'}
             </Button>
           </div>
         </div>
@@ -474,12 +525,12 @@ export const MenuManagement: React.FC = () => {
       >
         <form onSubmit={handleSaveCategory} className="space-y-4">
           {categoryError && (
-            <div className="p-2.5 bg-red-50 border-[1.5px] border-[#BA1A1A] rounded-[6px] text-xs font-bold text-[#BA1A1A]">
+            <div className="p-2.5 bg-red-50 border-[1.5px] border-[#BA1A1A] rounded-[10px] text-xs font-bold text-[#BA1A1A]">
               {categoryError}
             </div>
           )}
           <div className="space-y-1.5 max-h-36 overflow-y-auto">
-            {categories.map((category) => <div key={category.id} className="flex items-center justify-between gap-2 border border-[#111111] bg-[#FFFDF5] rounded-[5px] px-2.5 py-2"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} title="Hapus kategori" className="w-7 h-7 rounded border border-[#111111] bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111] flex items-center justify-center"><Trash2 size={13} /></button></div>)}
+            {categories.map((category) => <div key={category.id} className="flex items-center justify-between gap-2 border border-[#121212] bg-[#FFF8E7] rounded-[5px] px-2.5 py-2"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} title="Hapus kategori" className="w-7 h-7 rounded border border-[#121212] bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#121212] flex items-center justify-center"><Trash2 size={13} /></button></div>)}
           </div>
           <Input
             label="Nama Kategori Baru"
@@ -501,7 +552,7 @@ export const MenuManagement: React.FC = () => {
               type="submit"
               variant="primary"
               disabled={isSavingCategory}
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               {isSavingCategory ? 'Menyimpan...' : 'Simpan Kategori'}
             </Button>

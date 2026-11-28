@@ -270,21 +270,21 @@ export const Chatbot: React.FC = () => {
   return (
     <div className="flex-1 w-full h-[calc(100vh-60px)] flex flex-col p-2 sm:p-4 lg:px-8 gap-3">
       {/* Top Header Card */}
-      <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-3 sm:p-4 flex items-center justify-between shrink-0">
+      <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => navigate('/lainnya')}
-            className="w-9 h-9 sm:w-10 sm:h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
             title="Kembali ke Lainnya"
           >
             <ArrowLeft size={18} strokeWidth={2.8} />
           </button>
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[6px] bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-xl text-[#111111] shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-xl text-[#121212] shrink-0">
             <Bot size={22} strokeWidth={2.5} />
           </div>
           <div>
-            <h2 className="font-display font-black text-sm sm:text-base text-[#111111] uppercase tracking-tight">
+            <h2 className="font-display font-black text-sm sm:text-base text-[#121212] uppercase tracking-tight">
               NGASIRAN AI Assistant
             </h2>
             <p className="text-[11px] text-neutral-500 font-mono flex items-center gap-1.5 mt-0.5">
@@ -302,7 +302,7 @@ export const Chatbot: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenSettings}
-            className="px-2.5 py-1.5 bg-[#FFFDF5] hover:bg-neutral-100 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-bold text-xs uppercase flex items-center gap-1 text-[#111111] transition-transform active:translate-x-0.5 active:translate-y-0.5"
+            className="px-2.5 py-1.5 bg-[#FFF8E7] hover:bg-neutral-100 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-bold text-xs uppercase flex items-center gap-1 text-[#121212] transition-transform active:translate-x-0.5 active:translate-y-0.5"
             title="Pilih Mesin Asisten AI"
           >
             <Key size={14} />
@@ -313,7 +313,7 @@ export const Chatbot: React.FC = () => {
             <button
               type="button"
               onClick={handleClearHistory}
-              className="p-1.5 bg-[#FFFDF5] hover:bg-red-50 text-neutral-600 hover:text-[#BA1A1A] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] transition-transform active:translate-x-0.5 active:translate-y-0.5"
+              className="p-1.5 bg-[#FFF8E7] hover:bg-red-50 text-neutral-600 hover:text-[#BA1A1A] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] transition-transform active:translate-x-0.5 active:translate-y-0.5"
               title="Bersihkan percakapan"
             >
               <Trash2 size={16} />
@@ -323,19 +323,19 @@ export const Chatbot: React.FC = () => {
       </div>
 
       {/* Main Chat Stream Container */}
-      <div className="flex-1 bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-3 sm:p-4 overflow-y-auto space-y-4">
+      <div className="flex-1 bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 overflow-y-auto space-y-4">
         {/* Welcome Empty State */}
         {messages.length === 0 && (
           <div className="max-w-lg mx-auto py-6 sm:py-8 text-center space-y-4">
-            <div className="w-16 h-16 rounded-[8px] bg-[#FFE600] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center text-[#111111] mx-auto animate-bounce">
+            <div className="w-16 h-16 rounded-[12px] bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-[#121212] mx-auto animate-bounce">
               <Sparkles size={32} />
             </div>
 
             <div>
-              <span className="font-display font-black text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#111111]">
+              <span className="font-display font-black text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#121212]">
                 AI Chatbot dengan Real Tool Calling
               </span>
-              <h3 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] mt-2">
+              <h3 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] mt-2">
                 Tanya Apapun Tentang Kafe Anda!
               </h3>
               <p className="text-xs text-neutral-600 mt-1 leading-relaxed">
@@ -354,7 +354,7 @@ export const Chatbot: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(s.text)}
-                    className="p-2.5 rounded-[8px] bg-[#FFFDF5] hover:bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] text-left text-xs font-bold text-[#111111] flex items-center gap-2 transition-all active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                    className="p-2.5 rounded-[12px] bg-[#FFF8E7] hover:bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] text-left text-xs font-bold text-[#121212] flex items-center gap-2 transition-all active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
                   >
                     <span className="text-base">{s.icon}</span>
                     <span className="line-clamp-2 leading-tight">{s.text}</span>
@@ -376,10 +376,10 @@ export const Chatbot: React.FC = () => {
             >
               {/* Message Bubble */}
               <div
-                className={`max-w-[88%] sm:max-w-[78%] rounded-[8px] p-3.5 border-[2px] border-[#111111] leading-relaxed text-xs sm:text-sm whitespace-pre-wrap ${
+                className={`max-w-[88%] sm:max-w-[78%] rounded-[12px] p-3.5 border-[2px] border-[#121212] leading-relaxed text-xs sm:text-sm whitespace-pre-wrap ${
                   isUser
-                    ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111] rounded-tr-none'
-                    : 'bg-[#FFFFFF] text-[#111111] shadow-[3px_3px_0_#111111] rounded-tl-none'
+                    ? 'bg-[#FFEA00] text-[#121212] shadow-[1px_1px_0_#121212] rounded-tr-none'
+                    : 'bg-[#FFFFFF] text-[#121212] shadow-[1px_1px_0_#121212] rounded-tl-none'
                 }`}
               >
                 {!isUser && (
@@ -390,7 +390,7 @@ export const Chatbot: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => copyToClipboard(msg.content, msg.id)}
-                      className="text-neutral-400 hover:text-[#111111]"
+                      className="text-neutral-400 hover:text-[#121212]"
                       title="Salin jawaban"
                     >
                       {copiedId === msg.id ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
@@ -408,7 +408,7 @@ export const Chatbot: React.FC = () => {
                       return (
                         <div
                           key={idx}
-                          className="bg-[#FFFDF5] rounded-[6px] border-[1.5px] border-[#111111] p-2 text-xs text-[#111111]"
+                          className="bg-[#FFF8E7] rounded-[10px] border-[1.5px] border-[#121212] p-2 text-xs text-[#121212]"
                         >
                           <div
                             onClick={() => toggleExpandTool(toolKey)}
@@ -448,8 +448,8 @@ export const Chatbot: React.FC = () => {
         {/* Loading / Tool Executing Indicator */}
         {isLoading && (
           <div className="flex flex-col items-start space-y-1">
-            <div className="bg-[#FFFDF5] rounded-[8px] p-3 border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center gap-2.5 text-xs font-bold text-[#111111]">
-              <div className="w-5 h-5 bg-[#FFE600] rounded-[4px] border border-[#111111] flex items-center justify-center font-display font-black text-[10px] animate-spin">
+            <div className="bg-[#FFF8E7] rounded-[12px] p-3 border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center gap-2.5 text-xs font-bold text-[#121212]">
+              <div className="w-5 h-5 bg-[#FFEA00] rounded-[4px] border border-[#121212] flex items-center justify-center font-display font-black text-[10px] animate-spin">
                 NG!
               </div>
               <span>
@@ -468,16 +468,16 @@ export const Chatbot: React.FC = () => {
           e.preventDefault();
           handleSendMessage();
         }}
-        className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-2 sm:p-2.5 flex items-center gap-2 shrink-0"
+        className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-2 sm:p-2.5 flex items-center gap-2 shrink-0"
       >
         <button
           type="button"
           onClick={toggleSpeechRecognition}
           title={isListening ? 'Hentikan merekam' : 'Bicara dengan Mikrofon'}
-          className={`p-2.5 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] transition-all cursor-pointer ${
+          className={`p-2.5 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] transition-all cursor-pointer ${
             isListening
               ? 'bg-[#FF5C8A] text-white animate-pulse'
-              : 'bg-[#FFFDF5] hover:bg-neutral-100 text-[#111111]'
+              : 'bg-[#FFF8E7] hover:bg-neutral-100 text-[#121212]'
           }`}
         >
           {isListening ? <MicOff size={18} /> : <Mic size={18} />}
@@ -489,14 +489,14 @@ export const Chatbot: React.FC = () => {
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           disabled={isLoading}
-          className="flex-1 bg-transparent px-2 py-2 text-xs sm:text-sm font-medium text-[#111111] placeholder:text-neutral-400 focus:outline-none"
+          className="flex-1 bg-transparent px-2 py-2 text-xs sm:text-sm font-medium text-[#121212] placeholder:text-neutral-400 focus:outline-none"
         />
 
         <Button
           type="submit"
           variant="primary"
           disabled={!inputText.trim() || isLoading}
-          className="font-black bg-[#FFE600] px-3 sm:px-4 shrink-0"
+          className="font-black bg-[#FFEA00] px-3 sm:px-4 shrink-0"
           rightIcon={<Send size={16} />}
         >
           <span className="hidden sm:inline">Kirim</span>
@@ -514,7 +514,7 @@ export const Chatbot: React.FC = () => {
       >
         <form onSubmit={handleSaveSettings} className="space-y-4">
           <div className="space-y-2">
-            {([['local', 'Asisten Lokal'], ['groq', 'Asisten AI (Groq)']] as const).map(([mode, label]) => <label key={mode} className={`flex items-center gap-3 rounded-[7px] border-[2px] border-[#111111] p-3 cursor-pointer transition-all ${tempAiMode === mode ? 'bg-[#FEF9C3] shadow-[3px_3px_0_#111111]' : 'bg-white hover:bg-neutral-50'}`}><input type="radio" name="aiEngineChoice" checked={tempAiMode === mode} onChange={() => setTempAiMode(mode)} className="accent-[#2563EB]" /><span className="font-display text-xs font-black uppercase tracking-tight">{label}</span></label>)}
+            {([['local', 'Asisten Lokal'], ['groq', 'Asisten AI (Groq)']] as const).map(([mode, label]) => <label key={mode} className={`flex items-center gap-3 rounded-[10px] border-[2px] border-[#121212] p-3 cursor-pointer transition-all ${tempAiMode === mode ? 'bg-[#FEF9C3] shadow-[1px_1px_0_#121212]' : 'bg-white hover:bg-neutral-50'}`}><input type="radio" name="aiEngineChoice" checked={tempAiMode === mode} onChange={() => setTempAiMode(mode)} className="accent-[#2563EB]" /><span className="font-display text-xs font-black uppercase tracking-tight">{label}</span></label>)}
           </div>
 
           <div className="pt-3 border-t border-neutral-200 flex items-center justify-end gap-2">
@@ -528,7 +528,7 @@ export const Chatbot: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               Simpan Pilihan
             </Button>

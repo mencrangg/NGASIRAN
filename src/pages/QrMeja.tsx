@@ -80,7 +80,7 @@ export const QrMeja: React.FC = () => {
             width: 320,
             margin: 1,
             color: {
-              dark: '#111111',
+              dark: '#121212',
               light: '#FFFFFF',
             },
           });
@@ -120,18 +120,18 @@ export const QrMeja: React.FC = () => {
   return (
     <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-5">
       {/* Header & Print Control (Hidden when printing) */}
-      <div className="print:hidden page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
+      <div className="print:hidden page-sticky-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/lainnya')}
-            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
             title="Kembali ke Lainnya"
           >
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
-            <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+            <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] flex items-center gap-2">
               <QrCode size={26} strokeWidth={2.5} />
               <span>Generator QR Code Meja</span>
             </h2>
@@ -143,13 +143,13 @@ export const QrMeja: React.FC = () => {
 
         <div className="flex items-center gap-3">
           {/* Table Count Stepper */}
-          <div className="flex items-center gap-2 bg-[#FFFDF5] px-3 py-1.5 rounded-[6px] border-[1.5px] border-[#111111]">
+          <div className="flex items-center gap-2 bg-[#FFF8E7] px-3 py-1.5 rounded-[10px] border-[1.5px] border-[#121212]">
             <span className="text-xs font-black uppercase font-display">Jumlah Meja:</span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleUpdateTableCount(tableCount - 1)}
-                className="w-7 h-7 bg-white rounded border border-[#111111] font-black flex items-center justify-center cursor-pointer hover:bg-neutral-100"
+                className="w-7 h-7 bg-white rounded border border-[#121212] font-black flex items-center justify-center cursor-pointer hover:bg-neutral-100"
               >
                 <Minus size={14} />
               </button>
@@ -159,7 +159,7 @@ export const QrMeja: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleUpdateTableCount(tableCount + 1)}
-                className="w-7 h-7 bg-[#FFE600] rounded border border-[#111111] font-black flex items-center justify-center cursor-pointer hover:bg-[#FDD800]"
+                className="w-7 h-7 bg-[#FFEA00] rounded border border-[#121212] font-black flex items-center justify-center cursor-pointer hover:bg-[#FDD800]"
               >
                 <Plus size={14} />
               </button>
@@ -180,7 +180,7 @@ export const QrMeja: React.FC = () => {
       </div>
 
       {/* Info Banner (Hidden in print) */}
-      <div className="print:hidden bg-[#FFFDF5] border-[2px] border-[#111111] p-3 rounded-[6px] text-xs flex items-center justify-between gap-3">
+      <div className="print:hidden bg-[#FFF8E7] border-[2px] border-[#121212] p-3 rounded-[10px] text-xs flex items-center justify-between gap-3">
         <p className="text-neutral-700">
           💡 Pelanggan cukup memindai kode QR di meja mereka tanpa perlu mengunduh aplikasi atau login.
           Pesanan akan otomatis masuk ke daftar kasir dengan tanda <strong>"Dari QR - Meja X"</strong>.
@@ -195,15 +195,15 @@ export const QrMeja: React.FC = () => {
         {tableQrs.map((item) => (
           <div
             key={item.tableNumber}
-            className="bg-white rounded-[10px] border-[3px] border-[#111111] p-5 shadow-[4px_4px_0_#111111] print:shadow-none print:border-[2.5px] flex flex-col items-center text-center relative overflow-hidden select-none"
+            className="bg-white rounded-[10px] border-[2px] border-[#121212] p-5 shadow-[1px_1px_0_#121212] print:shadow-none print:border-[2.5px] flex flex-col items-center text-center relative overflow-hidden select-none"
           >
             {/* Card Header */}
-            <div className="w-full flex items-center justify-between border-b-[2px] border-[#111111] pb-2 mb-3">
+            <div className="w-full flex items-center justify-between border-b-[2px] border-[#121212] pb-2 mb-3">
               <div className="flex items-center gap-1.5">
-                <div className="w-6 h-6 bg-[#FFE600] rounded border border-[#111111] font-display font-black text-xs flex items-center justify-center">
+                <div className="w-6 h-6 bg-[#FFEA00] rounded border border-[#121212] font-display font-black text-xs flex items-center justify-center">
                   NG!
                 </div>
-                <span className="font-display font-black text-xs uppercase tracking-tight text-[#111111]">
+                <span className="font-display font-black text-xs uppercase tracking-tight text-[#121212]">
                   {settings.nama_usaha || 'NGASIRAN'}
                 </span>
               </div>
@@ -214,17 +214,17 @@ export const QrMeja: React.FC = () => {
 
             {/* Table Badge */}
             <div className="my-1">
-              <span className="font-display font-black text-2xl uppercase tracking-wider bg-[#FFE600] text-[#111111] px-5 py-1.5 rounded-full border-[2.5px] border-[#111111] shadow-[2.5px_2.5px_0_#111111] inline-block">
+              <span className="font-display font-black text-2xl uppercase tracking-wider bg-[#FFEA00] text-[#121212] px-5 py-1.5 rounded-full border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] inline-block">
                 MEJA {item.tableNumber}
               </span>
             </div>
 
-            <p className="font-display font-extrabold text-xs uppercase tracking-wide text-[#111111] mt-3">
+            <p className="font-display font-extrabold text-xs uppercase tracking-wide text-[#121212] mt-3">
               SCAN UNTUK PESAN & LIHAT MENU
             </p>
 
             {/* High-Res QR Code Image */}
-            <div className="p-3 bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] my-3">
+            <div className="p-3 bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] my-3">
               <img
                 src={item.qrDataUrl}
                 alt={`QR Code Meja ${item.tableNumber}`}
@@ -237,9 +237,9 @@ export const QrMeja: React.FC = () => {
             </p>
 
             {/* Card Footer (Website URL + Powered By) */}
-            <div className="w-full pt-2.5 mt-3 border-t-[1.5px] border-dashed border-[#111111] flex items-center justify-between text-[10px] font-mono-code text-neutral-500">
+            <div className="w-full pt-2.5 mt-3 border-t-[1.5px] border-dashed border-[#121212] flex items-center justify-between text-[10px] font-mono-code text-neutral-500">
               <span className="truncate max-w-[150px]">{tenant?.code}</span>
-              <span className="font-bold text-[#111111]">NGASIRAN POS</span>
+              <span className="font-bold text-[#121212]">NGASIRAN POS</span>
             </div>
 
             {/* Interactive Actions for POS Staff (Hidden when printing) */}

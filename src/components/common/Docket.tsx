@@ -71,15 +71,15 @@ export const Docket: React.FC<DocketProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#FFFDF8] border-[3px] border-[#111111] shadow-[6px_6px_0_#111111] rounded-[8px] overflow-hidden select-none">
+    <div className="flex flex-col h-full bg-[#FFFDF8] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] rounded-[12px] overflow-hidden select-none">
       {/* Docket Header */}
-      <div className="bg-[#FFE600] px-4 py-3 border-b-[2.5px] border-[#111111] flex items-center justify-between">
+      <div className="bg-[#FFEA00] px-4 py-3 border-b-[2.5px] border-[#121212] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ShoppingBag size={20} className="text-[#111111]" strokeWidth={2.5} />
-          <h2 className="font-display font-black text-sm tracking-wide uppercase text-[#111111]">
+          <ShoppingBag size={20} className="text-[#121212]" strokeWidth={2.5} />
+          <h2 className="font-display font-black text-sm tracking-wide uppercase text-[#121212]">
             DOKET PESANAN
           </h2>
-          <span className="font-mono-code text-xs font-black bg-[#111111] text-[#FFE600] px-2 py-0.5 rounded-full border border-[#111111]">
+          <span className="font-mono-code text-xs font-black bg-[#121212] text-[#FFEA00] px-2 py-0.5 rounded-full border border-[#121212]">
             {totalItemCount} ITEM
           </span>
         </div>
@@ -87,7 +87,7 @@ export const Docket: React.FC<DocketProps> = ({
           <button
             type="button"
             onClick={onClearCart}
-            className="text-xs font-bold text-[#111111] hover:text-[#FF5C8A] uppercase tracking-wider underline cursor-pointer"
+            className="text-xs font-bold text-[#121212] hover:text-[#FF5C8A] uppercase tracking-wider underline cursor-pointer"
           >
             Kosongkan
           </button>
@@ -95,15 +95,15 @@ export const Docket: React.FC<DocketProps> = ({
       </div>
 
       {/* Order Context: Dine In vs Take Away & Table / Customer */}
-      <div className="p-3 bg-white border-b-[2px] border-[#111111] flex flex-col gap-2.5">
+      <div className="p-3 bg-white border-b-[2px] border-[#121212] flex flex-col gap-2.5">
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => onOrderTypeChange('dine_in')}
-            className={`h-10 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`h-10 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               orderType === 'dine_in'
-                ? 'bg-[#2563EB] text-white shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-                : 'bg-white text-[#111111] hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                ? 'bg-[#2563EB] text-white shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+                : 'bg-white text-[#121212] hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
             }`}
           >
             <Utensils size={14} strokeWidth={2.5} />
@@ -113,10 +113,10 @@ export const Docket: React.FC<DocketProps> = ({
           <button
             type="button"
             onClick={() => onOrderTypeChange('take_away')}
-            className={`h-10 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`h-10 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               orderType === 'take_away'
-                ? 'bg-[#2563EB] text-white shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-                : 'bg-white text-[#111111] hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                ? 'bg-[#2563EB] text-white shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+                : 'bg-white text-[#121212] hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
             }`}
           >
             <BagIcon size={14} strokeWidth={2.5} />
@@ -135,7 +135,7 @@ export const Docket: React.FC<DocketProps> = ({
                 placeholder="Misal: 04"
                 value={tableNumber}
                 onChange={(e) => onTableNumberChange(e.target.value)}
-                className="w-full h-9 px-2.5 bg-white text-[#111111] text-xs font-bold rounded-[5px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+                className="w-full h-9 px-2.5 bg-white text-[#121212] text-xs font-bold rounded-[5px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
               />
             </div>
           ) : (
@@ -143,7 +143,7 @@ export const Docket: React.FC<DocketProps> = ({
               <label className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-600 block mb-0.5">
                 Jenis Order
               </label>
-              <div className="h-9 px-2.5 bg-neutral-100 text-[#111111] text-xs font-bold rounded-[5px] border-[2px] border-[#111111] flex items-center">
+              <div className="h-9 px-2.5 bg-neutral-100 text-[#121212] text-xs font-bold rounded-[5px] border-[2px] border-[#121212] flex items-center">
                 Bungkus / Antar
               </div>
             </div>
@@ -158,7 +158,7 @@ export const Docket: React.FC<DocketProps> = ({
               placeholder="Misal: Kak Rian"
               value={customerName}
               onChange={(e) => onCustomerNameChange(e.target.value)}
-              className="w-full h-9 px-2.5 bg-white text-[#111111] text-xs font-medium rounded-[5px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+              className="w-full h-9 px-2.5 bg-white text-[#121212] text-xs font-medium rounded-[5px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
             />
           </div>
         </div>
@@ -180,13 +180,13 @@ export const Docket: React.FC<DocketProps> = ({
           items.map((item) => (
             <div
               key={item.menu.id}
-              className="p-2.5 bg-white rounded-[6px] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111] flex flex-col gap-1.5"
+              className="p-2.5 bg-white rounded-[10px] border-[1.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex flex-col gap-1.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-base">{item.menu.gambar || '🍽️'}</span>
-                    <h4 className="font-display font-bold text-xs text-[#111111] leading-tight">
+                    <h4 className="font-display font-bold text-xs text-[#121212] leading-tight">
                       {item.menu.nama}
                     </h4>
                   </div>
@@ -213,13 +213,13 @@ export const Docket: React.FC<DocketProps> = ({
                     value={tempNote}
                     onChange={(e) => setTempNote(e.target.value)}
                     placeholder="Catatan (cth: es sedikit)"
-                    className="flex-1 h-7 px-2 text-[11px] bg-[#FEF9C3] rounded border border-[#111111] outline-none"
+                    className="flex-1 h-7 px-2 text-[11px] bg-[#FEF9C3] rounded border border-[#121212] outline-none"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => saveNote(item.menu.id)}
-                    className="px-2 h-7 bg-[#111111] text-white text-[10px] font-bold uppercase rounded cursor-pointer"
+                    className="px-2 h-7 bg-[#121212] text-white text-[10px] font-bold uppercase rounded cursor-pointer"
                   >
                     OK
                   </button>
@@ -229,7 +229,7 @@ export const Docket: React.FC<DocketProps> = ({
                   <button
                     type="button"
                     onClick={() => startEditNote(item.menu.id, item.catatan || '')}
-                    className="flex items-center gap-1 text-neutral-500 hover:text-[#111111] cursor-pointer"
+                    className="flex items-center gap-1 text-neutral-500 hover:text-[#121212] cursor-pointer"
                   >
                     <Edit3 size={11} />
                     <span className="italic">
@@ -247,7 +247,7 @@ export const Docket: React.FC<DocketProps> = ({
                   min={1}
                   onChange={(qty) => onUpdateQty(item.menu.id, qty)}
                 />
-                <span className="font-display font-black text-xs text-[#111111] tabular-nums">
+                <span className="font-display font-black text-xs text-[#121212] tabular-nums">
                   {formatRupiah(item.menu.harga * item.qty)}
                 </span>
               </div>
@@ -257,37 +257,37 @@ export const Docket: React.FC<DocketProps> = ({
       </div>
 
       {/* Serrated / Dashed Border Accent */}
-      <div className="w-full border-b-[3px] border-dashed border-[#111111] my-1" />
+      <div className="w-full border-b-[3px] border-dashed border-[#121212] my-1" />
 
       {/* Totals Block */}
       <div className="p-3 bg-white flex flex-col gap-1.5 text-xs">
         <div className="flex items-center justify-between text-neutral-600 font-medium">
           <span>Subtotal</span>
-          <span className="font-bold text-[#111111]">{formatRupiah(subtotal)}</span>
+          <span className="font-bold text-[#121212]">{formatRupiah(subtotal)}</span>
         </div>
 
         {isTaxActive && (
           <div className="flex items-center justify-between text-neutral-600 font-medium">
             <span>Pajak Resto ({taxPercent}%)</span>
-            <span className="font-bold text-[#111111]">{formatRupiah(taxAmount)}</span>
+            <span className="font-bold text-[#121212]">{formatRupiah(taxAmount)}</span>
           </div>
         )}
 
         {/* Double rule separator */}
-        <div className="w-full border-b-[2px] border-[#111111] border-double my-1" />
+        <div className="w-full border-b-[2px] border-[#121212] border-double my-1" />
 
         <div className="flex items-baseline justify-between">
-          <span className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+          <span className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
             TOTAL AKHIR
           </span>
-          <span className="font-display font-black text-2xl text-[#111111] tabular-nums tracking-tight">
+          <span className="font-display font-black text-2xl text-[#121212] tabular-nums tracking-tight">
             {formatRupiah(grandTotal)}
           </span>
         </div>
       </div>
 
       {/* Dual Cashier Action Buttons */}
-      <div className="grid grid-cols-2 gap-2 p-3 bg-[#FFFDF5] border-t-[2.5px] border-[#111111]">
+      <div className="grid grid-cols-2 gap-2 p-3 bg-[#FFF8E7] border-t-[2.5px] border-[#121212]">
         <Button
           type="button"
           variant="secondary"
@@ -306,7 +306,7 @@ export const Docket: React.FC<DocketProps> = ({
           fullWidth
           disabled={items.length === 0 || isSaving}
           onClick={onSaveAndPay}
-          className="min-w-0 px-2 text-[10px] bg-[#FFE600] text-[#111111] hover:bg-[#FDD800]"
+          className="min-w-0 px-2 text-[10px] bg-[#FFEA00] text-[#121212] hover:bg-[#FDD800]"
         >
           {isSaving ? 'Menyimpan...' : isEditingOrder ? 'Simpan & Bayar' : 'Bayar'}
         </Button>

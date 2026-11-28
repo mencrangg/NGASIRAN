@@ -27,24 +27,24 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // Neo-Brutalist style mappings
   const variantStyles = {
-    // Daffodil Yellow #FFE600, 2.5px border, 4px hard shadow
+    // Daffodil Yellow #FFEA00, 2.5px border, 4px hard shadow
     primary:
-      'bg-[#FFE600] text-[#111111] hover:bg-[#FDD800] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#111111]',
+      'bg-[#FFEA00] text-[#121212] hover:bg-[#FDD800] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212]',
     // White Card, 2px border, 3px hard shadow
     secondary:
-      'bg-white text-[#111111] hover:bg-neutral-50 border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111]',
+      'bg-white text-[#121212] hover:bg-neutral-50 border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212]',
     // Cobalt #2563EB, white text, 2.5px border, 4px shadow
     cobalt:
-      'bg-[#2563EB] text-white hover:bg-[#1D4ED8] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#111111]',
+      'bg-[#2563EB] text-white hover:bg-[#1D4ED8] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212]',
     // Hot Coral #FF5C8A (void / destructive), 2.5px border, 4px shadow
     coral:
-      'bg-[#FF5C8A] text-[#111111] hover:bg-[#F43F5E] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#111111]',
+      'bg-[#FF5C8A] text-[#121212] hover:bg-[#F43F5E] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212]',
     // Lime #A3E635 (success / paid), 2.5px border, 4px shadow
     lime:
-      'bg-[#A3E635] text-[#111111] hover:bg-[#86EFAC] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#111111]',
+      'bg-[#A3E635] text-[#121212] hover:bg-[#86EFAC] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212]',
     // Ghost
     ghost:
-      'bg-transparent text-[#111111] hover:bg-neutral-200/60 border-[2px] border-transparent hover:border-[#111111] active:translate-x-[1px] active:translate-y-[1px]',
+      'bg-transparent text-[#121212] hover:bg-neutral-200/60 border-[2px] border-transparent hover:border-[#121212] active:translate-x-[1px] active:translate-y-[1px]',
   };
 
   const sizeStyles = {
@@ -61,7 +61,7 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       disabled={disabled}
-      className={`font-display select-none rounded-[6px] transition-all duration-75 inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap min-h-[44px] ${
+      className={`font-display select-none rounded-[10px] transition-all duration-75 inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap min-h-[44px] ${
         fullWidth ? 'w-full' : ''
       } ${variantStyles[variant]} ${sizeStyles[size]} ${disabledStyles} ${className}`}
       {...props}

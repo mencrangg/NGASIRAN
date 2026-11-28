@@ -118,9 +118,9 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
     >
       <div className="flex flex-col gap-4">
         {/* Warning Banner */}
-        <div className="bg-[#FFF1F2] border-[2px] border-[#FF5C8A] p-3 rounded-[6px] flex items-start gap-2.5">
+        <div className="bg-[#FFF1F2] border-[2px] border-[#FF5C8A] p-3 rounded-[10px] flex items-start gap-2.5">
           <ShieldAlert className="text-[#FF5C8A] shrink-0 mt-0.5" size={20} />
-          <div className="text-xs text-[#111111]">
+          <div className="text-xs text-[#121212]">
             <p className="font-bold uppercase tracking-wide">
               Otorisasi Supervisor Diperlukan
             </p>
@@ -132,7 +132,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
 
         {/* Reason Field */}
         <div>
-          <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+          <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1">
             Alasan {actionType === 'void' ? 'Void' : 'Refund'} <span className="text-[#FF5C8A]">*Wajib</span>
           </label>
           <input
@@ -140,12 +140,12 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Contoh: Pelanggan salah pesan / Batal meja"
-            className="w-full h-11 px-3 bg-white text-[#111111] text-sm rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+            className="w-full h-11 px-3 bg-white text-[#121212] text-sm rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
           />
         </div>
 
         {/* Masked PIN Indicator */}
-        <div className="bg-white border-[2.5px] border-[#111111] rounded-[8px] p-4 text-center shadow-[3px_3px_0_#111111]">
+        <div className="bg-white border-[2.5px] border-[#121212] rounded-[12px] p-4 text-center shadow-[1px_1px_0_#121212]">
           <p className="text-xs font-bold uppercase tracking-widest text-neutral-600 mb-2 flex items-center justify-center gap-1.5">
             <Lock size={14} />
             <span>Masukkan PIN Supervisor (4-6 Digit)</span>
@@ -157,8 +157,8 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
               return (
                 <div
                   key={index}
-                  className={`w-5 h-5 rounded-full border-[2.5px] border-[#111111] transition-all duration-100 ${
-                    isFilled ? 'bg-[#111111] scale-110' : 'bg-neutral-100'
+                  className={`w-5 h-5 rounded-full border-[2.5px] border-[#121212] transition-all duration-100 ${
+                    isFilled ? 'bg-[#121212] scale-110' : 'bg-neutral-100'
                   }`}
                 />
               );
@@ -186,7 +186,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
               type="button"
               disabled={lockoutSeconds > 0 || isSubmitting}
               onClick={() => handleDigit(digit)}
-              className="h-12 bg-white hover:bg-[#FEF9C3] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-black text-xl text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none disabled:opacity-40"
+              className="h-12 bg-white hover:bg-[#FEF9C3] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-black text-xl text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none disabled:opacity-40"
             >
               {digit}
             </button>
@@ -196,7 +196,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
             type="button"
             disabled={lockoutSeconds > 0 || isSubmitting}
             onClick={handleClear}
-            className="h-12 bg-neutral-200 hover:bg-neutral-300 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs uppercase tracking-wide text-[#111111] flex items-center justify-center cursor-pointer transition-all disabled:opacity-40"
+            className="h-12 bg-neutral-200 hover:bg-neutral-300 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs uppercase tracking-wide text-[#121212] flex items-center justify-center cursor-pointer transition-all disabled:opacity-40"
           >
             Bersih
           </button>
@@ -205,7 +205,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
             type="button"
             disabled={lockoutSeconds > 0 || isSubmitting}
             onClick={() => handleDigit('0')}
-            className="h-12 bg-white hover:bg-[#FEF9C3] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-black text-xl text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none disabled:opacity-40"
+            className="h-12 bg-white hover:bg-[#FEF9C3] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-black text-xl text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none disabled:opacity-40"
           >
             0
           </button>
@@ -214,7 +214,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
             type="button"
             disabled={lockoutSeconds > 0 || isSubmitting}
             onClick={handleBackspace}
-            className="h-12 bg-[#FF5C8A] hover:bg-[#F43F5E] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] text-[#111111] flex items-center justify-center cursor-pointer transition-all disabled:opacity-40"
+            className="h-12 bg-[#FF5C8A] hover:bg-[#F43F5E] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] text-[#121212] flex items-center justify-center cursor-pointer transition-all disabled:opacity-40"
             aria-label="Hapus"
           >
             <Delete size={20} strokeWidth={2.5} />

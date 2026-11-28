@@ -62,7 +62,7 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             onClick={onExactAmount}
-            className="h-11 bg-[#A3E635] text-[#111111] hover:bg-[#86EFAC] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-extrabold text-xs uppercase tracking-wide flex items-center justify-center cursor-pointer transition-all"
+            className="h-11 bg-[#A3E635] text-[#121212] hover:bg-[#86EFAC] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-extrabold text-xs uppercase tracking-wide flex items-center justify-center cursor-pointer transition-all"
           >
             {exactAmountLabel}
           </button>
@@ -70,7 +70,7 @@ export const Keypad: React.FC<KeypadProps> = ({
           <button
             type="button"
             onClick={handleClear}
-            className="h-11 bg-neutral-200 text-[#111111] hover:bg-neutral-300 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs uppercase tracking-wide flex items-center justify-center cursor-pointer transition-all"
+            className="h-11 bg-neutral-200 text-[#121212] hover:bg-neutral-300 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs uppercase tracking-wide flex items-center justify-center cursor-pointer transition-all"
           >
             Hapus
           </button>
@@ -81,7 +81,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             key={preset}
             type="button"
             onClick={() => handlePreset(preset)}
-            className="h-11 bg-white hover:bg-neutral-100 text-[#111111] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs tracking-tight flex items-center justify-center cursor-pointer transition-all tabular-nums"
+            className="h-11 bg-white hover:bg-neutral-100 text-[#121212] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] font-display font-bold text-xs tracking-tight flex items-center justify-center cursor-pointer transition-all tabular-nums"
           >
             {preset >= 1000 ? `${preset / 1000}k` : formatRupiah(preset)}
           </button>
@@ -89,13 +89,13 @@ export const Keypad: React.FC<KeypadProps> = ({
       </div>
 
       {/* Main Numeric Grid */}
-      <div className="grid grid-cols-3 gap-2 bg-[#FFFDF5] p-2 rounded-[8px] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111]">
+      <div className="grid grid-cols-3 gap-2 bg-[#FFF8E7] p-2 rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
           <button
             key={digit}
             type="button"
             onClick={() => handleDigit(digit)}
-            className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] font-display font-black text-2xl text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none"
+            className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] font-display font-black text-2xl text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none"
           >
             {digit}
           </button>
@@ -104,7 +104,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={() => handleDigit('000')}
-          className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] font-display font-black text-lg text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none"
+          className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] font-display font-black text-lg text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none"
         >
           000
         </button>
@@ -112,7 +112,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={() => handleDigit('0')}
-          className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] font-display font-black text-2xl text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none"
+          className="h-14 bg-white hover:bg-[#FEF9C3] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] font-display font-black text-2xl text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none"
         >
           0
         </button>
@@ -120,7 +120,7 @@ export const Keypad: React.FC<KeypadProps> = ({
         <button
           type="button"
           onClick={handleBackspace}
-          className="h-14 bg-[#FF5C8A] hover:bg-[#F43F5E] rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] text-[#111111] flex items-center justify-center cursor-pointer transition-all select-none"
+          className="h-14 bg-[#FF5C8A] hover:bg-[#F43F5E] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] text-[#121212] flex items-center justify-center cursor-pointer transition-all select-none"
           aria-label="Hapus satu angka"
         >
           <Delete size={22} strokeWidth={2.5} />

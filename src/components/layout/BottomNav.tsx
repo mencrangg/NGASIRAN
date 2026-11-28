@@ -5,10 +5,12 @@
  */
 
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { ShoppingCart, ClipboardList, Boxes, BarChart3, MoreHorizontal } from 'lucide-react';
 
 export const BottomNav: React.FC = () => {
+  const { pathname } = useLocation();
+  const morePaths = ['/menu', '/settings', '/qr-meja', '/staff', '/jadwal', '/checklist', '/chatbot'];
   const tabs = [
     { label: 'KASIR', path: '/', icon: ShoppingCart },
     { label: 'ORDER', path: '/orders', icon: ClipboardList },
@@ -18,19 +20,20 @@ export const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 bg-[#FFFDF5] border-t-[2.5px] border-[#111111] select-none pb-[env(safe-area-inset-bottom)]">
-      <div className="max-w-2xl mx-auto grid grid-cols-5 h-16 items-center px-1">
+    <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#121212] bg-[#FFF8E7]/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_0_rgba(18,18,18,0.06)] backdrop-blur-md select-none">
+      <div className="mx-auto grid h-16 max-w-3xl grid-cols-5 items-center gap-1 sm:gap-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <NavLink
               key={tab.label}
               to={tab.path}
+              aria-current={tab.path === '/lainnya' && morePaths.includes(pathname) ? 'page' : undefined}
               className={({ isActive }) =>
-                `h-13 mx-0.5 rounded-[6px] flex flex-col items-center justify-center transition-all duration-75 min-h-[48px] cursor-pointer ${
-                  isActive
-                    ? 'bg-[#FFE600] text-[#111111] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] -translate-y-0.5 font-black'
-                    : 'text-neutral-600 hover:text-[#111111] hover:bg-neutral-100 font-bold border-[2px] border-transparent'
+                `flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] border-2 transition-colors motion-reduce:transition-none ${
+                  isActive || (tab.path === '/lainnya' && morePaths.includes(pathname))
+                    ? 'border-[#121212] bg-[#FFEA00] text-[#121212] shadow-[1px_1px_0_#121212] font-black'
+                    : 'border-transparent text-neutral-600 hover:border-[#121212]/20 hover:bg-white font-bold'
                 }`
               }
             >
@@ -38,10 +41,10 @@ export const BottomNav: React.FC = () => {
                 <>
                   <Icon
                     size={20}
-                    strokeWidth={isActive ? 2.8 : 2.2}
+                    strokeWidth={isActive || (tab.path === '/lainnya' && morePaths.includes(pathname)) ? 2.6 : 2.1}
                     className="shrink-0"
                   />
-                  <span className="font-display text-[10px] tracking-wider uppercase mt-0.5 leading-none">
+                  <span className="font-display text-[9px] sm:text-[10px] tracking-wide uppercase leading-none">
                     {tab.label}
                   </span>
                 </>

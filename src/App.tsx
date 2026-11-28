@@ -38,7 +38,7 @@ const AppRoutes: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#FFFDF5] flex flex-col items-center justify-center p-4">
-        <div className="w-14 h-14 bg-[#FFE600] rounded-[8px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] flex items-center justify-center animate-pulse">
+        <div className="w-14 h-14 bg-[#FFEA00] rounded-[8px] border-[3px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center animate-pulse">
           <span className="font-black text-[42px] leading-none text-[#111111] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
         </div>
         <p className="font-display font-black text-xs uppercase tracking-wider text-[#111111] mt-3">
@@ -67,7 +67,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/staff" element={<StaffManagement />} />
         <Route path="/jadwal" element={<JadwalShift />} />
         <Route path="/checklist" element={<ChecklistOperasional />} />
-        <Route path="/chatbot" element={<Chatbot />} />
+        <Route path="/chatbot" element={canManageSettings ? <Chatbot /> : <Navigate to="/lainnya" replace />} />
         <Route path="/lainnya" element={<Lainnya />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

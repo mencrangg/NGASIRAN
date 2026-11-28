@@ -205,7 +205,7 @@ export const Kasir: React.FC = () => {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
         <section className="min-w-0 space-y-4">
           {editingOrder && (
-            <div className="flex items-center justify-between gap-3 bg-[#FFE600] border-[2px] border-[#111111] rounded-[8px] px-3.5 py-3 shadow-[3px_3px_0_#111111]">
+            <div className="flex items-center justify-between gap-3 bg-[#FFEA00] border-[2px] border-[#121212] rounded-[12px] px-3.5 py-3 shadow-[1px_1px_0_#121212]">
               <div className="min-w-0">
                 <p className="font-display font-black text-xs uppercase truncate">Mengubah pesanan #{editingOrder.nomor_struk}</p>
                 <p className="mt-0.5 text-[11px] font-medium">Atur item, lalu simpan sekali untuk memperbarui pesanan.</p>
@@ -214,17 +214,17 @@ export const Kasir: React.FC = () => {
             </div>
           )}
 
-          <div className="sticky top-[4.75rem] z-20 rounded-[8px] bg-white border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-3 sm:p-4 space-y-3">
+          <div className="sticky top-[4.75rem] z-20 rounded-[12px] bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="font-display font-black text-lg uppercase tracking-tight">Pilih Produk</h1>
                 <p className="text-[11px] text-neutral-500 font-medium">{filteredMenu.length} menu tersedia</p>
               </div>
-              <span className="hidden sm:inline-flex bg-[#111111] text-[#FFE600] px-2.5 py-1 text-[10px] font-black uppercase rounded-full">{totalCount} item</span>
+              <span className="hidden sm:inline-flex bg-[#121212] text-[#FFEA00] px-2.5 py-1 text-[10px] font-black uppercase rounded-full">{totalCount} item</span>
             </div>
             <div className="relative">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari kopi, makanan, camilan..." className="w-full h-11 pl-10 pr-4 bg-[#FFFDF5] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] outline-none focus:bg-[#FEF9C3]" />
+              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari kopi, makanan, camilan..." className="w-full h-11 pl-10 pr-4 bg-[#FFF8E7] text-xs font-bold rounded-[10px] border-[2px] border-[#121212] outline-none focus:bg-[#FEF9C3]" />
             </div>
             <CategoryScroll>
               <Chip label="Semua Menu" count={menuItems.length} active={selectedCategory === 'all'} activeColor="yellow" onClick={() => setSelectedCategory('all')} />
@@ -237,11 +237,11 @@ export const Kasir: React.FC = () => {
               const inCart = cart.find((item) => item.menu.id === menu.id);
               const lowStock = typeof menu.stok === 'number' && menu.stok > 0 && menu.stok <= 10;
               return (
-                <button key={menu.id} type="button" onClick={() => addToCart(menu)} className={`group flex min-h-[178px] flex-col rounded-[8px] border-[2px] border-[#111111] p-3 text-left shadow-[3px_3px_0_#111111] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] ${inCart ? 'bg-[#FFF9C7] ring-2 ring-[#FFE600]' : 'bg-white'}`}>
+                <button key={menu.id} type="button" onClick={() => addToCart(menu)} className={`group flex min-h-[178px] flex-col rounded-[12px] border-[2px] border-[#121212] p-3 text-left shadow-[1px_1px_0_#121212] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] ${inCart ? 'bg-[#FFF9C7] ring-2 ring-[#FFEA00]' : 'bg-white'}`}>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] border border-[#111111] bg-[#FFFDF5] text-2xl">{menu.gambar || '☕'}</span>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#121212] bg-[#FFF8E7] text-2xl">{menu.gambar || '☕'}</span>
                     <div className="flex flex-col items-end gap-1">
-                      {inCart && <span className="min-w-6 rounded-full border border-[#111111] bg-[#FFE600] px-1.5 py-0.5 text-center text-[10px] font-black">{inCart.qty}x</span>}
+                      {inCart && <span className="min-w-6 rounded-full border border-[#121212] bg-[#FFEA00] px-1.5 py-0.5 text-center text-[10px] font-black">{inCart.qty}x</span>}
                       {lowStock && <span className="text-[9px] font-black uppercase text-[#BA1A1A]">Sisa {menu.stok}</span>}
                     </div>
                   </div>
@@ -249,14 +249,14 @@ export const Kasir: React.FC = () => {
                     <p className="font-display font-black text-xs leading-tight sm:text-sm line-clamp-2">{menu.nama}</p>
                     {menu.deskripsi && <p className="mt-1 text-[10px] leading-snug text-neutral-500 line-clamp-2">{menu.deskripsi}</p>}
                   </div>
-                  <div className="mt-3 flex items-center justify-between gap-1 border-t border-[#111111] pt-2">
-                    <span className="font-display text-xs font-black">{formatRupiah(menu.harga)}</span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1 border-t border-[#121212] pt-2">
+                    <span className="rounded-[6px] bg-[#FFEA00] px-2 py-1 font-display text-xs font-black text-[#121212]">{formatRupiah(menu.harga)}</span>
                     <span className="text-[10px] font-black uppercase group-hover:underline">Tambah</span>
                   </div>
                 </button>
               );
             })}
-            {!filteredMenu.length && <div className="col-span-full p-10 bg-white border-[2px] border-[#111111] rounded-[8px] text-center"><AlertTriangle className="mx-auto" /><p className="mt-2 text-xs font-bold">Menu tidak ditemukan.</p></div>}
+            {!filteredMenu.length && <div className="col-span-full p-10 bg-white border-[2px] border-[#121212] rounded-[12px] text-center"><AlertTriangle className="mx-auto" /><p className="mt-2 text-xs font-bold">Menu tidak ditemukan.</p></div>}
           </div>
         </section>
 
@@ -264,12 +264,12 @@ export const Kasir: React.FC = () => {
       </div>
 
       <div className="lg:hidden fixed bottom-16 left-0 right-0 z-30 px-3 pb-1">
-        <button type="button" onClick={() => setIsMobileDocketOpen(true)} className="w-full bg-[#FFE600] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] rounded-[8px] p-3 flex justify-between items-center">
-          <span className="flex items-center gap-2"><span className="w-8 h-8 grid place-items-center bg-[#111111] text-[#FFE600] font-black">{totalCount}</span><span className="text-left"><b className="block font-display text-xs uppercase">Lihat Doket</b><small className="text-[10px]">{orderType === 'dine_in' ? `Meja ${tableNumber || '-'}` : 'Take Away'}</small></span></span>
+        <button type="button" onClick={() => setIsMobileDocketOpen(true)} className="w-full bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[12px] p-3 flex justify-between items-center">
+          <span className="flex items-center gap-2"><span className="w-8 h-8 grid place-items-center bg-[#121212] text-[#FFEA00] font-black">{totalCount}</span><span className="text-left"><b className="block font-display text-xs uppercase">Lihat Doket</b><small className="text-[10px]">{orderType === 'dine_in' ? `Meja ${tableNumber || '-'}` : 'Take Away'}</small></span></span>
           <span className="flex items-center gap-2 font-display font-black">{formatRupiah(subtotal)}<ChevronUp size={20} /></span>
         </button>
       </div>
-      {isMobileDocketOpen && <div className="lg:hidden fixed inset-0 z-50 bg-black/60 flex items-end"><button type="button" className="absolute inset-0" aria-label="Tutup" onClick={() => setIsMobileDocketOpen(false)} /><div className="relative w-full h-[88vh] bg-[#FFFDF5] rounded-t-[16px] border-t-[3px] border-[#111111] p-2"><Docket {...docketProps} /></div></div>}
+      {isMobileDocketOpen && <div className="lg:hidden fixed inset-0 z-50 bg-black/60 flex items-end"><button type="button" className="absolute inset-0" aria-label="Tutup" onClick={() => setIsMobileDocketOpen(false)} /><div className="relative w-full h-[88vh] bg-[#FFF8E7] rounded-t-[16px] border-t-[3px] border-[#121212] p-2"><Docket {...docketProps} /></div></div>}
       <PaymentModal isOpen={isPaymentOpen} onClose={() => setIsPaymentOpen(false)} order={currentOrder} settings={settings} onConfirmPayment={confirmPayment} isProcessing={isSaving} />
       <ReceiptModal isOpen={isReceiptOpen} onClose={() => setIsReceiptOpen(false)} order={currentOrder} settings={settings} isKitchenTicket={isKitchenTicket} />
     </div>

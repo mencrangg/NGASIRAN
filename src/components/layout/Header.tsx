@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
   const getRoleBadgeColor = (role?: UserRole) => {
     switch (role) {
       case 'owner':
-        return 'bg-[#FFE600] text-[#111111]';
+        return 'bg-[#FFEA00] text-[#111111]';
       case 'admin':
         return 'bg-[#2563EB] text-white';
       case 'staff':
@@ -49,20 +49,20 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFFDF5] border-b-[2.5px] border-[#111111] px-4 py-2.5 flex items-center justify-between select-none">
+    <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b-2 border-[#121212] bg-[#FFF8E7]/95 px-3 py-2.5 shadow-[0_4px_0_rgba(18,18,18,0.04)] backdrop-blur-md select-none sm:px-6 lg:px-8">
       {/* Brand Zone */}
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={() => navigate('/')}
           aria-label="Buka kasir"
-          className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border-2 border-[#121212] bg-[#FFEA00] shadow-[1px_1px_0_#121212] cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
         >
           <span className="font-black text-[30px] leading-none text-[#111111] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
         </button>
 
-        <div>
-          <h1 className="font-display font-black text-sm sm:text-base tracking-tight text-[#111111] leading-none uppercase truncate max-w-[180px] sm:max-w-[320px]">
+        <div className="min-w-0">
+          <h1 className="font-display font-black text-sm sm:text-base tracking-tight text-[#111111] leading-none uppercase truncate max-w-[100px] sm:max-w-[320px]">
             {businessName || tenant?.name || 'NGASIRAN POS'}
           </h1>
           <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5">
@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
       </div>
 
       {/* Right Zone: Mock Tag & Role Profile Button */}
-      <div className="flex items-center gap-2 relative">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 relative">
         {isMockMode && (
           <div className="hidden sm:inline-flex items-center gap-1 bg-[#BBF7D0] text-[#111111] px-2 py-0.5 rounded-full border-[1.5px] border-[#111111] text-[10px] font-extrabold tracking-wider uppercase">
             <Sparkles size={11} />
@@ -83,6 +83,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
         {/* Order Notification Bell Trigger */}
         <button
           type="button"
+          aria-label={hasNotificationPermission ? 'Uji suara notifikasi' : 'Aktifkan notifikasi'}
           onClick={() => {
             if (!hasNotificationPermission) {
               requestPermission();
@@ -90,10 +91,10 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
               playTestChime();
             }
           }}
-          className={`h-10 px-2 sm:px-2.5 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center cursor-pointer transition-all ${
+          className={`h-10 w-10 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center cursor-pointer transition-colors ${
             hasNotificationPermission
               ? 'bg-white hover:bg-neutral-50 text-[#111111]'
-              : 'bg-[#FFE600] hover:bg-[#FACC15] text-[#111111] animate-pulse'
+              : 'bg-[#FFEA00] hover:bg-[#FACC15] text-[#111111]'
           }`}
           title={
             hasNotificationPermission
@@ -110,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
           disabled={isConnectingPrinter}
           aria-label="Sambungkan printer Bluetooth"
           title={bluetoothPrinter.isConnected ? `Printer terhubung: ${bluetoothPrinter.deviceName || 'Thermal Printer'}` : 'Sambungkan printer Bluetooth'}
-          className={`h-10 w-10 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center transition-all ${bluetoothPrinter.isConnected ? 'bg-[#A3E635] text-[#111111]' : 'bg-white hover:bg-[#2563EB] hover:text-white'} ${isConnectingPrinter ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
+          className={`h-10 w-10 rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center transition-colors ${bluetoothPrinter.isConnected ? 'bg-[#A3E635] text-[#111111]' : 'bg-white hover:bg-[#2563EB] hover:text-white'} ${isConnectingPrinter ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
         >
           <Bluetooth size={17} strokeWidth={2.5} className={isConnectingPrinter ? 'animate-pulse' : ''} />
         </button>
@@ -118,8 +119,10 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
         {/* User Role Profile Trigger */}
         <button
           type="button"
+          aria-label="Menu akun"
+          aria-expanded={showRoleMenu}
           onClick={() => setShowRoleMenu(!showRoleMenu)}
-          className="h-10 px-3 bg-white hover:bg-neutral-50 rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-2 cursor-pointer transition-all"
+          className="flex h-10 items-center gap-1.5 rounded-[10px] border-2 border-[#121212] bg-white px-2 shadow-[1px_1px_0_#121212] transition-colors hover:bg-[#FFF3B0] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer sm:gap-2 sm:px-3"
         >
           <div className="w-6 h-6 rounded-full bg-neutral-200 border-[1.5px] border-[#111111] flex items-center justify-center text-xs font-bold">
             <UserIcon size={13} />
@@ -144,7 +147,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
               className="fixed inset-0 z-40"
               onClick={() => setShowRoleMenu(false)}
             />
-            <div className="absolute right-0 top-12 z-50 w-64 bg-white border-[2.5px] border-[#111111] rounded-[8px] shadow-[4px_4px_0_#111111] p-3 animate-in fade-in zoom-in-95 duration-75">
+            <div className="absolute right-0 top-12 z-50 w-64 bg-white border-[2.5px] border-[#111111] rounded-[8px] shadow-[2px_2px_0_#111111] p-3 animate-in fade-in zoom-in-95 duration-75">
               <div className="border-b-[2px] border-neutral-200 pb-2 mb-2">
                 <p className="font-display font-extrabold text-xs text-[#111111]">
                   {user?.name}
@@ -167,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
                       onClick={() => handleRoleSwitch('owner')}
                       className={`h-8 px-2 rounded-[5px] text-xs font-bold font-display uppercase tracking-wider flex items-center justify-between border-[1.5px] border-[#111111] ${
                         user?.role === 'owner'
-                          ? 'bg-[#FFE600] text-[#111111] shadow-[2px_2px_0_#111111]'
+                          ? 'bg-[#FFEA00] text-[#111111] shadow-[1px_1px_0_#111111]'
                           : 'bg-white hover:bg-neutral-100 text-[#111111]'
                       }`}
                     >
@@ -179,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
                       onClick={() => handleRoleSwitch('admin')}
                       className={`h-8 px-2 rounded-[5px] text-xs font-bold font-display uppercase tracking-wider flex items-center justify-between border-[1.5px] border-[#111111] ${
                         user?.role === 'admin'
-                          ? 'bg-[#2563EB] text-white shadow-[2px_2px_0_#111111]'
+                          ? 'bg-[#2563EB] text-white shadow-[1px_1px_0_#111111]'
                           : 'bg-white hover:bg-neutral-100 text-[#111111]'
                       }`}
                     >
@@ -191,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
                       onClick={() => handleRoleSwitch('staff')}
                       className={`h-8 px-2 rounded-[5px] text-xs font-bold font-display uppercase tracking-wider flex items-center justify-between border-[1.5px] border-[#111111] ${
                         user?.role === 'staff'
-                          ? 'bg-[#A3E635] text-[#111111] shadow-[2px_2px_0_#111111]'
+                          ? 'bg-[#A3E635] text-[#111111] shadow-[1px_1px_0_#111111]'
                           : 'bg-white hover:bg-neutral-100 text-[#111111]'
                       }`}
                     >

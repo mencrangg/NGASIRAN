@@ -69,9 +69,11 @@ function getStokBahanAction(session, payload) {
   var logBefore = payload && payload.log_before ? new Date(payload.log_before).getTime() : 0;
   var logFrom = payload && payload.log_from ? String(payload.log_from) : "";
   var logTo = payload && payload.log_to ? String(payload.log_to) : "";
+  var logBahanId = payload && payload.log_bahan_id ? String(payload.log_bahan_id) : "";
   // A stock screen only needs recent history; avoid reading an ever-growing log sheet.
   var logRowCount = Math.max(0, logSheet.getLastRow() - 1);
-  var logReadCount = Math.min(logRowCount, Math.max(logLimit * 4, 200));
+  if (logBahanId || logFrom || logTo) logLimit = logRowCount;
+  var logReadCount = (logBahanId || logFrom || logTo) ? logRowCount : Math.min(logRowCount, Math.max(logLimit * 4, 200));
   var logData = logReadCount ? logSheet.getRange(logSheet.getLastRow() - logReadCount + 1, 1, logReadCount, 13).getValues() : [];
   var logs = [];
 
@@ -80,6 +82,7 @@ function getStokBahanAction(session, payload) {
     var waktu = logData[l][6];
     var waktuMs = new Date(waktu).getTime();
     var dateKey = Utilities.formatDate(new Date(waktu), "Asia/Jakarta", "yyyy-MM-dd");
+    if (logBahanId && String(logData[l][1]) !== logBahanId) continue;
     if (logBefore && waktuMs >= logBefore) continue;
     if (logFrom && dateKey < logFrom) continue;
     if (logTo && dateKey > logTo) continue;
@@ -108,7 +111,9 @@ function getStokBahanAction(session, payload) {
       satuan: master.satuan,
       komposisi: master.komposisi,
       logs: logs,
-      next_log_before: logs.length === logLimit ? logs[logs.length - 1].waktu : ""
+      log_bahan_id: logBahanId,
+      log_range_applied: !!(logFrom || logTo),
+      next_log_before: logs.length > 0 && logs.length === logLimit ? logs[logs.length - 1].waktu : ""
     }
   };
 }

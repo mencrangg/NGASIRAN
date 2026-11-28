@@ -24,13 +24,13 @@ export const Badge: React.FC<BadgeProps> = ({
   icon,
 }) => {
   const variantStyles = {
-    yellow: 'bg-[#FFE600] text-[#111111] border-[#111111]',
-    lime: 'bg-[#A3E635] text-[#111111] border-[#111111]',
-    coral: 'bg-[#FF5C8A] text-[#111111] border-[#111111]',
-    cobalt: 'bg-[#2563EB] text-white border-[#111111]',
-    ink: 'bg-[#111111] text-[#FFE600] border-[#111111]',
-    white: 'bg-white text-[#111111] border-[#111111]',
-    gray: 'bg-neutral-200 text-[#111111] border-[#111111]',
+    yellow: 'bg-[#FFEA00] text-[#121212] border-[#121212]',
+    lime: 'bg-[#A3E635] text-[#121212] border-[#121212]',
+    coral: 'bg-[#FF5C8A] text-[#121212] border-[#121212]',
+    cobalt: 'bg-[#2563EB] text-white border-[#121212]',
+    ink: 'bg-[#121212] text-[#FFEA00] border-[#121212]',
+    white: 'bg-white text-[#121212] border-[#121212]',
+    gray: 'bg-neutral-200 text-[#121212] border-[#121212]',
   };
 
   const sizeStyles = {
@@ -42,7 +42,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   return (
     <span
-      className={`font-display inline-flex items-center gap-1 uppercase select-none border-[2px] shadow-[2px_2px_0_#111111] ${shapeClass} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
+      className={`font-display inline-flex items-center gap-1 uppercase select-none border-[2px] shadow-[1px_1px_0_#121212] ${shapeClass} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
     >
       {icon && <span className="shrink-0">{icon}</span>}
       <span>{children}</span>

@@ -14,16 +14,16 @@ export const StokPlaceholder: React.FC = () => {
 
   return (
     <div className="flex-1 max-w-3xl mx-auto w-full p-4 sm:p-6 flex flex-col justify-center items-center text-center">
-      <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[6px_6px_0_#111111] p-6 sm:p-8 max-w-lg w-full flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-[8px] bg-[#FFE600] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center text-[#111111]">
+      <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] p-6 sm:p-8 max-w-lg w-full flex flex-col items-center gap-4">
+        <div className="w-16 h-16 rounded-[12px] bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-[#121212]">
           <Boxes size={32} strokeWidth={2.5} />
         </div>
 
         <div>
-          <span className="font-display font-extrabold text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#111111]">
+          <span className="font-display font-extrabold text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#121212]">
             Fitur Tambahan
           </span>
-          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] mt-2">
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] mt-2">
             Manajemen Stok & Komposisi
           </h2>
           <p className="text-xs text-neutral-600 mt-1.5 leading-relaxed">
@@ -31,8 +31,8 @@ export const StokPlaceholder: React.FC = () => {
           </p>
         </div>
 
-        <div className="w-full bg-[#FFFDF5] p-3.5 rounded-[6px] border-[1.5px] border-[#111111] text-left text-xs space-y-2">
-          <p className="font-bold text-[#111111] uppercase flex items-center gap-1.5">
+        <div className="w-full bg-[#FFF8E7] p-3.5 rounded-[10px] border-[1.5px] border-[#121212] text-left text-xs space-y-2">
+          <p className="font-bold text-[#121212] uppercase flex items-center gap-1.5">
             <Sparkles size={14} className="text-[#2563EB]" />
             <span>Fitur Yang Akan Aktif:</span>
           </p>

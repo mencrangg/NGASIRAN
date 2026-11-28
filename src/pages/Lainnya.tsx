@@ -27,17 +27,17 @@ export const Lainnya: React.FC = () => {
   return (
     <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-4">
       {/* User Header Profile Card */}
-      <div className="bg-white rounded-[8px] border-[2px] border-[#111111] p-4 shadow-[3px_3px_0_#111111] flex items-center justify-between">
+      <div className="bg-white rounded-[12px] border-[2px] border-[#121212] p-4 shadow-[1px_1px_0_#121212] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-[6px] bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-lg">
+          <div className="w-12 h-12 rounded-[10px] bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-lg">
             {user?.name?.charAt(0) || 'U'}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-display font-black text-sm sm:text-base text-[#111111]">
+              <h2 className="font-display font-black text-sm sm:text-base text-[#121212]">
                 {user?.name}
               </h2>
-              <span className="font-display text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border border-[#111111] bg-[#A3E635]">
+              <span className="font-display text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border border-[#121212] bg-[#A3E635]">
                 {user?.role}
               </span>
             </div>
@@ -50,8 +50,8 @@ export const Lainnya: React.FC = () => {
       </div>
 
       {/* Main Available Modules (Phase 1) */}
-      <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] overflow-hidden">
-        <div className="bg-[#FFE600] px-4 py-2.5 border-b-[2px] border-[#111111] font-display font-black text-xs uppercase tracking-wider">
+      <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-hidden">
+        <div className="bg-[#FFEA00] px-4 py-2.5 border-b-[2px] border-[#121212] font-display font-black text-xs uppercase tracking-wider">
           Menu Utama & Pengaturan
         </div>
 
@@ -59,14 +59,14 @@ export const Lainnya: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/menu')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#FFFDF5] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#FFF8E7] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <UtensilsCrossed size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Kelola Daftar Menu
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -80,14 +80,14 @@ export const Lainnya: React.FC = () => {
           {canManageSettings && <button
             type="button"
             onClick={() => navigate('/settings')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#FFFDF5] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#FFF8E7] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <Settings size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Pengaturan Usaha & Struk
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -101,14 +101,14 @@ export const Lainnya: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/qr-meja')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#FFE600] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#FFEA00] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <QrCode size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Cetak & Generator QR Meja
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -123,14 +123,14 @@ export const Lainnya: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/staff')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#A3E635] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#A3E635] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <Users size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Kelola Staff & Hak Akses
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -144,14 +144,14 @@ export const Lainnya: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/jadwal')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#FFE600] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#FFEA00] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <Calendar size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Jadwal Shift & Tugas Masak
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -165,14 +165,14 @@ export const Lainnya: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/checklist')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-[5px] bg-[#2563EB] text-white border border-[#121212] flex items-center justify-center">
                 <CheckSquare size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   Checklist Operasional Harian
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -183,17 +183,17 @@ export const Lainnya: React.FC = () => {
             <ChevronRight size={18} className="text-neutral-400" />
           </button>
 
-          <button
+          {canManageSettings && <button
             type="button"
             onClick={() => navigate('/chatbot')}
-            className="w-full p-4 hover:bg-[#FFFDF5] flex items-center justify-between cursor-pointer transition-colors text-left"
+            className="w-full p-4 hover:bg-[#FFF8E7] flex items-center justify-between cursor-pointer transition-colors text-left"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[5px] bg-[#FFE600] border border-[#111111] flex items-center justify-center text-[#111111]">
+              <div className="w-9 h-9 rounded-[5px] bg-[#FFEA00] border border-[#121212] flex items-center justify-center text-[#121212]">
                 <Bot size={18} />
               </div>
               <div>
-                <p className="font-display font-black text-sm text-[#111111]">
+                <p className="font-display font-black text-sm text-[#121212]">
                   AI Chatbot Assistant (Groq)
                 </p>
                 <p className="text-xs text-neutral-500">
@@ -202,7 +202,7 @@ export const Lainnya: React.FC = () => {
               </div>
             </div>
             <ChevronRight size={18} className="text-neutral-400" />
-          </button>
+          </button>}
         </div>
       </div>
 

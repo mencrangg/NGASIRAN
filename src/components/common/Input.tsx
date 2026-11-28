@@ -21,21 +21,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center justify-between">
+          <label htmlFor={inputId} className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] flex items-center justify-between">
             <span>{label}</span>
             {props.required && <span className="text-[#FF5C8A] font-bold">*Wajib</span>}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <span className="absolute left-3.5 text-[#111111] pointer-events-none shrink-0">
+            <span className="absolute left-3.5 text-[#121212] pointer-events-none shrink-0">
               {leftIcon}
             </span>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full h-12 bg-white text-[#111111] placeholder:text-neutral-400 font-medium text-sm rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] transition-all outline-none focus:bg-[#FEF9C3] focus:shadow-[4px_4px_0_#111111] focus:ring-0 ${
+            className={`w-full h-12 bg-white text-[#121212] placeholder:text-neutral-400 font-medium text-sm rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] transition-all outline-none focus:bg-[#FEF9C3] focus:shadow-[1px_1px_0_#121212] focus:ring-0 ${
               leftIcon ? 'pl-10' : 'pl-3.5'
             } ${rightIcon ? 'pr-10' : 'pr-3.5'} ${
               error ? 'border-[#BA1A1A] bg-red-50/50' : ''
@@ -43,7 +43,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {rightIcon && (
-            <span className="absolute right-3.5 text-[#111111] shrink-0">
+            <span className="absolute right-3.5 text-[#121212] shrink-0">
               {rightIcon}
             </span>
           )}

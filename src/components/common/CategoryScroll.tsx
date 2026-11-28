@@ -104,11 +104,11 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount(-220)}
-          className="hidden sm:flex shrink-0 w-8 h-8 rounded-full bg-white hover:bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] items-center justify-center cursor-pointer transition-all z-10"
+          className="hidden sm:flex shrink-0 w-8 h-8 rounded-full bg-white hover:bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] items-center justify-center cursor-pointer transition-all z-10"
           title="Geser kategori ke kiri"
           aria-label="Geser kategori ke kiri"
         >
-          <ChevronLeft size={16} strokeWidth={2.5} className="text-[#111111]" />
+          <ChevronLeft size={16} strokeWidth={2.5} className="text-[#121212]" />
         </button>
       )}
 
@@ -133,11 +133,11 @@ export const CategoryScroll: React.FC<CategoryScrollProps> = ({
         <button
           type="button"
           onClick={() => scrollByAmount(220)}
-          className="hidden sm:flex shrink-0 w-8 h-8 rounded-full bg-white hover:bg-[#FFE600] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] items-center justify-center cursor-pointer transition-all z-10"
+          className="hidden sm:flex shrink-0 w-8 h-8 rounded-full bg-white hover:bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] items-center justify-center cursor-pointer transition-all z-10"
           title="Geser kategori ke kanan"
           aria-label="Geser kategori ke kanan"
         >
-          <ChevronRight size={16} strokeWidth={2.5} className="text-[#111111]" />
+          <ChevronRight size={16} strokeWidth={2.5} className="text-[#121212]" />
         </button>
       )}
     </div>

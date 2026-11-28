@@ -212,6 +212,9 @@ function executeChatbotTool(session, toolName, args) {
  * Called via POST { action: "chat", token, payload: { message, history } }
  */
 function chatAction(session, payload) {
+  if (!session || (session.role !== "owner" && session.role !== "admin")) {
+    return { ok: false, error: "Akses ditolak: Chatbot hanya untuk Owner dan Admin." };
+  }
   var props = PropertiesService.getScriptProperties();
   var groqApiKey = props.getProperty("GROQ_API_KEY");
   var groqModel = props.getProperty("GROQ_MODEL") || "openai/gpt-oss-120b";

@@ -41,7 +41,7 @@ const STORAGE_KEY_PREFIX = 'ngasiran_db_';
 const DEFAULT_TENANT: Tenant = {
   id: 'tenant-demo-01',
   code: 'NGASIR-KOP1',
-  name: 'Kopi Muwanis',
+  name: 'Warung Kopi Gunung',
   owner_email: 'owner@ngasiran.id',
   spreadsheet_id: '1AbCdEfGhIjKlMnOpQrStUvWxYz-demo-sheet',
   created_at: new Date().toISOString(),
@@ -191,7 +191,7 @@ const DEFAULT_CHECKLIST_LOGS: ChecklistLog[] = [
 ];
 
 const DEFAULT_PENGATURAN: Pengaturan = {
-  nama_usaha: 'Kopi Muwanis',
+  nama_usaha: 'Warung Kopi Gunung',
   alamat: 'Jl. Kemang Raya No. 42B, Jakarta Selatan',
   telepon: '0812-3456-7890',
   pajak_persen: 10,
@@ -541,6 +541,17 @@ const DEFAULT_MENU_ITEMS: MenuItem[] = [
   },
 ];
 
+const EXTRA_DEMO_MENU: MenuItem[] = [
+  { id: 'demo-extra-1', kategori_id: 'cat-1', nama: 'Kopi Susu Pandan', harga: 23000, gambar: '☕', tersedia: true, stok: 25 },
+  { id: 'demo-extra-2', kategori_id: 'cat-1', nama: 'Cappuccino', harga: 24000, gambar: '☕', tersedia: true, stok: 25 },
+  { id: 'demo-extra-3', kategori_id: 'cat-3', nama: 'Cokelat Panas', harga: 21000, gambar: '🍫', tersedia: true, stok: 25 },
+  { id: 'demo-extra-4', kategori_id: 'cat-3', nama: 'Es Teh Lemon', harga: 18000, gambar: '🍋', tersedia: true, stok: 25 },
+  { id: 'demo-extra-5', kategori_id: 'cat-4', nama: 'Pisang Goreng', harga: 19000, gambar: '🍌', tersedia: true, stok: 25 },
+  { id: 'demo-extra-6', kategori_id: 'cat-4', nama: 'Kentang Goreng', harga: 22000, gambar: '🍟', tersedia: true, stok: 25 },
+  { id: 'demo-extra-7', kategori_id: 'cat-5', nama: 'Mie Goreng Telur', harga: 26000, gambar: '🍜', tersedia: true, stok: 25 },
+  { id: 'demo-extra-8', kategori_id: 'cat-5', nama: 'Nasi Ayam Goreng', harga: 32000, gambar: '🍗', tersedia: true, stok: 25 },
+];
+
 const DEFAULT_ORDERS: Order[] = [
   {
     id: 'ord-101',
@@ -874,11 +885,21 @@ class MockDatabase {
   }
 
   public getTenant(): Tenant {
-    return this.get<Tenant>('tenant', DEFAULT_TENANT);
+    const tenant = this.get<Tenant>('tenant', DEFAULT_TENANT);
+    if (tenant.id === DEFAULT_TENANT.id && tenant.name === 'Kopi Muwanis') {
+      tenant.name = DEFAULT_TENANT.name;
+      this.set('tenant', tenant);
+    }
+    return tenant;
   }
 
   public getPengaturan(): Pengaturan {
-    return this.get<Pengaturan>('pengaturan', DEFAULT_PENGATURAN);
+    const settings = this.get<Pengaturan>('pengaturan', DEFAULT_PENGATURAN);
+    if (settings.nama_usaha === 'Kopi Muwanis') {
+      settings.nama_usaha = DEFAULT_PENGATURAN.nama_usaha;
+      this.set('pengaturan', settings);
+    }
+    return settings;
   }
 
   public savePengaturan(settings: Pengaturan): void {
@@ -894,7 +915,15 @@ class MockDatabase {
   }
 
   public getMenuItems(): MenuItem[] {
-    return this.get<MenuItem[]>('menu_items', DEFAULT_MENU_ITEMS);
+    const items = this.get<MenuItem[]>('menu_items', [...DEFAULT_MENU_ITEMS, ...EXTRA_DEMO_MENU]);
+    if (!this.get<boolean>('extra_demo_menu_added', false)) {
+      const categoryIds = new Set(this.getCategories().map((category) => category.id));
+      const missing = EXTRA_DEMO_MENU.filter((item) => categoryIds.has(item.kategori_id) && !items.some((existing) => existing.id === item.id));
+      items.push(...missing);
+      this.set('menu_items', items);
+      this.set('extra_demo_menu_added', true);
+    }
+    return items;
   }
 
   public saveMenuItems(items: MenuItem[]): void {
@@ -1162,6 +1191,7 @@ export async function handleMockAction(
         is_active: true,
         created_at: new Date().toISOString(),
       };
+      db.saveUsers([...db.getUsers(), newUser]);
       return {
         ok: true,
         data: {
@@ -1174,8 +1204,8 @@ export async function handleMockAction(
 
     case 'auth_verify_session': {
       if (!token) return { ok: false, error: 'Sesi tidak valid' };
-      const userId = token.split('-')[2];
-      const user = DEMO_USERS.find((u) => u.id === userId) || DEMO_USERS[0];
+      const user = db.getUsers().find((candidate) => token === `mock-token-${candidate.id}` || token.startsWith(`mock-token-${candidate.id}-`));
+      if (!user || !user.is_active) return { ok: false, error: 'Sesi tidak valid' };
       return {
         ok: true,
         data: {
@@ -1280,10 +1310,10 @@ export async function handleMockAction(
       }
 
       let updatedList: MenuItem[];
-      if (item.id) {
+      if (item.id && items.some((existing) => existing.id === item.id)) {
         updatedList = items.map((i) => (i.id === item.id ? item : i));
       } else {
-        item.id = `menu-${Date.now()}`;
+        item.id = item.id || `menu-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
         updatedList = [item, ...items];
       }
 
@@ -1327,7 +1357,14 @@ export async function handleMockAction(
     case 'get_stok_bahan': {
       const bahan = db.getBahan();
       const categories = db.getBahanCategories();
-      const logs = db.getStokLogs();
+      const logs = db.getStokLogs().filter((log) => {
+        if (payload?.log_bahan_id && log.bahan_id !== payload.log_bahan_id) return false;
+        if (!payload?.log_from && !payload?.log_to) return true;
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(log.waktu));
+        const part = (type: string) => parts.find((entry) => entry.type === type)?.value || '';
+        const date = `${part('year')}-${part('month')}-${part('day')}`;
+        return (!payload?.log_from || date >= payload.log_from) && (!payload?.log_to || date <= payload.log_to);
+      });
       const komposisi = db.getKomposisi();
       const satuan = db.getValue<string[]>('bahan_satuan', ['gram', 'ml', 'pcs', 'lembar', 'porsi', 'shot']);
 
@@ -1339,6 +1376,8 @@ export async function handleMockAction(
           satuan: satuan.sort((a, b) => a.localeCompare(b, 'id')),
           komposisi,
           logs: logs.sort((a, b) => new Date(b.waktu).getTime() - new Date(a.waktu).getTime()),
+          log_bahan_id: payload?.log_bahan_id || '',
+          log_range_applied: Boolean(payload?.log_from || payload?.log_to),
         },
       };
     }
@@ -1355,7 +1394,7 @@ export async function handleMockAction(
       if (!item?.nama?.trim() || !item.satuan?.trim()) return { ok: false, error: 'Nama dan satuan barang wajib diisi.' };
       const items = db.getStokOperasional();
       const saved = { ...item, id: item.id || `op-${Date.now()}` };
-      db.saveStokOperasional(item.id ? items.map((current) => current.id === item.id ? saved : current) : [...items, saved]);
+      db.saveStokOperasional(items.some((current) => current.id === saved.id) ? items.map((current) => current.id === saved.id ? saved : current) : [...items, saved]);
       return { ok: true, data: { item: saved } };
     }
 
@@ -1405,10 +1444,10 @@ export async function handleMockAction(
       if (cat) bahanItem.kategori_nama = cat.nama;
 
       let updatedBahan: Bahan[];
-      if (bahanItem.id) {
+      if (bahanItem.id && bahanList.some((b) => b.id === bahanItem.id)) {
         updatedBahan = bahanList.map((b) => (b.id === bahanItem.id ? bahanItem : b));
       } else {
-        bahanItem.id = `b-${Date.now()}`;
+        bahanItem.id = bahanItem.id || `b-${Date.now()}`;
         updatedBahan = [...bahanList, bahanItem];
       }
 
@@ -1572,11 +1611,24 @@ export async function handleMockAction(
     // ORDERS & STOK DEDUCTION / RESTORE
     // -------------------------------------------------------------
     case 'get_orders': {
-      const orders = db.getOrders();
+      let orders = db.getOrders().sort((a, b) => new Date(b.waktu_pesan).getTime() - new Date(a.waktu_pesan).getTime());
+      if (payload?.before_id) {
+        const index = orders.findIndex((order) => order.id === payload.before_id);
+        orders = index < 0 ? [] : orders.slice(index + 1);
+      }
+      if (payload?.from) orders = orders.filter((order) => new Date(order.waktu_pesan).getTime() >= new Date(payload.from).getTime());
+      if (payload?.to) orders = orders.filter((order) => new Date(order.waktu_pesan).getTime() < new Date(payload.to).getTime());
+      if (payload?.status === 'aktif') orders = orders.filter((order) => order.status === 'belum_dibayar');
+      if (payload?.status === 'riwayat') orders = orders.filter((order) => order.status !== 'belum_dibayar');
+      if (payload?.before) orders = orders.filter((order) => new Date(order.waktu_pesan).getTime() < new Date(payload.before).getTime());
+      const limit = payload?.limit ? Math.max(1, Math.min(Number(payload.limit), 200)) : orders.length;
+      const page = orders.slice(0, limit);
       return {
         ok: true,
         data: {
-          orders: orders.sort((a, b) => new Date(b.waktu_pesan).getTime() - new Date(a.waktu_pesan).getTime()),
+          orders: page,
+          next_id: page.length === limit && page.length ? page[page.length - 1].id : '',
+          date_filter_applied: Boolean(payload?.from && payload?.to),
         },
       };
     }
@@ -2541,21 +2593,9 @@ export async function handleMockAction(
     case 'chat': {
       const { message } = payload || {};
       const q = String(message || '').toLowerCase();
-      const userId = token ? token.split('-')[2] : '';
-      const user = DEMO_USERS.find((u) => u.id === userId) || DEMO_USERS[0];
-
-      // Role protection: Block financial/omzet data for Staff
-      if (
-        (q.includes('omzet') || q.includes('penjualan') || q.includes('laba') || q.includes('untung') || q.includes('keuangan')) &&
-        user.role === 'staff'
-      ) {
-        return {
-          ok: true,
-          data: {
-            reply: '⚠️ **Akses Ditolak**: Akun dengan peran **Staff Kasir** tidak diizinkan untuk melihat data omzet penjualan atau laporan keuangan. Informasi ini hanya dapat diakses oleh **Owner** dan **Admin**.',
-            tools_used: ['get_rekap_penjualan'],
-          },
-        };
+      const user = token && db.getUsers().find((candidate) => token === `mock-token-${candidate.id}` || token.startsWith(`mock-token-${candidate.id}-`));
+      if (!user || !user.is_active || (user.role !== 'owner' && user.role !== 'admin')) {
+        return { ok: false, error: 'Akses ditolak: Chatbot hanya untuk Owner dan Admin.' };
       }
 
       // Financial query for Owner/Admin

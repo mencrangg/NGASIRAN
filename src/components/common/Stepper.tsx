@@ -50,13 +50,13 @@ export const Stepper: React.FC<StepperProps> = ({
         aria-label="Kurang satu"
       >
         <span
-          className={`${buttonSize} bg-white text-[#111111] hover:bg-neutral-100 rounded-[5px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] flex items-center justify-center transition-all`}
+          className={`${buttonSize} bg-white text-[#121212] hover:bg-neutral-100 rounded-[5px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#121212] flex items-center justify-center transition-all`}
         >
           <Minus size={16} strokeWidth={3} />
         </span>
       </button>
 
-      <span className="font-display font-extrabold text-sm min-w-[28px] text-center tabular-nums text-[#111111]">
+      <span className="font-display font-extrabold text-sm min-w-[28px] text-center tabular-nums text-[#121212]">
         {value}
       </span>
 
@@ -68,7 +68,7 @@ export const Stepper: React.FC<StepperProps> = ({
         aria-label="Tambah satu"
       >
         <span
-          className={`${buttonSize} bg-[#FFE600] text-[#111111] hover:bg-[#FDD800] rounded-[5px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111] flex items-center justify-center transition-all`}
+          className={`${buttonSize} bg-[#FFEA00] text-[#121212] hover:bg-[#FDD800] rounded-[5px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#121212] flex items-center justify-center transition-all`}
         >
           <Plus size={16} strokeWidth={3} />
         </span>

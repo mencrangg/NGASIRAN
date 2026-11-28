@@ -199,15 +199,15 @@ export const StaffManagement: React.FC = () => {
   if (!isAdminOrOwner) {
     return (
       <div className="flex-1 max-w-lg mx-auto w-full p-4 sm:p-6 flex flex-col justify-center items-center text-center">
-        <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[6px_6px_0_#111111] p-6 sm:p-8 w-full space-y-4">
-          <div className="w-16 h-16 rounded-[8px] bg-[#FF5C8A] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center text-white mx-auto">
+        <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] p-6 sm:p-8 w-full space-y-4">
+          <div className="w-16 h-16 rounded-[12px] bg-[#FF5C8A] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-white mx-auto">
             <Lock size={32} />
           </div>
-          <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#111111]">
+          <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#121212]">
             Akses Dibatasi: Khusus Owner & Admin
           </h2>
           <p className="text-xs text-neutral-600 leading-relaxed">
-            Halaman Kelola Staff & Hak Akses hanya dapat dibuka oleh Owner dan Admin outlet. Akun dengan peran <span className="font-bold uppercase text-[#111111]">Staff</span> tidak diizinkan mengubah anggota tim atau hak akses.
+            Halaman Kelola Staff & Hak Akses hanya dapat dibuka oleh Owner dan Admin outlet. Akun dengan peran <span className="font-bold uppercase text-[#121212]">Staff</span> tidak diizinkan mengubah anggota tim atau hak akses.
           </p>
           <Button
             type="button"
@@ -226,33 +226,33 @@ export const StaffManagement: React.FC = () => {
     <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
+        <div className="fixed top-20 right-4 z-50 bg-[#121212] text-white px-4 py-2.5 rounded-[10px] border-[2px] border-white shadow-[2px_2px_0_#FFEA00] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
           <Check size={16} className="text-[#A3E635]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="page-sticky-header bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/lainnya')}
-            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
             title="Kembali ke Lainnya"
           >
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
+              <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
                 Manajemen Tim
               </span>
               <span className="text-xs text-neutral-500 font-mono">
                 Total {staffList.length} Petugas
               </span>
             </div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#111111] mt-1">
+            <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
               Kelola Staff & Akses
             </h1>
             <p className="text-xs text-neutral-600 mt-0.5">
@@ -266,7 +266,7 @@ export const StaffManagement: React.FC = () => {
           variant="primary"
           onClick={handleOpenAddModal}
           leftIcon={<UserPlus size={18} />}
-          className="font-black text-xs bg-[#FFE600] w-full sm:w-auto"
+          className="font-black text-xs bg-[#FFEA00] w-full sm:w-auto"
         >
           + Tambah Staff Baru
         </Button>
@@ -274,15 +274,15 @@ export const StaffManagement: React.FC = () => {
 
       {/* Stats Quick Badges */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+        <div className="bg-white p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           <span className="text-[10px] font-display font-bold uppercase text-neutral-500">
             Total Pengguna
           </span>
-          <p className="font-display font-black text-xl tabular-nums text-[#111111]">
+          <p className="font-display font-black text-xl tabular-nums text-[#121212]">
             {staffList.length}
           </p>
         </div>
-        <div className="bg-[#FFFDF5] p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+        <div className="bg-[#FFF8E7] p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           <span className="text-[10px] font-display font-bold uppercase text-neutral-500">
             Owner & Admin
           </span>
@@ -290,26 +290,26 @@ export const StaffManagement: React.FC = () => {
             {staffList.filter((s) => s.role === 'owner' || s.role === 'admin').length}
           </p>
         </div>
-        <div className="bg-[#FFFDF5] p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+        <div className="bg-[#FFF8E7] p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           <span className="text-[10px] font-display font-bold uppercase text-neutral-500">
             Staff / Kasir
           </span>
-          <p className="font-display font-black text-xl tabular-nums text-[#111111]">
+          <p className="font-display font-black text-xl tabular-nums text-[#121212]">
             {staffList.filter((s) => s.role === 'staff').length}
           </p>
         </div>
-        <div className="bg-[#A3E635]/20 p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]">
+        <div className="bg-[#A3E635]/20 p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           <span className="text-[10px] font-display font-bold uppercase text-neutral-500">
             Status Aktif
           </span>
-          <p className="font-display font-black text-xl tabular-nums text-[#111111]">
+          <p className="font-display font-black text-xl tabular-nums text-[#121212]">
             {staffList.filter((s) => s.is_active).length}
           </p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-3.5 shadow-[3px_3px_0_#111111] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-3.5 shadow-[1px_1px_0_#121212] flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-72">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
@@ -317,7 +317,7 @@ export const StaffManagement: React.FC = () => {
             placeholder="Cari nama atau email staff..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] pl-9 pr-3 py-2 text-xs font-bold text-[#111111] focus:bg-white focus:outline-none"
+            className="w-full bg-[#FFF8E7] border-[2px] border-[#121212] rounded-[10px] pl-9 pr-3 py-2 text-xs font-bold text-[#121212] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -351,28 +351,28 @@ export const StaffManagement: React.FC = () => {
 
       {/* Staff List Table & Cards */}
       {isLoading ? (
-        <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-12 text-center shadow-[4px_4px_0_#111111]">
-          <div className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
+        <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
+          <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
             NG!
           </div>
-          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#111111] mt-3">
+          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Memuat data tim staff...
           </p>
         </div>
       ) : errorMsg ? (
-        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[8px] p-4 text-[#BA1A1A] text-xs font-bold">
+        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[12px] p-4 text-[#BA1A1A] text-xs font-bold">
           {errorMsg}
         </div>
       ) : filteredStaff.length === 0 ? (
-        <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-10 text-center shadow-[4px_4px_0_#111111] text-xs text-neutral-500">
+        <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-10 text-center shadow-[1px_1px_0_#121212] text-xs text-neutral-500">
           Tidak ada staff yang cocok dengan kriteria pencarian.
         </div>
       ) : (
-        <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] overflow-hidden">
+        <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b-[2.5px] border-[#111111] bg-[#FFFDF5] font-display font-black uppercase text-neutral-700">
+                <tr className="border-b-[2.5px] border-[#121212] bg-[#FFF8E7] font-display font-black uppercase text-neutral-700">
                   <th className="py-3 px-4">Nama Petugas</th>
                   <th className="py-3 px-4">Email / Akun</th>
                   <th className="py-3 px-4">Peran (Role)</th>
@@ -391,18 +391,18 @@ export const StaffManagement: React.FC = () => {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-9 h-9 rounded-[6px] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-sm shrink-0 ${
+                            className={`w-9 h-9 rounded-[10px] border-[1.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-sm shrink-0 ${
                               staff.role === 'owner'
-                                ? 'bg-[#FFE600] text-[#111111]'
+                                ? 'bg-[#FFEA00] text-[#121212]'
                                 : staff.role === 'admin'
                                 ? 'bg-[#2563EB] text-white'
-                                : 'bg-[#A3E635] text-[#111111]'
+                                : 'bg-[#A3E635] text-[#121212]'
                             }`}
                           >
                             {staff.name.charAt(0)}
                           </div>
                           <div>
-                            <span className="font-display font-black text-sm text-[#111111] flex items-center gap-1.5">
+                            <span className="font-display font-black text-sm text-[#121212] flex items-center gap-1.5">
                               {staff.name}
                               {isCurrent && (
                                 <span className="text-[10px] bg-neutral-100 text-neutral-700 px-1.5 py-0.2 rounded border border-neutral-300 font-sans font-normal">
@@ -428,19 +428,19 @@ export const StaffManagement: React.FC = () => {
 
                       <td className="py-3 px-4 whitespace-nowrap">
                         {staff.role === 'owner' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#111111] bg-[#FFE600] text-[#111111] font-display font-black text-[10px] uppercase shadow-[1.5px_1.5px_0_#111111]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#121212] bg-[#FFEA00] text-[#121212] font-display font-black text-[10px] uppercase shadow-[1px_1px_0_#121212]">
                             <Crown size={12} />
                             <span>Owner</span>
                           </span>
                         )}
                         {staff.role === 'admin' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#111111] bg-[#2563EB] text-white font-display font-black text-[10px] uppercase shadow-[1.5px_1.5px_0_#111111]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#121212] bg-[#2563EB] text-white font-display font-black text-[10px] uppercase shadow-[1px_1px_0_#121212]">
                             <Shield size={12} />
                             <span>Admin</span>
                           </span>
                         )}
                         {staff.role === 'staff' && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#111111] bg-[#A3E635] text-[#111111] font-display font-black text-[10px] uppercase shadow-[1.5px_1.5px_0_#111111]">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#121212] bg-[#A3E635] text-[#121212] font-display font-black text-[10px] uppercase shadow-[1px_1px_0_#121212]">
                             <Users size={12} />
                             <span>Staff Kasir</span>
                           </span>
@@ -455,7 +455,7 @@ export const StaffManagement: React.FC = () => {
                           title={staff.role === 'owner' ? 'Owner selalu aktif' : 'Klik untuk ganti status'}
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-display font-bold transition-transform ${
                             staff.is_active
-                              ? 'bg-[#BBF7D0] text-[#111111] border-[#111111]'
+                              ? 'bg-[#BBF7D0] text-[#121212] border-[#121212]'
                               : 'bg-neutral-100 text-neutral-400 border-neutral-300'
                           } ${canEdit && staff.role !== 'owner' && !isCurrent ? 'hover:scale-105 cursor-pointer' : 'cursor-default'}`}
                         >
@@ -475,7 +475,7 @@ export const StaffManagement: React.FC = () => {
                               type="button"
                               onClick={() => handleOpenEditModal(staff)}
                               title="Edit Staff"
-                              className="p-1.5 text-neutral-600 hover:text-[#2563EB] hover:bg-neutral-100 rounded-[4px] border border-transparent hover:border-[#111111] transition-all"
+                              className="p-1.5 text-neutral-600 hover:text-[#2563EB] hover:bg-neutral-100 rounded-[4px] border border-transparent hover:border-[#121212] transition-all"
                             >
                               <Edit2 size={15} />
                             </button>
@@ -554,14 +554,14 @@ export const StaffManagement: React.FC = () => {
           />
 
           <div>
-            <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
+            <label className="block text-xs font-display font-bold uppercase text-[#121212] mb-1">
               Peran Akun (Role)
             </label>
             <select
               value={formRole}
               onChange={(e) => setFormRole(e.target.value as UserRole)}
               disabled={editingStaff?.role === 'owner'}
-              className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-bold text-[#111111] focus:bg-[#FFFDF5] focus:outline-none"
+              className="w-full bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[10px] px-3 py-2 text-xs font-bold text-[#121212] focus:bg-[#FFF8E7] focus:outline-none"
             >
               <option value="staff">Staff (Kasir, Barista, Kitchen)</option>
               {isOwner && <option value="admin">Admin (Supervisor & Operasional)</option>}
@@ -570,8 +570,8 @@ export const StaffManagement: React.FC = () => {
           </div>
 
           {/* Info Card: Perbedaan Password Akun vs PIN Supervisor */}
-          <div className="bg-[#FFFDF5] p-3 rounded-[6px] border border-[#111111] text-[11px] text-neutral-600 space-y-1.5">
-            <p className="font-bold text-[#111111] uppercase">Catatan Login & Otorisasi PIN:</p>
+          <div className="bg-[#FFF8E7] p-3 rounded-[10px] border border-[#121212] text-[11px] text-neutral-600 space-y-1.5">
+            <p className="font-bold text-[#121212] uppercase">Catatan Login & Otorisasi PIN:</p>
             <p>
               &bull; <b>Login Kasir</b>: Staff dan Admin masuk menggunakan <b>Email</b> dan <b>Password</b> di atas.
             </p>
@@ -597,7 +597,7 @@ export const StaffManagement: React.FC = () => {
               type="submit"
               variant="primary"
               disabled={isSubmitting}
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               {isSubmitting ? 'Menyimpan...' : editingStaff ? 'Simpan Perubahan' : 'Tambah Staff'}
             </Button>
@@ -613,7 +613,7 @@ export const StaffManagement: React.FC = () => {
       >
         <div className="space-y-4">
           <p className="text-xs text-neutral-600 leading-relaxed">
-            Apakah Anda yakin ingin menghapus akun staff <b className="text-[#111111]">{deleteConfirmStaff?.name}</b> ({deleteConfirmStaff?.email})? Riwayat transaksi dan audit yang pernah dikerjakan oleh staff ini akan tetap tersimpan dalam sistem.
+            Apakah Anda yakin ingin menghapus akun staff <b className="text-[#121212]">{deleteConfirmStaff?.name}</b> ({deleteConfirmStaff?.email})? Riwayat transaksi dan audit yang pernah dikerjakan oleh staff ini akan tetap tersimpan dalam sistem.
           </p>
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button

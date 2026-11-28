@@ -66,23 +66,23 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative z-10 w-full bg-[#FFFDF5] border-[3px] border-[#111111] shadow-[6px_6px_0_#111111] flex flex-col max-h-[92vh] sm:max-h-[88vh] ${
+        className={`relative z-10 w-full bg-[#FFF8E7] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] flex flex-col max-h-[92vh] sm:max-h-[88vh] ${
           asBottomSheetOnMobile
-            ? 'rounded-t-[16px] sm:rounded-[8px]'
-            : 'rounded-[8px]'
+            ? 'rounded-t-[16px] sm:rounded-[12px]'
+            : 'rounded-[12px]'
         } ${widthClasses[maxWidth]} overflow-hidden animate-in fade-in zoom-in-95 duration-100`}
       >
         {/* Mobile Handle */}
         {asBottomSheetOnMobile && (
           <div className="w-full pt-2.5 pb-1 flex justify-center sm:hidden">
-            <div className="w-12 h-1.5 bg-[#111111] rounded-full" />
+            <div className="w-12 h-1.5 bg-[#121212] rounded-full" />
           </div>
         )}
 
         {/* Header */}
-        <div className="px-5 py-4 border-b-[2.5px] border-[#111111] bg-white flex items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b-[2.5px] border-[#121212] bg-[#FFEA00] flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-display font-black text-lg tracking-tight text-[#111111] uppercase">
+            <h3 className="font-display font-black text-lg tracking-tight text-[#121212] uppercase">
               {title}
             </h3>
             {subtitle && (
@@ -94,7 +94,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-[6px] border-[2px] border-[#111111] bg-white hover:bg-neutral-100 active:translate-x-[1px] active:translate-y-[1px] shadow-[2px_2px_0_#111111] flex items-center justify-center cursor-pointer transition-all"
+            className="w-10 h-10 rounded-[10px] border-[2px] border-[#121212] bg-white hover:bg-neutral-100 active:translate-x-[1px] active:translate-y-[1px] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer transition-all"
             aria-label="Tutup"
           >
             <X size={20} strokeWidth={2.5} />
@@ -106,7 +106,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="px-5 py-3.5 border-t-[2.5px] border-[#111111] bg-white flex items-center justify-end gap-3">
+          <div className="px-5 py-3.5 border-t-[2.5px] border-[#121212] bg-white flex items-center justify-end gap-3">
             {footer}
           </div>
         )}

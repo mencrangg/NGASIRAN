@@ -25,11 +25,11 @@ export const Chip: React.FC<ChipProps> = ({
 }) => {
   const activeStyle =
     activeColor === 'cobalt'
-      ? 'bg-[#2563EB] text-white border-[#111111] shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-      : 'bg-[#FFE600] text-[#111111] border-[#111111] shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]';
+      ? 'bg-[#2563EB] text-white border-[#121212] shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+      : 'bg-[#FFEA00] text-[#121212] border-[#121212] shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]';
 
   const inactiveStyle =
-    'bg-white text-[#111111] hover:bg-neutral-100 border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#111111]';
+    'bg-white text-[#121212] hover:bg-neutral-100 border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_#121212]';
 
   return (
     <button
@@ -43,8 +43,8 @@ export const Chip: React.FC<ChipProps> = ({
       <span>{label}</span>
       {typeof count === 'number' && (
         <span
-          className={`ml-1 text-[10px] px-1.5 py-0.2 rounded-full border-[1.5px] border-[#111111] font-mono-code font-bold ${
-            active && activeColor === 'cobalt' ? 'bg-white text-[#111111]' : 'bg-[#111111] text-white'
+          className={`ml-1 text-[10px] px-1.5 py-0.2 rounded-full border-[1.5px] border-[#121212] font-mono-code font-bold ${
+            active && activeColor === 'cobalt' ? 'bg-white text-[#121212]' : 'bg-[#121212] text-white'
           }`}
         >
           {count}

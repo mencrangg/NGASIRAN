@@ -191,17 +191,17 @@ export const Settings: React.FC = () => {
   return (
     <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-5">
       {/* Page Title */}
-      <div className="page-sticky-header flex items-center gap-3 bg-[#FFFDF5] py-2">
+      <div className="page-sticky-header flex items-center gap-3 bg-[#FFF8E7] py-2">
         <button
           type="button"
           onClick={() => navigate('/lainnya')}
-          className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+          className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
           title="Kembali ke Lainnya"
         >
           <ArrowLeft size={20} strokeWidth={2.8} />
         </button>
         <div>
-          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#111111] flex items-center gap-2">
+          <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] flex items-center gap-2">
             <SettingsIcon size={26} strokeWidth={2.5} />
             <span>Pengaturan Usaha & Kasir</span>
           </h2>
@@ -212,27 +212,27 @@ export const Settings: React.FC = () => {
       </div>
 
       {saveSuccess && (
-        <div className="p-3 bg-[#BBF7D0] border-[2px] border-[#111111] rounded-[6px] shadow-[2px_2px_0_#111111] flex items-center gap-2 text-xs font-bold">
+        <div className="p-3 bg-[#BBF7D0] border-[2px] border-[#121212] rounded-[10px] shadow-[1px_1px_0_#121212] flex items-center gap-2 text-xs font-bold">
           <CheckCircle2 size={18} />
           <span>{saveSuccess}</span>
         </div>
       )}
 
       {saveError && (
-        <div className="p-3 bg-red-50 border-[2px] border-[#BA1A1A] rounded-[6px] text-xs font-bold text-[#BA1A1A] flex items-center gap-2">
+        <div className="p-3 bg-red-50 border-[2px] border-[#BA1A1A] rounded-[10px] text-xs font-bold text-[#BA1A1A] flex items-center gap-2">
           <AlertCircle size={18} />
           <span>{saveError}</span>
         </div>
       )}
 
-      {isOwner && <section className="bg-[#111111] text-white rounded-[8px] border-[2px] border-[#111111] shadow-[4px_4px_0_#FFE600] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="flex gap-3"><div className="w-10 h-10 shrink-0 bg-[#FFE600] text-[#111111] border-2 border-white rounded-[6px] flex items-center justify-center"><Crown size={20} /></div><div><p className="font-display font-black text-sm uppercase">Langganan NGASIRAN</p><p className="text-xs text-neutral-300 mt-0.5">Simulasi SaaS untuk demonstrasi akademik.</p></div></div><span className="bg-[#A3E635] text-[#111111] border border-white rounded px-2 py-1 text-[10px] font-black uppercase">Aktif Demo</span></div><div className="grid sm:grid-cols-3 gap-2 mt-4 text-xs"><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Paket</p><p className="font-display font-black uppercase mt-0.5">{subscription?.plan || 'Pro'}</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Metode</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CreditCard size={13} /> Demo</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Berakhir</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CalendarDays size={13} /> {subscription?.expires_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(subscription.expires_at)) : '30 hari demo'}</p></div></div><p className="mt-3 text-[10px] text-neutral-400">Tidak ada tagihan maupun pembayaran nyata pada versi ini.</p></section>}
+      {isOwner && <section className="bg-[#121212] text-white rounded-[12px] border-[2px] border-[#121212] shadow-[2px_2px_0_#FFEA00] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="flex gap-3"><div className="w-10 h-10 shrink-0 bg-[#FFEA00] text-[#121212] border-2 border-white rounded-[10px] flex items-center justify-center"><Crown size={20} /></div><div><p className="font-display font-black text-sm uppercase">Langganan NGASIRAN</p><p className="text-xs text-neutral-300 mt-0.5">Simulasi SaaS untuk demonstrasi akademik.</p></div></div><span className="bg-[#A3E635] text-[#121212] border border-white rounded px-2 py-1 text-[10px] font-black uppercase">Aktif Demo</span></div><div className="grid sm:grid-cols-3 gap-2 mt-4 text-xs"><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Paket</p><p className="font-display font-black uppercase mt-0.5">{subscription?.plan || 'Pro'}</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Metode</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CreditCard size={13} /> Demo</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Berakhir</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CalendarDays size={13} /> {subscription?.expires_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(subscription.expires_at)) : '30 hari demo'}</p></div></div><p className="mt-3 text-[10px] text-neutral-400">Tidak ada tagihan maupun pembayaran nyata pada versi ini.</p></section>}
 
       <form onSubmit={handleSaveSettings} className="space-y-5">
         {/* SECTION 1: Profil Usaha */}
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
             <Store size={20} className="text-[#2563EB]" strokeWidth={2.5} />
-            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
               1. Profil Usaha (Tampil Di Struk)
             </h3>
           </div>
@@ -263,17 +263,17 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* SECTION 2: Pajak Restoran */}
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
-            <Percent size={20} className="text-[#FFE600]" strokeWidth={2.5} />
-            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+            <Percent size={20} className="text-[#FFEA00]" strokeWidth={2.5} />
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
               2. Pajak Penjualan / Restoran (PB1)
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1">
                 Persentase Pajak (%)
               </label>
               <input
@@ -284,20 +284,20 @@ export const Settings: React.FC = () => {
                 onChange={(e) =>
                   setSettings({ ...settings, pajak_persen: parseInt(e.target.value, 10) || 0 })
                 }
-                className="w-full h-12 px-3 bg-white text-[#111111] font-bold text-sm rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+                className="w-full h-12 px-3 bg-white text-[#121212] font-bold text-sm rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
               />
             </div>
 
             <div>
-              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1">
+              <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1">
                 Status Default Pajak
               </label>
               <button
                 type="button"
                 onClick={() => setSettings({ ...settings, pajak_aktif: !settings.pajak_aktif })}
-                className={`w-full h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                className={`w-full h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all ${
                   settings.pajak_aktif
-                    ? 'bg-[#A3E635] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    ? 'bg-[#A3E635] text-[#121212] shadow-[1px_1px_0_#121212]'
                     : 'bg-neutral-200 text-neutral-600'
                 }`}
               >
@@ -308,25 +308,25 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* SECTION 3: Format & Ukuran Struk */}
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
             <Receipt size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
-            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+            <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
               3. Format Kertas & Pesan Struk
             </h3>
           </div>
 
           <div>
-            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#111111] block mb-1.5">
+            <label className="font-display text-xs font-bold uppercase tracking-wider text-[#121212] block mb-1.5">
               Lebar Kertas Printer Thermal
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setSettings({ ...settings, ukuran_kertas: '58mm' })}
-                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
+                className={`h-11 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
                   settings.ukuran_kertas === '58mm'
-                    ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    ? 'bg-[#FFEA00] text-[#121212] shadow-[1px_1px_0_#121212]'
                     : 'bg-white text-neutral-600'
                 }`}
               >
@@ -336,9 +336,9 @@ export const Settings: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSettings({ ...settings, ukuran_kertas: '80mm' })}
-                className={`h-11 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
+                className={`h-11 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide cursor-pointer transition-all ${
                   settings.ukuran_kertas === '80mm'
-                    ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111]'
+                    ? 'bg-[#FFEA00] text-[#121212] shadow-[1px_1px_0_#121212]'
                     : 'bg-white text-neutral-600'
                 }`}
               >
@@ -365,25 +365,25 @@ export const Settings: React.FC = () => {
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Nama Usaha</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_nama: size })} className={`h-10 rounded-[5px] border-[2px] border-[#111111] text-[10px] font-black uppercase ${settings.ukuran_font_nama === size ? 'bg-[#FFE600] shadow-[2px_2px_0_#111111]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Pilih kecil untuk nama usaha panjang.</p></div>
-                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Isi Struk</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_isi: size })} className={`h-10 rounded-[5px] border-[2px] border-[#111111] text-[10px] font-black uppercase ${settings.ukuran_font_isi === size ? 'bg-[#FFE600] shadow-[2px_2px_0_#111111]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Memengaruhi detail dan total struk.</p></div>
+                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Nama Usaha</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_nama: size })} className={`h-10 rounded-[5px] border-[2px] border-[#121212] text-[10px] font-black uppercase ${settings.ukuran_font_nama === size ? 'bg-[#FFEA00] shadow-[1px_1px_0_#121212]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Pilih kecil untuk nama usaha panjang.</p></div>
+                <div><p className="mb-1 font-display text-xs font-bold uppercase tracking-wider">Ukuran Isi Struk</p><div className="grid grid-cols-3 gap-1.5">{(['kecil', 'sedang', 'besar'] as const).map((size) => <button key={size} type="button" onClick={() => setSettings({ ...settings, ukuran_font_isi: size })} className={`h-10 rounded-[5px] border-[2px] border-[#121212] text-[10px] font-black uppercase ${settings.ukuran_font_isi === size ? 'bg-[#FFEA00] shadow-[1px_1px_0_#121212]' : 'bg-white'}`}>{size}</button>)}</div><p className="mt-1 text-[10px] text-neutral-500">Memengaruhi detail dan total struk.</p></div>
               </div>
             </div>
-            <div className="rounded-[7px] border-[2px] border-[#111111] bg-[#FFFDF5] p-3 shadow-[3px_3px_0_#111111]"><p className="mb-2 font-display text-[10px] font-black uppercase">Preview Struk</p><div className={`mx-auto border border-dashed border-[#111111] bg-white p-3 font-mono-code text-center ${settings.ukuran_kertas === '58mm' ? 'w-[150px]' : 'w-[190px]'} ${settings.ukuran_font_isi === 'kecil' ? 'text-[8px]' : settings.ukuran_font_isi === 'besar' ? 'text-[11px]' : 'text-[9px]'}`}><p className={`overflow-hidden text-ellipsis whitespace-nowrap font-display font-black uppercase ${settings.ukuran_font_nama === 'kecil' ? 'text-[10px]' : settings.ukuran_font_nama === 'besar' ? 'text-[15px]' : 'text-[12px]'}`}>{settings.nama_usaha || 'NAMA USAHA'}</p><p className="mt-1 truncate text-neutral-500">{settings.alamat || 'Alamat usaha'}</p><p className="border-y border-dashed border-[#111111] py-1.5">Kopi Susu <span className="float-right">22.000</span><br />Subtotal <span className="float-right">22.000</span><br /><b>Total</b> <b className="float-right">22.000</b></p><p className="mt-1 truncate text-neutral-500">{settings.footer_struk || 'Terima kasih'}</p></div><p className="mt-2 text-[10px] leading-relaxed text-neutral-500">Preview berubah langsung. Nama usaha dipaksa satu baris.</p></div>
+            <div className="rounded-[10px] border-[2px] border-[#121212] bg-[#FFF8E7] p-3 shadow-[1px_1px_0_#121212]"><p className="mb-2 font-display text-[10px] font-black uppercase">Preview Struk</p><div className={`mx-auto border border-dashed border-[#121212] bg-white p-3 font-mono-code text-center ${settings.ukuran_kertas === '58mm' ? 'w-[150px]' : 'w-[190px]'} ${settings.ukuran_font_isi === 'kecil' ? 'text-[8px]' : settings.ukuran_font_isi === 'besar' ? 'text-[11px]' : 'text-[9px]'}`}><p className={`overflow-hidden text-ellipsis whitespace-nowrap font-display font-black uppercase ${settings.ukuran_font_nama === 'kecil' ? 'text-[10px]' : settings.ukuran_font_nama === 'besar' ? 'text-[15px]' : 'text-[12px]'}`}>{settings.nama_usaha || 'NAMA USAHA'}</p><p className="mt-1 truncate text-neutral-500">{settings.alamat || 'Alamat usaha'}</p><p className="border-y border-dashed border-[#121212] py-1.5">Kopi Susu <span className="float-right">22.000</span><br />Subtotal <span className="float-right">22.000</span><br /><b>Total</b> <b className="float-right">22.000</b></p><p className="mt-1 truncate text-neutral-500">{settings.footer_struk || 'Terima kasih'}</p></div><p className="mt-2 text-[10px] leading-relaxed text-neutral-500">Preview berubah langsung. Nama usaha dipaksa satu baris.</p></div>
           </div>
         </div>
 
         {/* SECTION 4: Printer Bluetooth Hardware */}
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
             <div className="flex items-center gap-2">
               <Bluetooth size={20} className="text-[#2563EB]" strokeWidth={2.5} />
-              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
                 4. Printer Bluetooth Thermal (ESC/POS)
               </h3>
             </div>
             {isPrinterConnected && (
-              <span className="text-[10px] font-black uppercase bg-[#A3E635] text-[#111111] px-2 py-0.5 rounded-full border border-[#111111]">
+              <span className="text-[10px] font-black uppercase bg-[#A3E635] text-[#121212] px-2 py-0.5 rounded-full border border-[#121212]">
                 Terhubung: {printerName}
               </span>
             )}
@@ -425,24 +425,24 @@ export const Settings: React.FC = () => {
           </div>
 
           {printerFeedback && (
-            <p className="text-xs font-bold text-[#111111] bg-neutral-100 p-2 rounded border border-neutral-300">
+            <p className="text-xs font-bold text-[#121212] bg-neutral-100 p-2 rounded border border-neutral-300">
               ℹ️ {printerFeedback}
             </p>
           )}
         </div>
 
         {/* SECTION 5: Notifikasi Suara & Browser Pesanan Masuk */}
-        <div className="bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
             <div className="flex items-center gap-2">
-              <Bell size={20} className="text-[#FFE600]" strokeWidth={2.5} />
-              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              <Bell size={20} className="text-[#FFEA00]" strokeWidth={2.5} />
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
                 5. Notifikasi Suara Bel & Notifikasi Browser
               </h3>
             </div>
             <span
-              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-[#111111] ${
-                hasNotificationPermission ? 'bg-[#A3E635] text-[#111111]' : 'bg-[#FFE600] text-[#111111]'
+              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-[#121212] ${
+                hasNotificationPermission ? 'bg-[#A3E635] text-[#121212]' : 'bg-[#FFEA00] text-[#121212]'
               }`}
             >
               {hasNotificationPermission ? 'Notifikasi Aktif' : 'Perlu Izin'}
@@ -459,7 +459,7 @@ export const Settings: React.FC = () => {
               variant="primary"
               onClick={playTestChime}
               leftIcon={<Volume2 size={16} strokeWidth={2.5} />}
-              className="bg-[#FFE600] font-black"
+              className="bg-[#FFEA00] font-black"
             >
               Uji Coba Nada Lonceng Kasir
             </Button>
@@ -478,15 +478,15 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* SECTION 6: PIN Supervisor (Owner Only) */}
-        <div className="bg-[#FFFDF5] rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="bg-[#FFF8E7] rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center justify-between border-b border-neutral-300 pb-2">
             <div className="flex items-center gap-2">
               <Lock size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
-              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#111111]">
+              <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
                 6. PIN Supervisor (Void & Refund)
               </h3>
             </div>
-            <span className="text-[10px] font-mono-code font-bold uppercase bg-[#FFE600] text-[#111111] px-2 py-0.5 rounded border border-[#111111]">
+            <span className="text-[10px] font-mono-code font-bold uppercase bg-[#FFEA00] text-[#121212] px-2 py-0.5 rounded border border-[#121212]">
               Khusus Owner
             </span>
           </div>

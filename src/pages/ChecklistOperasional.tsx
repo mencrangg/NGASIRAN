@@ -266,33 +266,33 @@ export const ChecklistOperasional: React.FC = () => {
     <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
+        <div className="fixed top-20 right-4 z-50 bg-[#121212] text-white px-4 py-2.5 rounded-[10px] border-[2px] border-white shadow-[2px_2px_0_#FFEA00] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
           <Check size={16} className="text-[#A3E635]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="page-sticky-header bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/lainnya')}
-            className="w-10 h-10 bg-white hover:bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
+            className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#121212] cursor-pointer transition-colors shrink-0"
             title="Kembali ke Lainnya"
           >
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
+              <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
                 Standar Operasional Kafe
               </span>
               <span className="text-xs text-neutral-500 font-mono">
                 Audit Petugas
               </span>
             </div>
-            <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#111111] mt-1">
+            <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
               Checklist Operasional
             </h1>
             <p className="text-xs text-neutral-600 mt-0.5">
@@ -318,7 +318,7 @@ export const ChecklistOperasional: React.FC = () => {
                 variant="primary"
                 onClick={() => setIsAddTaskModalOpen(true)}
                 leftIcon={<Plus size={16} />}
-                className="font-black text-xs bg-[#FFE600] w-full sm:w-auto"
+                className="font-black text-xs bg-[#FFEA00] w-full sm:w-auto"
               >
                 + Butir Checklist
               </Button>
@@ -328,18 +328,18 @@ export const ChecklistOperasional: React.FC = () => {
       </div>
 
       {/* Progress & Date Bar Card */}
-      <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] space-y-4">
+      <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display font-black text-base uppercase text-[#111111]">
+              <span className="font-display font-black text-base uppercase text-[#121212]">
                 Progres Operasional Kafe:
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded-full border border-[#111111] font-display font-black text-xs ${
+                className={`px-2.5 py-0.5 rounded-full border border-[#121212] font-display font-black text-xs ${
                   percentage === 100
-                    ? 'bg-[#A3E635] text-[#111111]'
-                    : 'bg-[#FFE600] text-[#111111]'
+                    ? 'bg-[#A3E635] text-[#121212]'
+                    : 'bg-[#FFEA00] text-[#121212]'
                 }`}
               >
                 {percentage}% SELESAI
@@ -351,13 +351,13 @@ export const ChecklistOperasional: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {!isToday && <span className="rounded-full border border-[#111111] bg-[#E5E7EB] px-2 py-1 text-[10px] font-black uppercase">Mode Lihat</span>}
+            {!isToday && <span className="rounded-full border border-[#121212] bg-[#E5E7EB] px-2 py-1 text-[10px] font-black uppercase">Mode Lihat</span>}
             <input
               type="date"
               value={tanggal}
               max={jakartaDateKey()}
               onChange={(e) => setTanggal(e.target.value)}
-              className="bg-[#FFFDF5] border-[2px] border-[#111111] rounded-[6px] px-3 py-1.5 text-xs font-mono font-bold text-[#111111] shadow-[2px_2px_0_#111111]"
+              className="bg-[#FFF8E7] border-[2px] border-[#121212] rounded-[10px] px-3 py-1.5 text-xs font-mono font-bold text-[#121212] shadow-[1px_1px_0_#121212]"
             />
             {isOwnerOrAdmin && isToday && (
               <Button
@@ -375,11 +375,11 @@ export const ChecklistOperasional: React.FC = () => {
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full bg-[#FFFDF5] h-5 rounded-full border-[2px] border-[#111111] overflow-hidden p-0.5 shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)]">
+        <div className="w-full bg-[#FFF8E7] h-5 rounded-full border-[2px] border-[#121212] overflow-hidden p-0.5 shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)]">
           <div
             style={{ width: `${percentage}%` }}
             className={`h-full rounded-full transition-all duration-500 ${
-              percentage === 100 ? 'bg-[#A3E635]' : 'bg-[#FFE600]'
+              percentage === 100 ? 'bg-[#A3E635]' : 'bg-[#FFEA00]'
             }`}
           />
         </div>
@@ -415,7 +415,7 @@ export const ChecklistOperasional: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddCatModalOpen(true)}
-            className="h-9 px-3 rounded-full border-[1.5px] border-dashed border-[#111111] bg-white text-xs font-bold font-display uppercase tracking-wider text-[#111111] hover:bg-[#FFE600] whitespace-nowrap cursor-pointer transition-colors shrink-0"
+            className="h-9 px-3 rounded-full border-[1.5px] border-dashed border-[#121212] bg-white text-xs font-bold font-display uppercase tracking-wider text-[#121212] hover:bg-[#FFEA00] whitespace-nowrap cursor-pointer transition-colors shrink-0"
           >
             + Kategori
           </button>
@@ -424,20 +424,20 @@ export const ChecklistOperasional: React.FC = () => {
 
       {/* Checklist Task Cards */}
       {isLoading ? (
-        <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-12 text-center shadow-[4px_4px_0_#111111]">
-          <div className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
+        <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
+          <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
             NG!
           </div>
-          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#111111] mt-3">
+          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Memuat daftar periksa operasional...
           </p>
         </div>
       ) : errorMsg ? (
-        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[8px] p-4 text-[#BA1A1A] text-xs font-bold">
+        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[12px] p-4 text-[#BA1A1A] text-xs font-bold">
           {errorMsg}
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-10 text-center shadow-[4px_4px_0_#111111] text-xs text-neutral-500">
+        <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-10 text-center shadow-[1px_1px_0_#121212] text-xs text-neutral-500">
           Tidak ada tugas dalam kategori ini.
         </div>
       ) : (
@@ -450,10 +450,10 @@ export const ChecklistOperasional: React.FC = () => {
             return (
               <div
                 key={task.id}
-                className={`p-3.5 sm:p-4 rounded-[10px] border-[2.5px] border-[#111111] transition-all flex items-start justify-between gap-3 ${
+                className={`p-3.5 sm:p-4 rounded-[10px] border-[2.5px] border-[#121212] transition-all flex items-start justify-between gap-3 ${
                   isCompleted
-                    ? 'bg-[#FFFDF5] shadow-[2px_2px_0_#111111]'
-                    : 'bg-white shadow-[4px_4px_0_#111111] hover:-translate-y-0.5'
+                    ? 'bg-[#FFF8E7] shadow-[1px_1px_0_#121212]'
+                    : 'bg-white shadow-[1px_1px_0_#121212] hover:-translate-y-0.5'
                 }`}
               >
                 <div className="flex items-start gap-3 flex-1">
@@ -463,11 +463,11 @@ export const ChecklistOperasional: React.FC = () => {
                     disabled={!isToday}
                     onClick={() => handleToggleTask(task.id)}
                     aria-label={isToday ? `Tandai ${task.judul}` : 'Checklist tanggal lampau hanya dapat dilihat'}
-                    className={`w-7 h-7 rounded-[6px] border-[2px] border-[#111111] flex items-center justify-center shrink-0 mt-0.5 transition-all ${
+                    className={`w-7 h-7 rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                       !isToday ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
                     } ${isCompleted
-                      ? 'bg-[#A3E635] text-[#111111] shadow-[1.5px_1.5px_0_#111111] scale-105'
-                      : 'bg-white text-transparent hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                      ? 'bg-[#A3E635] text-[#121212] shadow-[1px_1px_0_#121212] scale-105'
+                      : 'bg-white text-transparent hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
                     }`}
                   >
                     <Check size={18} strokeWidth={3} className={isCompleted ? 'block' : 'hidden'} />
@@ -475,7 +475,7 @@ export const ChecklistOperasional: React.FC = () => {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-display font-black uppercase px-2 py-0.5 rounded-full border border-[#111111] bg-white text-neutral-700">
+                      <span className="text-[10px] font-display font-black uppercase px-2 py-0.5 rounded-full border border-[#121212] bg-white text-neutral-700">
                         {cat?.nama || 'Operasional'}
                       </span>
                     </div>
@@ -484,7 +484,7 @@ export const ChecklistOperasional: React.FC = () => {
                       className={`font-display font-black text-sm mt-1 leading-snug transition-all ${
                         isCompleted
                           ? 'line-through text-neutral-400'
-                          : 'text-[#111111]'
+                          : 'text-[#121212]'
                       }`}
                     >
                       {task.judul}
@@ -527,7 +527,7 @@ export const ChecklistOperasional: React.FC = () => {
         <form onSubmit={handleSaveTask} className="space-y-4">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-display font-bold uppercase text-[#111111]">
+              <label className="block text-xs font-display font-bold uppercase text-[#121212]">
                 Kategori Operasional
               </label>
               <button
@@ -542,7 +542,7 @@ export const ChecklistOperasional: React.FC = () => {
             <select
               value={newTaskCatId}
               onChange={(e) => setNewTaskCatId(e.target.value)}
-              className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-bold text-[#111111] focus:bg-[#FFFDF5] focus:outline-none"
+              className="w-full bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[10px] px-3 py-2 text-xs font-bold text-[#121212] focus:bg-[#FFF8E7] focus:outline-none"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -574,7 +574,7 @@ export const ChecklistOperasional: React.FC = () => {
               type="submit"
               variant="primary"
               disabled={isSubmittingTask}
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               {isSubmittingTask ? 'Menyimpan...' : 'Simpan Butir Checklist'}
             </Button>
@@ -590,7 +590,7 @@ export const ChecklistOperasional: React.FC = () => {
         maxWidth="sm"
       >
         <form onSubmit={handleSaveCategory} className="space-y-4">
-          <div className="space-y-1 max-h-32 overflow-y-auto">{categories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#111111] rounded-[5px] bg-[#FFFDF5] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
+          <div className="space-y-1 max-h-32 overflow-y-auto">{categories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#121212] rounded-[5px] bg-[#FFF8E7] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteCategory(category.id, category.nama)} className="w-7 h-7 border border-[#121212] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#121212]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input
             label="Nama Kategori Checklist"
             placeholder="Contoh: Barista Opening, Dapur & Sanitasi, Closing Kasir"
@@ -612,7 +612,7 @@ export const ChecklistOperasional: React.FC = () => {
               type="submit"
               variant="primary"
               disabled={isSubmittingCat}
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               {isSubmittingCat ? 'Menyimpan...' : 'Simpan Kategori'}
             </Button>

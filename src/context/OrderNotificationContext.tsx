@@ -198,7 +198,7 @@ export const OrderNotificationProvider: React.FC<{ children: React.ReactNode }> 
       {/* IN-APP FLOATING ALERT BANNER (NEO-BRUTALIST KINETIC POS) */}
       {activeAlert && (
         <div className="fixed top-3 inset-x-3 sm:top-5 sm:right-5 sm:left-auto sm:max-w-md z-50 animate-in slide-in-from-top-4 duration-200">
-          <div className="bg-[#FFE600] border-[3px] border-[#111111] rounded-[8px] p-3.5 shadow-[5px_5px_0_#111111] flex flex-col gap-2">
+          <div className="bg-[#FFEA00] border-[3px] border-[#111111] rounded-[8px] p-3.5 shadow-[2px_2px_0_#111111] flex flex-col gap-2">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-[5px] bg-[#2563EB] text-white border border-[#111111] flex items-center justify-center shrink-0 animate-bounce">
@@ -209,7 +209,7 @@ export const OrderNotificationProvider: React.FC<{ children: React.ReactNode }> 
                     <span className="font-display font-black text-xs uppercase text-[#111111]">
                       {activeAlert.sumber === 'qr_customer' ? 'Pesanan Mandiri QR Meja' : 'Pesanan Baru Masuk'}
                     </span>
-                    <span className="text-[9px] font-mono font-bold bg-[#111111] text-[#FFE600] px-1.5 py-0.2 rounded">
+                    <span className="text-[9px] font-mono font-bold bg-[#111111] text-[#FFEA00] px-1.5 py-0.2 rounded">
                       #{activeAlert.nomor_struk}
                     </span>
                   </div>
@@ -253,7 +253,7 @@ export const OrderNotificationProvider: React.FC<{ children: React.ReactNode }> 
                   dismissAlert();
                   navigate('/orders');
                 }}
-                className="px-3 py-1.5 rounded-[5px] bg-[#111111] hover:bg-neutral-800 text-[#FFE600] font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0_#FFFFFF] active:translate-x-0.5 active:translate-y-0.5"
+                className="px-3 py-1.5 rounded-[5px] bg-[#111111] hover:bg-neutral-800 text-[#FFEA00] font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shadow-[1px_1px_0_#FFFFFF] active:translate-x-0.5 active:translate-y-0.5"
               >
                 <span>Buka Pesanan</span>
                 <ArrowRight size={14} />

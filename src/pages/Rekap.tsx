@@ -262,22 +262,22 @@ export const Rekap: React.FC = () => {
     <div className="flex-1 w-full p-3 sm:p-6 lg:px-8 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white px-4 py-2.5 rounded-[6px] border-[2px] border-white shadow-[4px_4px_0_#FFE600] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
+        <div className="fixed top-20 right-4 z-50 bg-[#121212] text-white px-4 py-2.5 rounded-[10px] border-[2px] border-white shadow-[2px_2px_0_#FFEA00] font-display font-black text-xs uppercase flex items-center gap-2 animate-bounce">
           <Check size={16} className="text-[#A3E635]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header Banner & Switcher */}
-      <div className="page-sticky-header bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[4px_4px_0_#111111] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-[#FFE600] text-[#111111] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#111111] font-display font-black text-[10px] uppercase tracking-wider">
+            <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
               Analitik & Keuangan
             </span>
             <span className="text-xs text-neutral-500 font-mono">Asia/Jakarta</span>
           </div>
-          <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#111111] mt-1">
+          <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
             Rekap & Laporan
           </h1>
           <p className="text-xs text-neutral-600 mt-0.5">
@@ -286,14 +286,14 @@ export const Rekap: React.FC = () => {
         </div>
 
         {/* Tab Buttons (Neo-Brutalist Pill Toggle) */}
-        <div className="flex bg-[#FFFDF5] p-1.5 rounded-[8px] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] w-full sm:w-auto">
+        <div className="flex bg-[#FFF8E7] p-1.5 rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('penjualan')}
-            className={`flex-1 sm:flex-initial px-4 py-2 rounded-[6px] font-display font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-[10px] font-display font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'penjualan'
-                ? 'bg-[#FFE600] text-[#111111] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]'
-                : 'text-neutral-600 hover:text-[#111111]'
+                ? 'bg-[#FFEA00] text-[#121212] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]'
+                : 'text-neutral-600 hover:text-[#121212]'
             }`}
           >
             <TrendingUp size={16} />
@@ -302,10 +302,10 @@ export const Rekap: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('keuangan')}
-            className={`flex-1 sm:flex-initial px-4 py-2 rounded-[6px] font-display font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-[10px] font-display font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'keuangan'
-                ? 'bg-[#2563EB] text-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111]'
-                : 'text-neutral-600 hover:text-[#111111]'
+                ? 'bg-[#2563EB] text-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]'
+                : 'text-neutral-600 hover:text-[#121212]'
             }`}
           >
             <DollarSign size={16} />
@@ -348,18 +348,18 @@ export const Rekap: React.FC = () => {
 
       {/* Loading & Error States */}
       {isLoading && (
-        <div className="bg-white rounded-[10px] border-[2.5px] border-[#111111] p-12 text-center shadow-[4px_4px_0_#111111]">
-          <div className="w-12 h-12 bg-[#FFE600] rounded-[8px] border-[2px] border-[#111111] flex items-center justify-center font-display font-black text-xl mx-auto animate-spin">
+        <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
+          <div className="w-12 h-12 bg-[#FFEA00] rounded-[12px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-xl mx-auto animate-spin">
             NG!
           </div>
-          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#111111] mt-3">
+          <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Menghitung kalkulasi data penjualan...
           </p>
         </div>
       )}
 
       {errorMsg && !isLoading && (
-        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[8px] p-4 text-[#BA1A1A] text-sm flex items-start gap-3 shadow-[3px_3px_0_#111111]">
+        <div className="bg-[#FFF1F2] border-[2.5px] border-[#FF5C8A] rounded-[12px] p-4 text-[#BA1A1A] text-sm flex items-start gap-3 shadow-[1px_1px_0_#121212]">
           <AlertTriangle size={20} className="shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Gagal Memuat Data</p>
@@ -385,38 +385,38 @@ export const Rekap: React.FC = () => {
           {/* Top KPI Stat Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Card 1: Total Omzet */}
-            <div className="bg-[#FFE600] rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] flex flex-col justify-between">
+            <div className="bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="font-display font-bold text-xs uppercase tracking-wider text-[#111111]">
+                <span className="font-display font-bold text-xs uppercase tracking-wider text-[#121212]">
                   Total Omzet Penjualan
                 </span>
-                <span className="p-1.5 bg-white rounded-[6px] border-[1.5px] border-[#111111]">
+                <span className="p-1.5 bg-white rounded-[10px] border-[1.5px] border-[#121212]">
                   <TrendingUp size={16} />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#111111] tracking-tight">
+                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#121212] tracking-tight">
                   {formatRupiah(rekapData.total_omzet)}
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 text-[11px] font-bold text-neutral-800">
-                  <span className="w-2 h-2 rounded-full bg-[#111111]"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#121212]"></span>
                   <span>Pesanan Lunas ({period.toUpperCase()})</span>
                 </div>
               </div>
             </div>
 
             {/* Card 2: Total Transaksi */}
-            <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] flex flex-col justify-between">
+            <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="font-display font-bold text-xs uppercase tracking-wider text-neutral-600">
                   Total Transaksi
                 </span>
-                <span className="p-1.5 bg-[#FFFDF5] rounded-[6px] border-[1.5px] border-[#111111]">
+                <span className="p-1.5 bg-[#FFF8E7] rounded-[10px] border-[1.5px] border-[#121212]">
                   <ShoppingBag size={16} />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#111111]">
+                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#121212]">
                   {rekapData.total_transaksi}{' '}
                   <span className="text-sm font-bold text-neutral-500 font-sans">Struk</span>
                 </div>
@@ -427,17 +427,17 @@ export const Rekap: React.FC = () => {
             </div>
 
             {/* Card 3: Rata-Rata Transaksi (AOV) */}
-            <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] flex flex-col justify-between">
+            <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="font-display font-bold text-xs uppercase tracking-wider text-neutral-600">
                   Rata-Rata Transaksi (AOV)
                 </span>
-                <span className="p-1.5 bg-[#FFFDF5] rounded-[6px] border-[1.5px] border-[#111111]">
+                <span className="p-1.5 bg-[#FFF8E7] rounded-[10px] border-[1.5px] border-[#121212]">
                   <CreditCard size={16} />
                 </span>
               </div>
               <div className="mt-3">
-                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#111111]">
+                <div className="font-display font-black text-2xl sm:text-3xl tabular-nums text-[#121212]">
                   {formatRupiah(rekapData.rata_rata_transaksi)}
                 </div>
                 <div className="text-[11px] text-neutral-600 mt-1">
@@ -449,13 +449,13 @@ export const Rekap: React.FC = () => {
 
           {/* Void & Refund Alert Banner */}
           {(rekapData.void_count > 0 || rekapData.refund_count > 0) && (
-            <div className="bg-[#FFFDF5] rounded-[8px] border-[2px] border-[#111111] p-3.5 shadow-[3px_3px_0_#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="bg-[#FFF8E7] rounded-[12px] border-[2px] border-[#121212] p-3.5 shadow-[1px_1px_0_#121212] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#FF5C8A] border border-[#111111] flex items-center justify-center text-white shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#FF5C8A] border border-[#121212] flex items-center justify-center text-white shrink-0">
                   <AlertTriangle size={16} />
                 </div>
                 <div>
-                  <span className="font-display font-bold uppercase text-[#111111]">
+                  <span className="font-display font-bold uppercase text-[#121212]">
                     Catatan Pembatalan & Retur:
                   </span>
                   <div className="text-neutral-600 mt-0.5">
@@ -465,7 +465,7 @@ export const Rekap: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-1 bg-white rounded border border-[#111111] font-mono font-bold text-[11px]">
+                <span className="px-2 py-1 bg-white rounded border border-[#121212] font-mono font-bold text-[11px]">
                   Total Pembatalan: {formatRupiah(rekapData.void_nominal + rekapData.refund_nominal)}
                 </span>
               </div>
@@ -473,10 +473,10 @@ export const Rekap: React.FC = () => {
           )}
 
           {/* Visualisasi Tren 7 Hari (Bar Chart) */}
-          <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-6 shadow-[4px_4px_0_#111111] space-y-4">
+          <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-6 shadow-[1px_1px_0_#121212] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display font-black text-base uppercase tracking-tight text-[#111111] flex items-center gap-2">
+                <h3 className="font-display font-black text-base uppercase tracking-tight text-[#121212] flex items-center gap-2">
                   <TrendingUp size={18} className="text-[#2563EB]" />
                   <span>Tren Penjualan 7 Hari Terakhir</span>
                 </h3>
@@ -488,7 +488,7 @@ export const Rekap: React.FC = () => {
 
             {/* Custom Neo-Brutalist CSS Bar Chart */}
             <div className="pt-6 pb-2">
-              <div className="h-44 sm:h-52 flex items-end justify-between gap-2 border-b-[2.5px] border-[#111111] px-2">
+              <div className="h-44 sm:h-52 flex items-end justify-between gap-2 border-b-[2.5px] border-[#121212] px-2">
                 {rekapData.daily_trends.map((item, idx) => {
                   const heightPercent = Math.max(
                     Math.round((item.total_omzet / maxDailyOmzet) * 100),
@@ -502,7 +502,7 @@ export const Rekap: React.FC = () => {
                       className="flex-1 flex flex-col items-center h-full justify-end group relative"
                     >
                       {/* Tooltip on hover */}
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#111111] text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none z-10 border border-white">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#121212] text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none z-10 border border-white">
                         {item.date}: {formatRupiah(item.total_omzet)} ({item.order_count} struk)
                       </div>
 
@@ -514,9 +514,9 @@ export const Rekap: React.FC = () => {
                       {/* Bar Fill */}
                       <div
                         style={{ height: `${heightPercent}%` }}
-                        className={`w-full max-w-[42px] rounded-t-[4px] border-x-[2px] border-t-[2px] border-[#111111] transition-all duration-300 ${
+                        className={`w-full max-w-[42px] rounded-t-[4px] border-x-[2px] border-t-[2px] border-[#121212] transition-all duration-300 ${
                           isHighest
-                            ? 'bg-[#FFE600] shadow-[2px_0_0_#111111]'
+                            ? 'bg-[#FFEA00] shadow-[2px_0_0_#121212]'
                             : item.total_omzet > 0
                             ? 'bg-[#2563EB]'
                             : 'bg-neutral-200'
@@ -531,7 +531,7 @@ export const Rekap: React.FC = () => {
               <div className="flex items-center justify-between gap-2 px-2 pt-2">
                 {rekapData.daily_trends.map((item, idx) => (
                   <div key={idx} className="flex-1 text-center">
-                    <span className="font-display font-black text-xs uppercase text-[#111111] block">
+                    <span className="font-display font-black text-xs uppercase text-[#121212] block">
                       {item.dayLabel}
                     </span>
                     <span className="text-[10px] font-mono text-neutral-500 block">
@@ -546,11 +546,11 @@ export const Rekap: React.FC = () => {
           {/* Grid: Jam Sibuk (Rush Hour) + Breakdown Metode Pembayaran */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Rush Hour / Jam Sibuk */}
-            <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] space-y-4">
+            <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#111111] flex items-center gap-2">
-                    <Clock size={16} className="text-[#FFE600]" />
+                  <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] flex items-center gap-2">
+                    <Clock size={16} className="text-[#FFEA00]" />
                     <span>Jam Sibuk (Rush Hour 08:00 - 22:00)</span>
                   </h3>
                   <p className="text-[11px] text-neutral-600">
@@ -573,7 +573,7 @@ export const Rekap: React.FC = () => {
                       <span className="w-12 font-mono font-bold text-neutral-600 text-[11px]">
                         {h.label}
                       </span>
-                      <div className="flex-1 bg-[#FFFDF5] h-5 rounded-[4px] border-[1.5px] border-[#111111] overflow-hidden p-0.5 relative">
+                      <div className="flex-1 bg-[#FFF8E7] h-5 rounded-[4px] border-[1.5px] border-[#121212] overflow-hidden p-0.5 relative">
                         <div
                           style={{ width: `${percent}%` }}
                           className={`h-full rounded-[2px] transition-all duration-300 ${
@@ -583,7 +583,7 @@ export const Rekap: React.FC = () => {
                       </div>
                       <div className="w-20 text-right font-display font-bold tabular-nums">
                         {h.order_count > 0 ? (
-                          <span className={isRush ? 'text-[#FF5C8A] font-black' : 'text-[#111111]'}>
+                          <span className={isRush ? 'text-[#FF5C8A] font-black' : 'text-[#121212]'}>
                             {h.order_count} order {isRush ? '🔥' : ''}
                           </span>
                         ) : (
@@ -597,9 +597,9 @@ export const Rekap: React.FC = () => {
             </div>
 
             {/* Metode Pembayaran */}
-            <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] space-y-4 flex flex-col justify-between">
+            <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] space-y-4 flex flex-col justify-between">
               <div>
-                <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#111111] flex items-center gap-2">
+                <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] flex items-center gap-2">
                   <CreditCard size={16} className="text-[#2563EB]" />
                   <span>Breakdown Metode Pembayaran</span>
                 </h3>
@@ -611,7 +611,7 @@ export const Rekap: React.FC = () => {
                   {rekapData.metode_pembayaran.map((m) => {
                     const color =
                       m.metode === 'tunai'
-                        ? 'bg-[#FFE600]'
+                        ? 'bg-[#FFEA00]'
                         : m.metode === 'qris'
                         ? 'bg-[#2563EB] text-white'
                         : 'bg-[#A3E635]';
@@ -619,14 +619,14 @@ export const Rekap: React.FC = () => {
                     return (
                       <div
                         key={m.metode}
-                        className="bg-[#FFFDF5] p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] space-y-2"
+                        className="bg-[#FFF8E7] p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] space-y-2"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-display font-bold text-[#111111] flex items-center gap-1.5">
+                          <span className="font-display font-bold text-[#121212] flex items-center gap-1.5">
                             <span
-                              className={`w-3 h-3 rounded-full border border-[#111111] ${
+                              className={`w-3 h-3 rounded-full border border-[#121212] ${
                                 m.metode === 'tunai'
-                                  ? 'bg-[#FFE600]'
+                                  ? 'bg-[#FFEA00]'
                                   : m.metode === 'qris'
                                   ? 'bg-[#2563EB]'
                                   : 'bg-[#A3E635]'
@@ -634,18 +634,18 @@ export const Rekap: React.FC = () => {
                             />
                             {m.label}
                           </span>
-                          <span className="font-display font-black text-sm tabular-nums text-[#111111]">
+                          <span className="font-display font-black text-sm tabular-nums text-[#121212]">
                             {m.percentage}%
                           </span>
                         </div>
 
                         {/* Progress Bar */}
-                        <div className="w-full bg-white h-3 rounded-full border-[1.5px] border-[#111111] overflow-hidden p-[1px]">
+                        <div className="w-full bg-white h-3 rounded-full border-[1.5px] border-[#121212] overflow-hidden p-[1px]">
                           <div
                             style={{ width: `${m.percentage}%` }}
                             className={`h-full rounded-full transition-all duration-300 ${
                               m.metode === 'tunai'
-                                ? 'bg-[#FFE600]'
+                                ? 'bg-[#FFEA00]'
                                 : m.metode === 'qris'
                                 ? 'bg-[#2563EB]'
                                 : 'bg-[#A3E635]'
@@ -655,7 +655,7 @@ export const Rekap: React.FC = () => {
 
                         <div className="flex items-center justify-between text-[11px] text-neutral-600 font-mono">
                           <span>{m.count} transaksi</span>
-                          <span className="font-bold text-[#111111]">
+                          <span className="font-bold text-[#121212]">
                             {formatRupiah(m.total_nominal)}
                           </span>
                         </div>
@@ -665,18 +665,18 @@ export const Rekap: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-[#FFFDF5] p-2.5 rounded-[6px] border border-[#111111] text-[11px] text-neutral-600">
+              <div className="bg-[#FFF8E7] p-2.5 rounded-[10px] border border-[#121212] text-[11px] text-neutral-600">
                 💡 <span className="font-bold">Tips POS:</span> Pastikan struk QRIS dan bukti transfer selalu diverifikasi sebelum menyerahkan produk ke pelanggan.
               </div>
             </div>
           </div>
 
           {/* Ranking Menu Terlaris (Best Sellers) */}
-          <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-6 shadow-[4px_4px_0_#111111] space-y-4">
+          <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-6 shadow-[1px_1px_0_#121212] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display font-black text-base uppercase tracking-tight text-[#111111] flex items-center gap-2">
-                  <Award size={18} className="text-[#FFE600]" />
+                <h3 className="font-display font-black text-base uppercase tracking-tight text-[#121212] flex items-center gap-2">
+                  <Award size={18} className="text-[#FFEA00]" />
                   <span>Menu Terlaris (Best Sellers)</span>
                 </h3>
                 <p className="text-xs text-neutral-600 mt-0.5">
@@ -686,7 +686,7 @@ export const Rekap: React.FC = () => {
             </div>
 
             {rekapData.best_sellers.length === 0 ? (
-              <div className="p-8 text-center text-xs text-neutral-500 bg-[#FFFDF5] rounded-[8px] border-[1.5px] border-[#111111]">
+              <div className="p-8 text-center text-xs text-neutral-500 bg-[#FFF8E7] rounded-[12px] border-[1.5px] border-[#121212]">
                 Belum ada transaksi menu pada periode ini.
               </div>
             ) : (
@@ -698,19 +698,19 @@ export const Rekap: React.FC = () => {
                   return (
                     <div
                       key={item.menu_id}
-                      className={`p-3.5 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center gap-3 transition-transform hover:-translate-y-0.5 ${
-                        idx === 0 ? 'bg-[#FFFDF5]' : 'bg-white'
+                      className={`p-3.5 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center gap-3 transition-transform hover:-translate-y-0.5 ${
+                        idx === 0 ? 'bg-[#FFF8E7]' : 'bg-white'
                       }`}
                     >
                       {/* Rank sticker */}
                       <div
-                        className={`w-9 h-9 rounded-[6px] border-[1.5px] border-[#111111] flex items-center justify-center font-display font-black text-xs shrink-0 ${
+                        className={`w-9 h-9 rounded-[10px] border-[1.5px] border-[#121212] flex items-center justify-center font-display font-black text-xs shrink-0 ${
                           idx === 0
-                            ? 'bg-[#FFE600] text-[#111111]'
+                            ? 'bg-[#FFEA00] text-[#121212]'
                             : idx === 1
-                            ? 'bg-[#E2E8F0] text-[#111111]'
+                            ? 'bg-[#E2E8F0] text-[#121212]'
                             : idx === 2
-                            ? 'bg-[#FED7AA] text-[#111111]'
+                            ? 'bg-[#FED7AA] text-[#121212]'
                             : 'bg-white text-neutral-600'
                         }`}
                       >
@@ -718,14 +718,14 @@ export const Rekap: React.FC = () => {
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-display font-black text-xs text-[#111111] truncate">
+                        <h4 className="font-display font-black text-xs text-[#121212] truncate">
                           {item.menu_nama}
                         </h4>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="font-display font-extrabold text-xs text-[#2563EB] tabular-nums">
                             {formatRupiah(item.total_revenue)}
                           </span>
-                          <span className="text-[10px] bg-neutral-100 text-neutral-700 font-bold px-1.5 py-0.5 rounded border border-[#111111]/30">
+                          <span className="text-[10px] bg-neutral-100 text-neutral-700 font-bold px-1.5 py-0.5 rounded border border-[#121212]/30">
                             {item.total_qty} terjual
                           </span>
                         </div>
@@ -746,15 +746,15 @@ export const Rekap: React.FC = () => {
         <>
           {/* RBAC Gate for Staff */}
           {!isOwnerOrAdmin ? (
-            <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-8 text-center max-w-lg mx-auto shadow-[6px_6px_0_#111111] space-y-4">
-              <div className="w-16 h-16 rounded-[8px] bg-[#FF5C8A] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center text-white mx-auto">
+            <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-8 text-center max-w-lg mx-auto shadow-[1px_2px_0_#121212] space-y-4">
+              <div className="w-16 h-16 rounded-[12px] bg-[#FF5C8A] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-white mx-auto">
                 <Lock size={32} />
               </div>
-              <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#111111]">
+              <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#121212]">
                 Akses Dibatasi: Khusus Owner & Admin
               </h2>
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Halaman Laporan Keuangan memuat data sensitif seperti struktur biaya operasional, gaji, margin profit, dan laba bersih usaha. Akun dengan peran <span className="font-bold uppercase text-[#111111]">Kasir / Staff</span> tidak diizinkan membuka modul ini.
+                Halaman Laporan Keuangan memuat data sensitif seperti struktur biaya operasional, gaji, margin profit, dan laba bersih usaha. Akun dengan peran <span className="font-bold uppercase text-[#121212]">Kasir / Staff</span> tidak diizinkan membuka modul ini.
               </p>
               <div className="pt-2">
                 <Button
@@ -770,9 +770,9 @@ export const Rekap: React.FC = () => {
             laporanData && (
               <div className="space-y-6">
                 {/* Action Bar (Export CSV, Print, Add Expense) */}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFFDF5] p-3.5 rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFF8E7] p-3.5 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
                   <div className="flex items-center gap-2">
-                    <span className="font-display font-black text-xs uppercase text-[#111111]">
+                    <span className="font-display font-black text-xs uppercase text-[#121212]">
                       Aksi Laporan:
                     </span>
                     <Button
@@ -801,7 +801,7 @@ export const Rekap: React.FC = () => {
                       size="sm"
                       onClick={() => setIsExpenseModalOpen(true)}
                       leftIcon={<Plus size={16} />}
-                      className="font-black text-xs bg-[#FFE600]"
+                      className="font-black text-xs bg-[#FFEA00]"
                     >
                       + Catat Pengeluaran
                     </Button>
@@ -812,21 +812,21 @@ export const Rekap: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                   {/* Big Hero: Net Profit */}
                   <div
-                    className={`lg:col-span-1 rounded-[10px] border-[3px] border-[#111111] p-5 shadow-[4px_4px_0_#111111] flex flex-col justify-between ${
+                    className={`lg:col-span-1 rounded-[10px] border-[2px] border-[#121212] p-5 shadow-[1px_1px_0_#121212] flex flex-col justify-between ${
                       laporanData.laba_bersih >= 0 ? 'bg-[#A3E635]' : 'bg-[#FF5C8A] text-white'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="font-display font-black text-xs uppercase tracking-wider text-[#111111]">
+                        <span className="font-display font-black text-xs uppercase tracking-wider text-[#121212]">
                           Laba Bersih Usaha (Net Profit)
                         </span>
-                        <span className="px-2 py-0.5 rounded-full border border-[#111111] bg-white text-[#111111] font-display font-black text-[10px] uppercase">
+                        <span className="px-2 py-0.5 rounded-full border border-[#121212] bg-white text-[#121212] font-display font-black text-[10px] uppercase">
                           Margin {laporanData.profit_margin_persen}%
                         </span>
                       </div>
                       <div className="mt-3">
-                        <div className="font-display font-black text-3xl sm:text-4xl tabular-nums text-[#111111] tracking-tight">
+                        <div className="font-display font-black text-3xl sm:text-4xl tabular-nums text-[#121212] tracking-tight">
                           {formatRupiah(laporanData.laba_bersih)}
                         </div>
                         <p className="text-xs text-neutral-800 mt-1 font-medium">
@@ -837,7 +837,7 @@ export const Rekap: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t-[1.5px] border-[#111111]/30 text-[11px] font-mono text-[#111111]">
+                    <div className="mt-4 pt-3 border-t-[1.5px] border-[#121212]/30 text-[11px] font-mono text-[#121212]">
                       Rumus: Pendapatan Bersih - Total Pengeluaran
                     </div>
                   </div>
@@ -845,7 +845,7 @@ export const Rekap: React.FC = () => {
                   {/* Summary Breakdown Cards */}
                   <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Pendapatan Kotor & Bersih */}
-                    <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 shadow-[4px_4px_0_#111111] flex flex-col justify-between">
+                    <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
                       <div>
                         <span className="font-display font-bold text-xs uppercase text-neutral-600">
                           Arus Pendapatan (Inflow)
@@ -863,8 +863,8 @@ export const Rekap: React.FC = () => {
                               -{formatRupiah(laporanData.total_refund)}
                             </span>
                           </div>
-                          <div className="pt-2 border-t-[2px] border-[#111111] flex items-center justify-between">
-                            <span className="font-display font-black text-xs uppercase text-[#111111]">
+                          <div className="pt-2 border-t-[2px] border-[#121212] flex items-center justify-between">
+                            <span className="font-display font-black text-xs uppercase text-[#121212]">
                               Pendapatan Bersih:
                             </span>
                             <span className="font-display font-black text-base text-[#2563EB] tabular-nums">
@@ -879,7 +879,7 @@ export const Rekap: React.FC = () => {
                     </div>
 
                     {/* Total Biaya & Pengeluaran */}
-                    <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 shadow-[4px_4px_0_#111111] flex flex-col justify-between">
+                    <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
                       <div>
                         <span className="font-display font-bold text-xs uppercase text-neutral-600">
                           Total Beban / Pengeluaran (Outflow)
@@ -910,10 +910,10 @@ export const Rekap: React.FC = () => {
                 </div>
 
                 {/* Pengeluaran per Kategori */}
-                <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] space-y-4">
+                <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#111111] flex items-center gap-2">
+                      <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] flex items-center gap-2">
                         <Layers size={16} className="text-[#2563EB]" />
                         <span>Distribusi Biaya per Kategori</span>
                       </h3>
@@ -932,7 +932,7 @@ export const Rekap: React.FC = () => {
                   </div>
 
                   {laporanData.pengeluaran_per_kategori.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-neutral-500 bg-[#FFFDF5] rounded-[6px] border border-dashed border-[#111111]">
+                    <div className="p-4 text-center text-xs text-neutral-500 bg-[#FFF8E7] rounded-[10px] border border-dashed border-[#121212]">
                       Belum ada pos pengeluaran yang dicatat pada periode ini.
                     </div>
                   ) : (
@@ -940,23 +940,23 @@ export const Rekap: React.FC = () => {
                       {laporanData.pengeluaran_per_kategori.map((c, idx) => (
                         <div
                           key={idx}
-                          className="bg-[#FFFDF5] p-3 rounded-[8px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] space-y-1.5"
+                          className="bg-[#FFF8E7] p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-display font-black text-[#111111]">
+                            <span className="font-display font-black text-[#121212]">
                               {c.kategori_nama}
                             </span>
                             <span className="font-mono font-bold text-neutral-700">
                               {c.percentage}%
                             </span>
                           </div>
-                          <div className="w-full bg-white h-2 rounded-full border border-[#111111] overflow-hidden">
+                          <div className="w-full bg-white h-2 rounded-full border border-[#121212] overflow-hidden">
                             <div
                               style={{ width: `${c.percentage}%` }}
-                              className="h-full bg-[#FFE600]"
+                              className="h-full bg-[#FFEA00]"
                             />
                           </div>
-                          <div className="text-right font-display font-black text-xs text-[#111111] tabular-nums">
+                          <div className="text-right font-display font-black text-xs text-[#121212] tabular-nums">
                             {formatRupiah(c.total)}
                           </div>
                         </div>
@@ -966,10 +966,10 @@ export const Rekap: React.FC = () => {
                 </div>
 
                 {/* Daftar Buku Pengeluaran (Tabel & Item Detail) */}
-                <div className="bg-white rounded-[10px] border-[3px] border-[#111111] p-4 sm:p-5 shadow-[4px_4px_0_#111111] space-y-4">
+                <div className="bg-white rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#111111] flex items-center gap-2">
+                      <h3 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] flex items-center gap-2">
                         <Receipt size={16} />
                         <span>Buku Catatan Pengeluaran ({laporanData.pengeluaran_list.length})</span>
                       </h3>
@@ -980,14 +980,14 @@ export const Rekap: React.FC = () => {
                   </div>
 
                   {laporanData.pengeluaran_list.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-neutral-500 bg-[#FFFDF5] rounded-[8px] border-[1.5px] border-[#111111]">
+                    <div className="p-8 text-center text-xs text-neutral-500 bg-[#FFF8E7] rounded-[12px] border-[1.5px] border-[#121212]">
                       Belum ada catatan pengeluaran. Klik tombol &ldquo;+ Catat Pengeluaran&rdquo; untuk menambahkan.
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr className="border-b-[2.5px] border-[#111111] bg-[#FFFDF5] font-display font-black uppercase text-neutral-700">
+                          <tr className="border-b-[2.5px] border-[#121212] bg-[#FFF8E7] font-display font-black uppercase text-neutral-700">
                             <th className="py-2.5 px-3">Tanggal</th>
                             <th className="py-2.5 px-3">Kategori</th>
                             <th className="py-2.5 px-3">Keterangan</th>
@@ -1007,11 +1007,11 @@ export const Rekap: React.FC = () => {
                                 })}
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
-                                <span className="bg-[#FFFDF5] px-2 py-0.5 rounded-full border border-[#111111] font-bold text-[10px] uppercase">
+                                <span className="bg-[#FFF8E7] px-2 py-0.5 rounded-full border border-[#121212] font-bold text-[10px] uppercase">
                                   {exp.kategori_nama || 'Umum'}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 font-medium text-[#111111]">
+                              <td className="py-2.5 px-3 font-medium text-[#121212]">
                                 {exp.keterangan}
                               </td>
                               <td className="py-2.5 px-3 text-neutral-600 whitespace-nowrap">
@@ -1026,14 +1026,14 @@ export const Rekap: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteExpense(exp.id)}
-                                      className="px-2 py-1 bg-[#FF5C8A] text-white rounded text-[10px] font-bold border border-[#111111]"
+                                      className="px-2 py-1 bg-[#FF5C8A] text-white rounded text-[10px] font-bold border border-[#121212]"
                                     >
                                       Ya
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setDeleteConfirmId(null)}
-                                      className="px-2 py-1 bg-neutral-200 text-[#111111] rounded text-[10px] font-bold border border-[#111111]"
+                                      className="px-2 py-1 bg-neutral-200 text-[#121212] rounded text-[10px] font-bold border border-[#121212]"
                                     >
                                       Batal
                                     </button>
@@ -1072,7 +1072,7 @@ export const Rekap: React.FC = () => {
       >
         <form onSubmit={handleSaveExpense} className="space-y-4">
           <div>
-            <label className="block text-xs font-display font-bold uppercase text-[#111111] mb-1">
+            <label className="block text-xs font-display font-bold uppercase text-[#121212] mb-1">
               Tanggal Pengeluaran
             </label>
             <input
@@ -1080,13 +1080,13 @@ export const Rekap: React.FC = () => {
               value={expenseTanggal}
               onChange={(e) => setExpenseTanggal(e.target.value)}
               required
-              className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-mono focus:bg-[#FFFDF5] focus:outline-none"
+              className="w-full bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[10px] px-3 py-2 text-xs font-mono focus:bg-[#FFF8E7] focus:outline-none"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-display font-bold uppercase text-[#111111]">
+              <label className="text-xs font-display font-bold uppercase text-[#121212]">
                 Kategori Beban
               </label>
               <button
@@ -1103,7 +1103,7 @@ export const Rekap: React.FC = () => {
             <select
               value={expenseKategoriId}
               onChange={(e) => setExpenseKategoriId(e.target.value)}
-              className="w-full bg-white border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[6px] px-3 py-2 text-xs font-bold text-[#111111] focus:bg-[#FFFDF5] focus:outline-none"
+              className="w-full bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[10px] px-3 py-2 text-xs font-bold text-[#121212] focus:bg-[#FFF8E7] focus:outline-none"
             >
               {expenseCategories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -1143,7 +1143,7 @@ export const Rekap: React.FC = () => {
               type="submit"
               variant="primary"
               disabled={isSubmittingExpense}
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               {isSubmittingExpense ? 'Menyimpan...' : 'Simpan Pengeluaran'}
             </Button>
@@ -1160,7 +1160,7 @@ export const Rekap: React.FC = () => {
         title="Tambah Kategori Pengeluaran"
       >
         <form onSubmit={handleAddCategory} className="space-y-4">
-          <div className="space-y-1 max-h-32 overflow-y-auto">{expenseCategories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#111111] rounded-[5px] bg-[#FFFDF5] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteExpenseCategory(category.id, category.nama)} className="w-7 h-7 border border-[#111111] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#111111]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
+          <div className="space-y-1 max-h-32 overflow-y-auto">{expenseCategories.map(category => <div key={category.id} className="flex items-center justify-between border border-[#121212] rounded-[5px] bg-[#FFF8E7] px-2 py-1.5"><span className="text-xs font-bold">{category.nama}</span><button type="button" onClick={() => handleDeleteExpenseCategory(category.id, category.nama)} className="w-7 h-7 border border-[#121212] rounded bg-[#FFF1F2] text-[#BA1A1A] hover:bg-[#FF5C8A] hover:text-[#121212]"><Trash2 size={13} className="mx-auto" /></button></div>)}</div>
           <Input
             label="Nama Kategori Beban"
             placeholder="Contoh: Promosi & Marketing, Servis Mesin Kopi"
@@ -1181,7 +1181,7 @@ export const Rekap: React.FC = () => {
             <Button
               type="submit"
               variant="primary"
-              className="font-black bg-[#FFE600]"
+              className="font-black bg-[#FFEA00]"
             >
               Tambah Kategori
             </Button>

@@ -2,13 +2,13 @@
 
 @layer base {
   :root {
-    --color-primary: #FFE600;
+    --color-primary: #FFEA00;
     --color-cobalt: #2563EB;
     --color-coral: #FF5C8A;
     --color-lime: #A3E635;
     --color-lime-light: #BBF7D0;
-    --color-ink: #111111;
-    --color-canvas: #FFFDF5;
+    --color-ink: #121212;
+    --color-canvas: #FFF8E7;
     --color-card: #FFFFFF;
     --color-error: #BA1A1A;
   }
@@ -43,6 +43,36 @@
 }
 
 /* Neo-Brutalist Kinetic Elevation & Shadows */
+.app-shell {
+  background-color: var(--color-canvas);
+}
+
+:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.landing-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  border: 2px solid #111;
+  border-radius: 6px;
+  box-shadow: 1px 1px 0 #111;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.landing-link:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 #111; }
+.landing-link-light { background: white; }
+.landing-link-primary { background: #FFEA00; }
+.landing-link-blue { background: #2563eb; color: white; }
+
 .page-sticky-header {
   position: sticky;
   top: 4.75rem;
@@ -50,12 +80,7 @@
 }
 
 .kasir-workspace {
-  background-image:
-    linear-gradient(rgba(17, 17, 17, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
-    radial-gradient(circle at 88% 8%, rgba(255, 230, 0, 0.2), transparent 25%),
-    radial-gradient(circle at 7% 85%, rgba(37, 99, 235, 0.08), transparent 22%);
-  background-size: 32px 32px, 32px 32px, auto, auto;
+  background-color: var(--color-canvas);
 }
 
 .kasir-docket-fixed {
@@ -85,19 +110,19 @@
 }
 
 .shadow-brutal-1 {
-  box-shadow: 3px 3px 0 #111111;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 .shadow-brutal-2 {
-  box-shadow: 4px 4px 0 #111111;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 .shadow-brutal-3 {
-  box-shadow: 6px 6px 0 #111111;
+  box-shadow: 2px 2px 0 #111111;
 }
 
 .shadow-brutal-sm {
-  box-shadow: 2px 2px 0 #111111;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 /* Kinetic Interaction Classes */
@@ -108,12 +133,12 @@
 
 .kinetic-btn:hover:not(:disabled) {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 #111111;
+  box-shadow: 2px 2px 0 #111111;
 }
 
 .kinetic-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #111111;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 .kinetic-card {
@@ -122,7 +147,7 @@
 
 .kinetic-card:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #111111;
+  box-shadow: 1px 1px 0 #111111;
 }
 
 .kinetic-selected {

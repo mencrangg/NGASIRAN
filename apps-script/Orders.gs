@@ -11,6 +11,10 @@ function getOrdersAction(session, payload) {
   var limit = Math.max(1, Math.min(Number(payload.limit) || 50, 200));
   var status = payload.status || "";
   var before = payload.before ? new Date(payload.before).getTime() : 0;
+  var from = payload.from ? new Date(payload.from).getTime() : 0;
+  var to = payload.to ? new Date(payload.to).getTime() : 0;
+  var beforeId = payload.before_id || "";
+  var reachedCursor = !beforeId;
   var selected = [];
 
   // Sheets append orders chronologically; scan backward to avoid joining history unnecessarily.
@@ -18,7 +22,10 @@ function getOrdersAction(session, payload) {
     var waktu = ordersData[o][10];
     var waktuMs = new Date(waktu).getTime();
     var isActive = ordersData[o][5] === "belum_dibayar";
+    if (!reachedCursor) { if (ordersData[o][0] === beforeId) reachedCursor = true; continue; }
     if (before && waktuMs >= before) continue;
+    if (from && waktuMs < from) continue;
+    if (to && waktuMs >= to) continue;
     if (status === "aktif" && !isActive) continue;
     if (status === "riwayat" && isActive) continue;
     selected.unshift(ordersData[o]);
@@ -44,7 +51,7 @@ function getOrdersAction(session, payload) {
     var row = selected[j], id = row[0];
     orders.push({ id: id, nomor_struk: row[1], tipe: row[2], nomor_meja: row[3], nama_pelanggan: row[4], status: row[5], subtotal: row[6], pajak_nominal: row[7], diskon_nominal: row[8], total: row[9], waktu_pesan: row[10], kasir_nama: row[11], sumber: row[12], items: itemsByOrder[id] || [], pembayaran: payByOrder[id] || null, void_refund: voidByOrder[id] || null });
   }
-  return { ok: true, data: { orders: orders, next_before: orders.length === limit ? orders[orders.length - 1].waktu_pesan : "" } };
+  return { ok: true, data: { orders: orders, next_before: orders.length === limit ? orders[orders.length - 1].waktu_pesan : "", next_id: orders.length === limit ? orders[orders.length - 1].id : "", date_filter_applied: !!(payload.from && payload.to) } };
 }
 
 function createOrderAction(session, payload) {

@@ -133,7 +133,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       <div className="flex flex-col gap-4">
         {/* Payment Method Selector */}
         <div>
-          <label className="font-display text-xs font-black uppercase tracking-wider text-[#111111] block mb-1.5">
+          <label className="font-display text-xs font-black uppercase tracking-wider text-[#121212] block mb-1.5">
             Metode Pembayaran
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -143,10 +143,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 setMethod('tunai');
                 setAmountReceivedInput('');
               }}
-              className={`h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 method === 'tunai'
-                  ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-                  : 'bg-white text-[#111111] hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                  ? 'bg-[#FFEA00] text-[#121212] shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+                  : 'bg-white text-[#121212] hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
               }`}
             >
               <Banknote size={17} strokeWidth={2.5} />
@@ -156,10 +156,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => setMethod('qris')}
-              className={`h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 method === 'qris'
-                  ? 'bg-[#2563EB] text-white shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-                  : 'bg-white text-[#111111] hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                  ? 'bg-[#2563EB] text-white shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+                  : 'bg-white text-[#121212] hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
               }`}
             >
               <QrCode size={17} strokeWidth={2.5} />
@@ -169,10 +169,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => setMethod('transfer')}
-              className={`h-12 rounded-[6px] border-[2px] border-[#111111] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 method === 'transfer'
-                  ? 'bg-[#2563EB] text-white shadow-[3px_3px_0_#111111] translate-x-[1px] translate-y-[1px]'
-                  : 'bg-white text-[#111111] hover:bg-neutral-100 shadow-[2px_2px_0_#111111]'
+                  ? 'bg-[#2563EB] text-white shadow-[1px_1px_0_#121212] translate-x-[1px] translate-y-[1px]'
+                  : 'bg-white text-[#121212] hover:bg-neutral-100 shadow-[1px_1px_0_#121212]'
               }`}
             >
               <ArrowRightLeft size={17} strokeWidth={2.5} />
@@ -182,7 +182,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         </div>
 
         {/* Adjustments: Diskon & Pajak Switch */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-white rounded-[8px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           {/* Discount Toggle & Input */}
           <div>
             <div className="flex items-center justify-between mb-1">
@@ -195,7 +195,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   onClick={() => setDiscountType('nominal')}
                   className={`px-1.5 py-0.5 text-[10px] font-bold rounded border ${
                     discountType === 'nominal'
-                      ? 'bg-[#111111] text-[#FFE600] border-[#111111]'
+                      ? 'bg-[#121212] text-[#FFEA00] border-[#121212]'
                       : 'bg-neutral-100 text-neutral-600 border-neutral-300'
                   }`}
                 >
@@ -206,7 +206,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   onClick={() => setDiscountType('percent')}
                   className={`px-1.5 py-0.5 text-[10px] font-bold rounded border ${
                     discountType === 'percent'
-                      ? 'bg-[#111111] text-[#FFE600] border-[#111111]'
+                      ? 'bg-[#121212] text-[#FFEA00] border-[#121212]'
                       : 'bg-neutral-100 text-neutral-600 border-neutral-300'
                   }`}
                 >
@@ -219,7 +219,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               value={discountValue}
               onChange={(e) => setDiscountValue(e.target.value)}
               placeholder={discountType === 'nominal' ? 'Nominal Rp' : 'Persen (cth: 10)'}
-              className="w-full h-9 px-2 text-xs font-bold bg-[#FFFDF5] rounded-[5px] border-[1.5px] border-[#111111] outline-none focus:bg-[#FEF9C3]"
+              className="w-full h-9 px-2 text-xs font-bold bg-[#FFF8E7] rounded-[5px] border-[1.5px] border-[#121212] outline-none focus:bg-[#FEF9C3]"
             />
           </div>
 
@@ -231,9 +231,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <button
               type="button"
               onClick={() => setTaxEnabled(!taxEnabled)}
-              className={`h-9 px-3 rounded-[5px] border-[1.5px] border-[#111111] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all ${
+              className={`h-9 px-3 rounded-[5px] border-[1.5px] border-[#121212] font-display text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all ${
                 taxEnabled
-                  ? 'bg-[#A3E635] text-[#111111] shadow-[2px_2px_0_#111111]'
+                  ? 'bg-[#A3E635] text-[#121212] shadow-[1px_1px_0_#121212]'
                   : 'bg-neutral-200 text-neutral-500'
               }`}
             >
@@ -244,7 +244,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         </div>
 
         {/* Amount Breakdown Summary */}
-        <div className="bg-[#FFFDF5] border-[2.5px] border-[#111111] rounded-[8px] p-3 shadow-[3px_3px_0_#111111] space-y-1.5 text-xs font-medium">
+        <div className="bg-[#FFF8E7] border-[2.5px] border-[#121212] rounded-[12px] p-3 shadow-[1px_1px_0_#121212] space-y-1.5 text-xs font-medium">
           <div className="flex justify-between">
             <span className="text-neutral-600">Subtotal</span>
             <span className="font-bold">{formatRupiah(subtotal)}</span>
@@ -264,11 +264,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
           )}
 
-          <div className="border-t-[2px] border-double border-[#111111] pt-2 flex items-baseline justify-between">
+          <div className="border-t-[2px] border-double border-[#121212] pt-2 flex items-baseline justify-between">
             <span className="font-display font-black text-sm uppercase tracking-wider">
               TOTAL TAGIHAN
             </span>
-            <span className="font-display font-black text-2xl text-[#111111] tabular-nums">
+            <span className="font-display font-black text-2xl text-[#121212] tabular-nums">
               {formatRupiah(finalTotal)}
             </span>
           </div>
@@ -277,12 +277,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         {/* Tunai Specific: Amount Received & Keypad */}
         {method === 'tunai' ? (
           <div className="space-y-3">
-            <div className="bg-white border-[2.5px] border-[#111111] rounded-[8px] p-3 shadow-[3px_3px_0_#111111]">
+            <div className="bg-white border-[2.5px] border-[#121212] rounded-[12px] p-3 shadow-[1px_1px_0_#121212]">
               <div className="flex items-center justify-between mb-1">
                 <span className="font-display text-xs font-black uppercase tracking-wider text-neutral-700">
                   Uang Diterima Dari Pelanggan:
                 </span>
-                <span className="font-display font-black text-lg text-[#111111] tabular-nums">
+                <span className="font-display font-black text-lg text-[#121212] tabular-nums">
                   {formatRupiah(numericReceived)}
                 </span>
               </div>
@@ -317,11 +317,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             />
           </div>
         ) : (
-          <div className="bg-white border-[2.5px] border-[#111111] rounded-[8px] p-5 text-center shadow-[3px_3px_0_#111111] space-y-3">
+          <div className="bg-white border-[2.5px] border-[#121212] rounded-[12px] p-5 text-center shadow-[1px_1px_0_#121212] space-y-3">
             {method === 'qris' ? (
               <>
-                <div className="w-36 h-36 mx-auto bg-neutral-100 border-[2px] border-[#111111] rounded-[6px] flex flex-col items-center justify-center p-2 shadow-[2px_2px_0_#111111]">
-                  <QrCode size={90} className="text-[#111111]" />
+                <div className="w-36 h-36 mx-auto bg-neutral-100 border-[2px] border-[#121212] rounded-[10px] flex flex-col items-center justify-center p-2 shadow-[1px_1px_0_#121212]">
+                  <QrCode size={90} className="text-[#121212]" />
                   <span className="font-mono-code text-[10px] font-bold mt-1">
                     QRIS STATIS / DINAMIS
                   </span>
@@ -333,7 +333,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             ) : (
               <div className="text-left space-y-2 text-xs">
                 <p className="font-display font-bold text-sm uppercase">Rekening Bank Cafe:</p>
-                <div className="p-2.5 bg-neutral-100 rounded border border-[#111111] font-mono-code">
+                <div className="p-2.5 bg-neutral-100 rounded border border-[#121212] font-mono-code">
                   <p className="font-bold">BCA: 8720-192-881</p>
                   <p className="text-neutral-600">a.n. Kopi & Cerita Kemang</p>
                 </div>
@@ -346,7 +346,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         )}
 
         {errorMessage && (
-          <div className="p-2.5 bg-red-50 border-[2px] border-[#BA1A1A] rounded-[6px] text-xs font-bold text-[#BA1A1A]">
+          <div className="p-2.5 bg-red-50 border-[2px] border-[#BA1A1A] rounded-[10px] text-xs font-bold text-[#BA1A1A]">
             ⚠️ {errorMessage}
           </div>
         )}

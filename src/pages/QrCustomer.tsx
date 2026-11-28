@@ -181,15 +181,15 @@ export const QrCustomer: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFDF5] text-[#111111] flex flex-col antialiased selection:bg-[#FFE600] pb-24">
+    <div className="min-h-screen bg-[#FFF8E7] text-[#121212] flex flex-col antialiased selection:bg-[#FFEA00] pb-24">
       {/* Public Header */}
-      <header className="sticky top-0 z-40 bg-[#FFFDF5] border-b-[2.5px] border-[#111111] px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-[#FFF8E7] border-b-[2.5px] border-[#121212] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 bg-[#FFE600] rounded-[6px] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center font-display font-black text-lg">
+          <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-lg">
             NG!
           </div>
           <div>
-            <h1 className="font-display font-black text-sm uppercase tracking-tight text-[#111111] truncate max-w-[200px]">
+            <h1 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] truncate max-w-[200px]">
               {cafeName}
             </h1>
             <p className="text-[10px] font-bold text-neutral-500 uppercase">
@@ -199,7 +199,7 @@ export const QrCustomer: React.FC = () => {
         </div>
 
         {/* Table Badge */}
-        <div className="bg-[#2563EB] text-white px-3 py-1 rounded-full border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
+        <div className="bg-[#2563EB] text-white px-3 py-1 rounded-full border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
           <Utensils size={13} strokeWidth={2.5} />
           <span>MEJA {tableParam}</span>
         </div>
@@ -208,16 +208,16 @@ export const QrCustomer: React.FC = () => {
       {/* SUCCESS CONFIRMATION VIEW */}
       {submittedOrder ? (
         <div className="max-w-lg mx-auto w-full p-4 flex flex-col items-center text-center my-auto">
-          <div className="bg-white rounded-[10px] border-[3px] border-[#111111] shadow-[6px_6px_0_#111111] p-6 w-full space-y-4">
-            <div className="w-16 h-16 rounded-full bg-[#A3E635] border-[2.5px] border-[#111111] shadow-[3px_3px_0_#111111] mx-auto flex items-center justify-center">
-              <CheckCircle2 size={36} strokeWidth={2.5} className="text-[#111111]" />
+          <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] p-6 w-full space-y-4">
+            <div className="w-16 h-16 rounded-full bg-[#A3E635] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] mx-auto flex items-center justify-center">
+              <CheckCircle2 size={36} strokeWidth={2.5} className="text-[#121212]" />
             </div>
 
             <div>
-              <span className="font-mono-code font-black text-xs uppercase bg-[#111111] text-[#FFE600] px-2.5 py-0.5 rounded">
+              <span className="font-mono-code font-black text-xs uppercase bg-[#121212] text-[#FFEA00] px-2.5 py-0.5 rounded">
                 #{submittedOrder.nomor_struk}
               </span>
-              <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#111111] mt-2">
+              <h2 className="font-display font-black text-xl uppercase tracking-tight text-[#121212] mt-2">
                 Pesanan Terkirim Ke Bar & Dapur!
               </h2>
               <p className="text-xs text-neutral-600 mt-1">
@@ -226,7 +226,7 @@ export const QrCustomer: React.FC = () => {
             </div>
 
             {/* Item summary */}
-            <div className="bg-[#FFFDF5] p-3 rounded-[6px] border border-[#111111] text-left text-xs space-y-1.5">
+            <div className="bg-[#FFF8E7] p-3 rounded-[10px] border border-[#121212] text-left text-xs space-y-1.5">
               <p className="font-extrabold uppercase text-[10px] text-neutral-500">
                 Ringkasan Pesanan Meja {tableParam}:
               </p>
@@ -236,7 +236,7 @@ export const QrCustomer: React.FC = () => {
                   <span>{formatRupiah(i.subtotal)}</span>
                 </div>
               ))}
-              <div className="border-t border-[#111111] pt-1.5 flex justify-between font-display font-black text-sm">
+              <div className="border-t border-[#121212] pt-1.5 flex justify-between font-display font-black text-sm">
                 <span>TOTAL</span>
                 <span>{formatRupiah(submittedOrder.total)}</span>
               </div>
@@ -262,7 +262,7 @@ export const QrCustomer: React.FC = () => {
         /* MAIN MENU SELECTION VIEW */
         <main className="max-w-4xl mx-auto w-full p-3 sm:p-4 flex flex-col gap-3.5">
           {/* Customer Name Input Strip */}
-          <div className="bg-white rounded-[8px] border-[2px] border-[#111111] p-3 shadow-[2.5px_2.5px_0_#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-white rounded-[12px] border-[2px] border-[#121212] p-3 shadow-[1px_1px_0_#121212] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <label className="text-[10px] font-black uppercase text-neutral-600 block">
                 Nama Pemesan (Untuk panggilan meja):
@@ -272,7 +272,7 @@ export const QrCustomer: React.FC = () => {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Contoh: Kak Sarah / Mas Dimas"
-                className="w-full sm:w-64 h-9 px-2 text-xs font-bold bg-[#FFFDF5] rounded border border-[#111111] outline-none focus:bg-[#FEF9C3]"
+                className="w-full sm:w-64 h-9 px-2 text-xs font-bold bg-[#FFF8E7] rounded border border-[#121212] outline-none focus:bg-[#FEF9C3]"
               />
             </div>
 
@@ -295,7 +295,7 @@ export const QrCustomer: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kopi, pastry, makanan..."
-              className="w-full h-11 pl-10 pr-4 bg-white text-[#111111] text-xs font-bold rounded-[6px] border-[2px] border-[#111111] shadow-[3px_3px_0_#111111] outline-none focus:bg-[#FEF9C3]"
+              className="w-full h-11 pl-10 pr-4 bg-white text-[#121212] text-xs font-bold rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] outline-none focus:bg-[#FEF9C3]"
             />
           </div>
 
@@ -334,24 +334,24 @@ export const QrCustomer: React.FC = () => {
                 <div
                   key={menu.id}
                   onClick={() => handleAddToCart(menu)}
-                  className={`bg-white rounded-[6px] border-[2px] border-[#111111] p-3 shadow-[3px_3px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#111111] flex flex-col justify-between min-h-[155px] cursor-pointer transition-all select-none ${
-                    inCart ? 'bg-[#FFFDE8] ring-2 ring-[#FFE600]' : ''
+                  className={`bg-white rounded-[10px] border-[2px] border-[#121212] p-3 shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] flex flex-col justify-between min-h-[155px] cursor-pointer transition-all select-none ${
+                    inCart ? 'bg-[#FFFDE8] ring-2 ring-[#FFEA00]' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-1">
-                    <div className="w-11 h-11 rounded bg-[#FFFDF5] border border-[#111111] flex items-center justify-center text-2xl shadow-[1px_1px_0_#111111]">
+                    <div className="w-11 h-11 rounded bg-[#FFF8E7] border border-[#121212] flex items-center justify-center text-2xl shadow-[1px_1px_0_#121212]">
                       {menu.gambar || '☕'}
                     </div>
 
                     {inCart && (
-                      <span className="font-mono-code font-black text-xs bg-[#FFE600] text-[#111111] border border-[#111111] px-1.5 py-0.5 rounded">
+                      <span className="font-mono-code font-black text-xs bg-[#FFEA00] text-[#121212] border border-[#121212] px-1.5 py-0.5 rounded">
                         {inCart.qty}x
                       </span>
                     )}
                   </div>
 
                   <div className="my-1.5">
-                    <h3 className="font-display font-bold text-xs text-[#111111] leading-tight line-clamp-2">
+                    <h3 className="font-display font-bold text-xs text-[#121212] leading-tight line-clamp-2">
                       {menu.nama}
                     </h3>
                     {menu.deskripsi && (
@@ -362,7 +362,7 @@ export const QrCustomer: React.FC = () => {
                   </div>
 
                   <div className="pt-1.5 border-t border-neutral-100 flex items-center justify-between">
-                    <span className="font-display font-black text-xs text-[#111111] bg-[#FFE600] px-1.5 py-0.5 rounded border border-[#111111] tabular-nums">
+                    <span className="font-display font-black text-xs text-[#121212] bg-[#FFEA00] px-1.5 py-0.5 rounded border border-[#121212] tabular-nums">
                       {formatRupiah(menu.harga)}
                     </span>
                     <span className="text-[10px] font-bold text-neutral-500 uppercase">
@@ -376,19 +376,19 @@ export const QrCustomer: React.FC = () => {
 
           {/* Sticky Bottom Cart Bar */}
           {cart.length > 0 && (
-            <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-gradient-to-t from-[#FFFDF5] via-[#FFFDF5] to-transparent">
+            <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-gradient-to-t from-[#FFF8E7] via-[#FFF8E7] to-transparent">
               <div className="max-w-md mx-auto">
                 <button
                   type="button"
                   onClick={() => setIsCartDrawerOpen(true)}
-                  className="w-full h-14 bg-[#FFE600] hover:bg-[#FDD800] rounded-[8px] border-[2.5px] border-[#111111] shadow-[4px_4px_0_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#111111] flex items-center justify-between px-4 cursor-pointer transition-all"
+                  className="w-full h-14 bg-[#FFEA00] hover:bg-[#FDD800] rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] flex items-center justify-between px-4 cursor-pointer transition-all"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded bg-[#111111] text-[#FFE600] flex items-center justify-center font-display font-black text-xs">
+                    <span className="w-8 h-8 rounded bg-[#121212] text-[#FFEA00] flex items-center justify-center font-display font-black text-xs">
                       {totalItemCount}
                     </span>
                     <div className="text-left">
-                      <p className="font-display font-black text-xs uppercase tracking-wide text-[#111111]">
+                      <p className="font-display font-black text-xs uppercase tracking-wide text-[#121212]">
                         Pesanan Meja {tableParam}
                       </p>
                       <p className="text-[10px] font-bold text-neutral-800">
@@ -397,7 +397,7 @@ export const QrCustomer: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 font-display font-black text-base text-[#111111]">
+                  <div className="flex items-center gap-1.5 font-display font-black text-base text-[#121212]">
                     <span>{formatRupiah(subtotal)}</span>
                     <ChevronUp size={20} strokeWidth={2.5} />
                   </div>
@@ -413,8 +413,8 @@ export const QrCustomer: React.FC = () => {
                 className="fixed inset-0"
                 onClick={() => setIsCartDrawerOpen(false)}
               />
-              <div className="relative z-10 max-h-[85vh] bg-[#FFFDF5] rounded-t-[16px] border-t-[3px] border-[#111111] p-4 flex flex-col">
-                <div className="w-12 h-1.5 bg-[#111111] rounded-full mx-auto mb-3" />
+              <div className="relative z-10 max-h-[85vh] bg-[#FFF8E7] rounded-t-[16px] border-t-[3px] border-[#121212] p-4 flex flex-col">
+                <div className="w-12 h-1.5 bg-[#121212] rounded-full mx-auto mb-3" />
 
                 <div className="flex items-center justify-between pb-2 border-b border-neutral-200">
                   <h3 className="font-display font-black text-sm uppercase tracking-wide">
@@ -433,7 +433,7 @@ export const QrCustomer: React.FC = () => {
                   {cart.map((item) => (
                     <div
                       key={item.menu.id}
-                      className="p-2.5 bg-white rounded-[6px] border border-[#111111] shadow-[2px_2px_0_#111111] flex flex-col gap-1"
+                      className="p-2.5 bg-white rounded-[10px] border border-[#121212] shadow-[1px_1px_0_#121212] flex flex-col gap-1"
                     >
                       <div className="flex justify-between items-start">
                         <span className="font-display font-bold text-xs">{item.menu.nama}</span>
@@ -499,7 +499,7 @@ export const QrCustomer: React.FC = () => {
                   </div>
                 )}
 
-                <div className="border-t border-[#111111] pt-3 flex items-baseline justify-between mb-3">
+                <div className="border-t border-[#121212] pt-3 flex items-baseline justify-between mb-3">
                   <span className="font-display font-black text-sm uppercase">Total Pembayaran:</span>
                   <span className="font-display font-black text-xl tabular-nums">
                     {formatRupiah(subtotal)}
