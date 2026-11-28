@@ -32,6 +32,7 @@ import {
   Tenant,
   TugasMasak,
   User,
+  UserRole,
   VoidRefundLog,
 } from '../types';
 

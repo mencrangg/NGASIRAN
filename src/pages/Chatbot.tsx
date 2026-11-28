@@ -268,9 +268,9 @@ export const Chatbot: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 w-full h-[calc(100vh-60px)] flex flex-col p-2 sm:p-4 lg:px-8 gap-3">
+    <div className="chat-workspace min-h-0 w-full flex flex-col p-2 sm:p-4 lg:px-8 gap-3">
       {/* Top Header Card */}
-      <div className="bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 flex items-center justify-between shrink-0">
+      <div className="page-sticky-header flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3">
           <button
             type="button"
@@ -285,14 +285,14 @@ export const Chatbot: React.FC = () => {
           </div>
           <div>
             <h2 className="font-display font-black text-sm sm:text-base text-[#121212] uppercase tracking-tight">
-              NGASIRAN AI Assistant
+              Asisten NGASIRAN
             </h2>
             <p className="text-[11px] text-neutral-500 font-mono flex items-center gap-1.5 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
               <span>
                 {aiMode === 'local'
-                  ? 'Mode: Asisten Lokal (Offline Fallback)'
-                  : 'Mode: Asisten AI (Groq Server)'}
+                  ? 'Asisten Lokal'
+                  : 'Asisten AI (Groq)'}
               </span>
             </p>
           </div>
@@ -326,27 +326,24 @@ export const Chatbot: React.FC = () => {
       <div className="flex-1 bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 overflow-y-auto space-y-4">
         {/* Welcome Empty State */}
         {messages.length === 0 && (
-          <div className="max-w-lg mx-auto py-6 sm:py-8 text-center space-y-4">
-            <div className="w-16 h-16 rounded-[12px] bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-[#121212] mx-auto animate-bounce">
+          <div className="chat-start mx-auto py-3 sm:py-8 space-y-4">
+            <div className="w-11 h-11 rounded-[10px] bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center text-[#121212]">
               <Sparkles size={32} />
             </div>
 
             <div>
-              <span className="font-display font-black text-[10px] uppercase bg-[#2563EB] text-white px-2 py-0.5 rounded-full border border-[#121212]">
-                AI Chatbot dengan Real Tool Calling
-              </span>
               <h3 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] mt-2">
-                Tanya Apapun Tentang Kafe Anda!
+                Apa yang ingin Anda cek?
               </h3>
               <p className="text-xs text-neutral-600 mt-1 leading-relaxed">
-                Asisten AI ini terhubung langsung dengan sistem POS, stok bahan, resep porsi, jadwal shift, dan laporan keuangan outlet.
+                Tanyakan stok, penjualan, atau aktivitas tim di outlet ini.
               </p>
             </div>
 
             {/* Quick Suggestion Chips */}
             <div className="pt-2 text-left space-y-2">
               <span className="text-[11px] font-display font-black uppercase text-neutral-500 block">
-                Pertanyaan Populer (Klik untuk bertanya):
+                Contoh pertanyaan
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {SUGGESTIONS.map((s, idx) => (
@@ -450,7 +447,7 @@ export const Chatbot: React.FC = () => {
           <div className="flex flex-col items-start space-y-1">
             <div className="bg-[#FFF8E7] rounded-[12px] p-3 border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center gap-2.5 text-xs font-bold text-[#121212]">
               <div className="w-5 h-5 bg-[#FFEA00] rounded-[4px] border border-[#121212] flex items-center justify-center font-display font-black text-[10px] animate-spin">
-                NG!
+                N
               </div>
               <span>
                 {activeToolName ? `Menjalankan Tool ${activeToolName}...` : 'Sedang berpikir & merangkum data...'}

@@ -269,7 +269,7 @@ export const MenuManagement: React.FC = () => {
       </div>
 
       {/* Menu Items Table / Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="menu-directory grid gap-3">
         {filteredMenuItems.map((item) => (
           <div
             key={item.id}

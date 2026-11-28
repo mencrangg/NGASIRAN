@@ -271,17 +271,11 @@ export const Rekap: React.FC = () => {
       {/* Header Banner & Switcher */}
       <div className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
-              Analitik & Keuangan
-            </span>
-            <span className="text-xs text-neutral-500 font-mono">Asia/Jakarta</span>
-          </div>
           <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
             Rekap & Laporan
           </h1>
           <p className="text-xs text-neutral-600 mt-0.5">
-            Pantau arus omzet kasir, menu terlaris, dan pembukuan laba bersih harian.
+            Penjualan, pengeluaran, dan laba bersih outlet dalam waktu Jakarta.
           </p>
         </div>
 
@@ -324,25 +318,25 @@ export const Rekap: React.FC = () => {
           label="Hari Ini"
           active={period === 'today'}
           onClick={() => setPeriod('today')}
-          color="yellow"
+          activeColor="yellow"
         />
         <Chip
           label="7 Hari Terakhir"
           active={period === '7days'}
           onClick={() => setPeriod('7days')}
-          color="cobalt"
+          activeColor="cobalt"
         />
         <Chip
           label="30 Hari Terakhir"
           active={period === '30days'}
           onClick={() => setPeriod('30days')}
-          color="cobalt"
+          activeColor="cobalt"
         />
         <Chip
           label="Bulan Ini"
           active={period === 'month'}
           onClick={() => setPeriod('month')}
-          color="yellow"
+          activeColor="yellow"
         />
       </div>
 
@@ -350,7 +344,7 @@ export const Rekap: React.FC = () => {
       {isLoading && (
         <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
           <div className="w-12 h-12 bg-[#FFEA00] rounded-[12px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-xl mx-auto animate-spin">
-            NG!
+            N
           </div>
           <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Menghitung kalkulasi data penjualan...
@@ -383,7 +377,7 @@ export const Rekap: React.FC = () => {
       {activeTab === 'penjualan' && rekapData && !isLoading && (
         <div className="space-y-6">
           {/* Top KPI Stat Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="report-totals">
             {/* Card 1: Total Omzet */}
             <div className="bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] p-4 sm:p-5 shadow-[1px_1px_0_#121212] flex flex-col justify-between">
               <div className="flex items-center justify-between">
@@ -487,7 +481,7 @@ export const Rekap: React.FC = () => {
             </div>
 
             {/* Custom Neo-Brutalist CSS Bar Chart */}
-            <div className="pt-6 pb-2">
+            <div className="sales-trend pt-6 pb-2">
               <div className="h-44 sm:h-52 flex items-end justify-between gap-2 border-b-[2.5px] border-[#121212] px-2">
                 {rekapData.daily_trends.map((item, idx) => {
                   const heightPercent = Math.max(
@@ -499,10 +493,12 @@ export const Rekap: React.FC = () => {
                   return (
                     <div
                       key={idx}
-                      className="flex-1 flex flex-col items-center h-full justify-end group relative"
+                      tabIndex={0}
+                      aria-label={item.date + ": " + formatRupiah(item.total_omzet)}
+                      className="flex-1 min-w-0 flex flex-col items-center h-full justify-end group relative"
                     >
                       {/* Tooltip on hover */}
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#121212] text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none z-10 border border-white">
+                      <div className="trend-tip invisible group-hover:visible group-focus-visible:visible absolute -top-10 bg-[#121212] text-white px-2 py-1 rounded text-[10px] font-mono whitespace-nowrap pointer-events-none z-10 border border-white">
                         {item.date}: {formatRupiah(item.total_omzet)} ({item.order_count} struk)
                       </div>
 

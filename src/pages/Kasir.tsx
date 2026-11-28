@@ -214,7 +214,7 @@ export const Kasir: React.FC = () => {
             </div>
           )}
 
-          <div className="sticky top-[4.75rem] z-20 rounded-[12px] bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 space-y-3">
+          <div className="catalog-toolbar sticky top-[4.75rem] z-20 rounded-[12px] bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-3 sm:p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h1 className="font-display font-black text-lg uppercase tracking-tight">Pilih Produk</h1>
@@ -224,7 +224,7 @@ export const Kasir: React.FC = () => {
             </div>
             <div className="relative">
               <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Cari kopi, makanan, camilan..." className="w-full h-11 pl-10 pr-4 bg-[#FFF8E7] text-xs font-bold rounded-[10px] border-[2px] border-[#121212] outline-none focus:bg-[#FEF9C3]" />
+              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label="Cari produk" placeholder="Cari kopi, makanan, camilan..." className="w-full h-11 pl-10 pr-4 bg-[#FFF8E7] text-xs font-bold rounded-[10px] border-[2px] border-[#121212] outline-none focus:bg-[#FEF9C3]" />
             </div>
             <CategoryScroll>
               <Chip label="Semua Menu" count={menuItems.length} active={selectedCategory === 'all'} activeColor="yellow" onClick={() => setSelectedCategory('all')} />
@@ -232,12 +232,12 @@ export const Kasir: React.FC = () => {
             </CategoryScroll>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="product-grid">
             {filteredMenu.map((menu) => {
               const inCart = cart.find((item) => item.menu.id === menu.id);
               const lowStock = typeof menu.stok === 'number' && menu.stok > 0 && menu.stok <= 10;
               return (
-                <button key={menu.id} type="button" onClick={() => addToCart(menu)} className={`group flex min-h-[178px] flex-col rounded-[12px] border-[2px] border-[#121212] p-3 text-left shadow-[1px_1px_0_#121212] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] ${inCart ? 'bg-[#FFF9C7] ring-2 ring-[#FFEA00]' : 'bg-white'}`}>
+                <button key={menu.id} type="button" onClick={() => addToCart(menu)} className={`product-card group flex min-h-[178px] flex-col rounded-[12px] border-[2px] border-[#121212] p-3 text-left shadow-[1px_1px_0_#121212] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] ${inCart ? 'bg-[#FFF9C7] ring-2 ring-[#FFEA00]' : 'bg-white'}`}>
                   <div className="flex items-start justify-between gap-2">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#121212] bg-[#FFF8E7] text-2xl">{menu.gambar || '☕'}</span>
                     <div className="flex flex-col items-end gap-1">
@@ -263,7 +263,7 @@ export const Kasir: React.FC = () => {
         <aside className="kasir-docket-fixed hidden lg:block"><Docket {...docketProps} /></aside>
       </div>
 
-      <div className="lg:hidden fixed bottom-16 left-0 right-0 z-30 px-3 pb-1">
+      <div className="lg:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 px-3 pb-1">
         <button type="button" onClick={() => setIsMobileDocketOpen(true)} className="w-full bg-[#FFEA00] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] rounded-[12px] p-3 flex justify-between items-center">
           <span className="flex items-center gap-2"><span className="w-8 h-8 grid place-items-center bg-[#121212] text-[#FFEA00] font-black">{totalCount}</span><span className="text-left"><b className="block font-display text-xs uppercase">Lihat Doket</b><small className="text-[10px]">{orderType === 'dine_in' ? `Meja ${tableNumber || '-'}` : 'Take Away'}</small></span></span>
           <span className="flex items-center gap-2 font-display font-black">{formatRupiah(subtotal)}<ChevronUp size={20} /></span>

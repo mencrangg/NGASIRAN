@@ -284,14 +284,6 @@ export const ChecklistOperasional: React.FC = () => {
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
-                Standar Operasional Kafe
-              </span>
-              <span className="text-xs text-neutral-500 font-mono">
-                Audit Petugas
-              </span>
-            </div>
             <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
               Checklist Operasional
             </h1>
@@ -333,7 +325,7 @@ export const ChecklistOperasional: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display font-black text-base uppercase text-[#121212]">
-                Progres Operasional Kafe:
+                Tugas selesai
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full border border-[#121212] font-display font-black text-xs ${
@@ -346,13 +338,14 @@ export const ChecklistOperasional: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-neutral-600 mt-0.5">
-              {completedCount} dari {totalTasks} butir tugas telah ditandai oleh staff on-duty
+              {completedCount} dari {totalTasks} tugas sudah dicentang
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
             {!isToday && <span className="rounded-full border border-[#121212] bg-[#E5E7EB] px-2 py-1 text-[10px] font-black uppercase">Mode Lihat</span>}
             <input
+              aria-label="Tanggal checklist"
               type="date"
               value={tanggal}
               max={jakartaDateKey()}
@@ -375,7 +368,7 @@ export const ChecklistOperasional: React.FC = () => {
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full bg-[#FFF8E7] h-5 rounded-full border-[2px] border-[#121212] overflow-hidden p-0.5 shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)]">
+        <div role="progressbar" aria-label="Tugas selesai" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} className="w-full bg-[#FFF8E7] h-3 rounded-full border-[2px] border-[#121212] overflow-hidden p-0.5 shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)]">
           <div
             style={{ width: `${percentage}%` }}
             className={`h-full rounded-full transition-all duration-500 ${
@@ -391,7 +384,7 @@ export const ChecklistOperasional: React.FC = () => {
           label="Semua Tugas"
           active={activeCatId === 'all'}
           onClick={() => setActiveCatId('all')}
-          color="cobalt"
+          activeColor="cobalt"
         />
         {categories.map((c) => {
           const catTasks = tasks.filter((t) => t.kategori_id === c.id);
@@ -406,7 +399,7 @@ export const ChecklistOperasional: React.FC = () => {
               label={`${c.nama} (${catCompleted}/${catTasks.length})`}
               active={activeCatId === c.id}
               onClick={() => setActiveCatId(c.id)}
-              color="yellow"
+              activeColor="yellow"
             />
           );
         })}
@@ -426,7 +419,7 @@ export const ChecklistOperasional: React.FC = () => {
       {isLoading ? (
         <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
           <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
-            NG!
+            N
           </div>
           <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Memuat daftar periksa operasional...
@@ -441,7 +434,7 @@ export const ChecklistOperasional: React.FC = () => {
           Tidak ada tugas dalam kategori ini.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="task-list">
           {filteredTasks.map((task) => {
             const cat = categories.find((c) => c.id === task.kategori_id);
             const log = logs.find((l) => l.tugas_id === task.id && l.tanggal === tanggal);
@@ -462,6 +455,7 @@ export const ChecklistOperasional: React.FC = () => {
                     type="button"
                     disabled={!isToday}
                     onClick={() => handleToggleTask(task.id)}
+                    aria-pressed={isCompleted}
                     aria-label={isToday ? `Tandai ${task.judul}` : 'Checklist tanggal lampau hanya dapat dilihat'}
                     className={`w-7 h-7 rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                       !isToday ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'

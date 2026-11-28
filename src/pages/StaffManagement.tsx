@@ -244,19 +244,11 @@ export const StaffManagement: React.FC = () => {
             <ArrowLeft size={20} strokeWidth={2.8} />
           </button>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="bg-[#FFEA00] text-[#121212] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#121212] font-display font-black text-[10px] uppercase tracking-wider">
-                Manajemen Tim
-              </span>
-              <span className="text-xs text-neutral-500 font-mono">
-                Total {staffList.length} Petugas
-              </span>
-            </div>
             <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212] mt-1">
               Kelola Staff & Akses
             </h1>
             <p className="text-xs text-neutral-600 mt-0.5">
-              Daftarkan kasir, barista, dan supervisor untuk operasional outlet kafe.
+              Atur peran dan akses petugas outlet.
             </p>
           </div>
         </div>
@@ -273,7 +265,7 @@ export const StaffManagement: React.FC = () => {
       </div>
 
       {/* Stats Quick Badges */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="staff-summary grid grid-cols-2 sm:grid-cols-4">
         <div className="bg-white p-3 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]">
           <span className="text-[10px] font-display font-bold uppercase text-neutral-500">
             Total Pengguna
@@ -353,7 +345,7 @@ export const StaffManagement: React.FC = () => {
       {isLoading ? (
         <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
           <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
-            NG!
+            N
           </div>
           <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Memuat data tim staff...

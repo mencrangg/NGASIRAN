@@ -180,9 +180,9 @@ export const QrMeja: React.FC = () => {
       </div>
 
       {/* Info Banner (Hidden in print) */}
-      <div className="print:hidden bg-[#FFF8E7] border-[2px] border-[#121212] p-3 rounded-[10px] text-xs flex items-center justify-between gap-3">
+      <div className="print:hidden bg-[#FFF8E7] border-[2px] border-[#121212] p-3 rounded-[10px] text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
         <p className="text-neutral-700">
-          💡 Pelanggan cukup memindai kode QR di meja mereka tanpa perlu mengunduh aplikasi atau login.
+          Pelanggan dapat memindai QR meja untuk melihat menu dan memesan.
           Pesanan akan otomatis masuk ke daftar kasir dengan tanda <strong>"Dari QR - Meja X"</strong>.
         </p>
         <span className="font-mono-code font-bold bg-[#2563EB] text-white px-2 py-0.5 rounded text-[11px] whitespace-nowrap">
@@ -191,7 +191,7 @@ export const QrMeja: React.FC = () => {
       </div>
 
       {/* Grid of Printable Table Tent Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 print:grid-cols-2 print:gap-4 print:p-0">
+      <div className="table-signs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 print:grid-cols-2 print:gap-4 print:p-0">
         {tableQrs.map((item) => (
           <div
             key={item.tableNumber}
@@ -201,7 +201,7 @@ export const QrMeja: React.FC = () => {
             <div className="w-full flex items-center justify-between border-b-[2px] border-[#121212] pb-2 mb-3">
               <div className="flex items-center gap-1.5">
                 <div className="w-6 h-6 bg-[#FFEA00] rounded border border-[#121212] font-display font-black text-xs flex items-center justify-center">
-                  NG!
+                  N
                 </div>
                 <span className="font-display font-black text-xs uppercase tracking-tight text-[#121212]">
                   {settings.nama_usaha || 'NGASIRAN'}
@@ -214,7 +214,7 @@ export const QrMeja: React.FC = () => {
 
             {/* Table Badge */}
             <div className="my-1">
-              <span className="font-display font-black text-2xl uppercase tracking-wider bg-[#FFEA00] text-[#121212] px-5 py-1.5 rounded-full border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] inline-block">
+              <span className="font-display font-bold text-3xl tracking-tight text-[#121212] py-1 inline-block">
                 MEJA {item.tableNumber}
               </span>
             </div>

@@ -225,15 +225,13 @@ export const Settings: React.FC = () => {
         </div>
       )}
 
-      {isOwner && <section className="bg-[#121212] text-white rounded-[12px] border-[2px] border-[#121212] shadow-[2px_2px_0_#FFEA00] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="flex gap-3"><div className="w-10 h-10 shrink-0 bg-[#FFEA00] text-[#121212] border-2 border-white rounded-[10px] flex items-center justify-center"><Crown size={20} /></div><div><p className="font-display font-black text-sm uppercase">Langganan NGASIRAN</p><p className="text-xs text-neutral-300 mt-0.5">Simulasi SaaS untuk demonstrasi akademik.</p></div></div><span className="bg-[#A3E635] text-[#121212] border border-white rounded px-2 py-1 text-[10px] font-black uppercase">Aktif Demo</span></div><div className="grid sm:grid-cols-3 gap-2 mt-4 text-xs"><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Paket</p><p className="font-display font-black uppercase mt-0.5">{subscription?.plan || 'Pro'}</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Metode</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CreditCard size={13} /> Demo</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Berakhir</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CalendarDays size={13} /> {subscription?.expires_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(subscription.expires_at)) : '30 hari demo'}</p></div></div><p className="mt-3 text-[10px] text-neutral-400">Tidak ada tagihan maupun pembayaran nyata pada versi ini.</p></section>}
-
-      <form onSubmit={handleSaveSettings} className="space-y-5">
+      <form onSubmit={handleSaveSettings} className="settings-grid">
         {/* SECTION 1: Profil Usaha */}
         <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
             <Store size={20} className="text-[#2563EB]" strokeWidth={2.5} />
             <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-              1. Profil Usaha (Tampil Di Struk)
+              Profil Usaha (Tampil Di Struk)
             </h3>
           </div>
 
@@ -267,7 +265,7 @@ export const Settings: React.FC = () => {
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
             <Percent size={20} className="text-[#FFEA00]" strokeWidth={2.5} />
             <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-              2. Pajak Penjualan / Restoran (PB1)
+              Pajak Penjualan / Restoran (PB1)
             </h3>
           </div>
 
@@ -308,11 +306,11 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* SECTION 3: Format & Ukuran Struk */}
-        <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div className="settings-wide bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col gap-3.5">
           <div className="flex items-center gap-2 border-b border-neutral-200 pb-2">
             <Receipt size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
             <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-              3. Format Kertas & Pesan Struk
+              Format kertas & pesan struk
             </h3>
           </div>
 
@@ -379,7 +377,7 @@ export const Settings: React.FC = () => {
             <div className="flex items-center gap-2">
               <Bluetooth size={20} className="text-[#2563EB]" strokeWidth={2.5} />
               <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-                4. Printer Bluetooth Thermal (ESC/POS)
+                Printer Bluetooth Thermal (ESC/POS)
               </h3>
             </div>
             {isPrinterConnected && (
@@ -437,7 +435,7 @@ export const Settings: React.FC = () => {
             <div className="flex items-center gap-2">
               <Bell size={20} className="text-[#FFEA00]" strokeWidth={2.5} />
               <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-                5. Notifikasi Suara Bel & Notifikasi Browser
+                Notifikasi Suara Bel & Notifikasi Browser
               </h3>
             </div>
             <span
@@ -483,7 +481,7 @@ export const Settings: React.FC = () => {
             <div className="flex items-center gap-2">
               <Lock size={20} className="text-[#FF5C8A]" strokeWidth={2.5} />
               <h3 className="font-display font-black text-sm uppercase tracking-wide text-[#121212]">
-                6. PIN Supervisor (Void & Refund)
+                PIN Supervisor (Void & Refund)
               </h3>
             </div>
             <span className="text-[10px] font-mono-code font-bold uppercase bg-[#FFEA00] text-[#121212] px-2 py-0.5 rounded border border-[#121212]">
@@ -528,6 +526,8 @@ export const Settings: React.FC = () => {
           </Button>
         </div>
       </form>
+
+      {isOwner && <section className="bg-[#121212] text-white rounded-[12px] border-[2px] border-[#121212] shadow-[2px_2px_0_#FFEA00] p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="flex gap-3"><div className="w-10 h-10 shrink-0 bg-[#FFEA00] text-[#121212] border-2 border-white rounded-[10px] flex items-center justify-center"><Crown size={20} /></div><div><p className="font-display font-black text-sm uppercase">Langganan NGASIRAN</p><p className="text-xs text-neutral-300 mt-0.5">Simulasi SaaS untuk demonstrasi akademik.</p></div></div><span className="bg-[#A3E635] text-[#121212] border border-white rounded px-2 py-1 text-[10px] font-black uppercase">Aktif Demo</span></div><div className="grid sm:grid-cols-3 gap-2 mt-4 text-xs"><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Paket</p><p className="font-display font-black uppercase mt-0.5">{subscription?.plan || 'Pro'}</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Metode</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CreditCard size={13} /> Demo</p></div><div className="p-2.5 border border-neutral-600 rounded-[5px]"><p className="text-[9px] uppercase text-neutral-400">Berakhir</p><p className="font-bold mt-0.5 flex gap-1 items-center"><CalendarDays size={13} /> {subscription?.expires_at ? new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(subscription.expires_at)) : '30 hari demo'}</p></div></div><p className="mt-3 text-[10px] text-neutral-400">Tidak ada tagihan maupun pembayaran nyata pada versi ini.</p></section>}
 
       {/* Change PIN Modal */}
       <Modal

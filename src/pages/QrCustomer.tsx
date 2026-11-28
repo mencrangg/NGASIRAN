@@ -186,7 +186,7 @@ export const QrCustomer: React.FC = () => {
       <header className="sticky top-0 z-40 bg-[#FFF8E7] border-b-[2.5px] border-[#121212] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-lg">
-            NG!
+            N
           </div>
           <div>
             <h1 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] truncate max-w-[200px]">
@@ -260,7 +260,7 @@ export const QrCustomer: React.FC = () => {
         </div>
       ) : (
         /* MAIN MENU SELECTION VIEW */
-        <main className="max-w-4xl mx-auto w-full p-3 sm:p-4 flex flex-col gap-3.5">
+        <main className="w-full mx-auto p-3 sm:p-6 lg:px-8 flex flex-col gap-3.5">
           {/* Customer Name Input Strip */}
           <div className="bg-white rounded-[12px] border-[2px] border-[#121212] p-3 shadow-[1px_1px_0_#121212] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -324,17 +324,18 @@ export const QrCustomer: React.FC = () => {
           </CategoryScroll>
 
           {/* Menu Cards Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="product-grid">
             {filteredMenu.map((menu) => {
               const inCart = cart.find((c) => c.menu.id === menu.id);
               const isNegative = typeof menu.stok === 'number' && menu.stok < 0;
               const isZero = typeof menu.stok === 'number' && menu.stok === 0;
 
               return (
-                <div
+                <button
+                  type="button"
                   key={menu.id}
                   onClick={() => handleAddToCart(menu)}
-                  className={`bg-white rounded-[10px] border-[2px] border-[#121212] p-3 shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] flex flex-col justify-between min-h-[155px] cursor-pointer transition-all select-none ${
+                  className={`product-card text-left bg-white rounded-[10px] border-[2px] border-[#121212] p-3 shadow-[1px_1px_0_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#121212] flex flex-col justify-between min-h-[155px] cursor-pointer transition-all select-none ${
                     inCart ? 'bg-[#FFFDE8] ring-2 ring-[#FFEA00]' : ''
                   }`}
                 >
@@ -369,7 +370,7 @@ export const QrCustomer: React.FC = () => {
                       + Tambah
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

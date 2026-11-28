@@ -272,14 +272,10 @@ export const JadwalShift: React.FC = () => {
       {/* Header */}
       <header className="page-sticky-header bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => navigate('/lainnya')} className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer"><ArrowLeft size={20} /></button>
+          <button type="button" aria-label="Kembali ke Lainnya" onClick={() => navigate('/lainnya')} className="w-10 h-10 bg-white hover:bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer"><ArrowLeft size={20} /></button>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="bg-[#FFEA00] px-2.5 py-0.5 rounded-full border border-[#121212] font-display font-black text-[10px] uppercase">Operasional Kafe</span>
-              <span className="text-xs text-neutral-500 font-mono">Jadwal Mingguan</span>
-            </div>
             <h1 className="font-display font-black text-2xl sm:text-3xl uppercase mt-1">Jadwal Shift &amp; Tugas Masak</h1>
-            <p className="text-xs text-neutral-600 mt-0.5">Tanggal aktual, nama staff di kiri, dan hari dalam satu tabel mingguan.</p>
+            <p className="text-xs text-neutral-600 mt-0.5">Lihat jadwal mingguan dan pembagian tugas tim.</p>
           </div>
         </div>
         <div className="flex bg-[#FFF8E7] p-1.5 rounded-[12px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212] w-full sm:w-auto">
@@ -297,7 +293,7 @@ export const JadwalShift: React.FC = () => {
             <p className="text-xs font-mono text-neutral-600">{formatDate(days[0].date)} — {formatDate(days[6].date)}</p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="week-controls">
           <Button type="button" variant="secondary" size="sm" onClick={() => setWeekStart(prev => { const d = new Date(prev); d.setDate(d.getDate() - 7); return d; })} leftIcon={<ChevronLeft size={16} />}>Sebelumnya</Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setWeekStart(mondayOf(new Date()))}>Minggu Ini</Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setWeekStart(prev => { const d = new Date(prev); d.setDate(d.getDate() + 7); return d; })} rightIcon={<ChevronRight size={16} />}>Berikutnya</Button>
@@ -351,9 +347,9 @@ export const JadwalShift: React.FC = () => {
           {/* Weekly table */}
           <div className="overflow-x-auto bg-white rounded-[10px] border-[2.5px] border-[#121212] shadow-[1px_1px_0_#121212]">
             <table className="w-full min-w-[900px] border-collapse">
-              <thead className={tab === 'shift' ? (isEditMode ? 'bg-[#FFEA00]' : 'bg-[#FFEA00]') : 'bg-[#2563EB] text-white'}>
+              <thead className={tab === 'shift' ? 'bg-[#FFEA00]' : 'bg-[#2563EB] text-white'}>
                 <tr>
-                  <th className={`p-3 text-left text-sm font-display font-black uppercase sticky left-0 z-10 min-w-48 ${tab === 'shift' ? 'bg-[#FFEA00]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
+                  <th className={`p-3 text-left text-sm font-display font-black uppercase sticky left-0 z-10 min-w-32 sm:min-w-48 ${tab === 'shift' ? 'bg-[#FFEA00]' : 'bg-[#2563EB]'}`}>Nama Staff</th>
                   {days.map(day => (
                     <th key={day.key} className="p-3 text-center text-sm font-display font-black uppercase min-w-32 border-l border-[#121212]">
                       <span className="block">{day.name}</span>

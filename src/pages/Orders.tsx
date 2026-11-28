@@ -146,7 +146,7 @@ export const Orders: React.FC = () => {
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="orders-grid">
         {loadError && <p role="alert" className="rounded-[10px] border-2 border-[#BA1A1A] bg-white p-3 text-sm font-bold text-[#BA1A1A]">{loadError}</p>}
         {isLoading && <p role="status" className="text-sm font-bold">Memuat pesanan...</p>}
         {!isLoading && !loadError && !filteredOrders.length && <div className="rounded-[12px] p-10 text-center bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212]"><p className="font-display font-black uppercase">Tidak ada pesanan</p><p className="mt-1 text-xs text-neutral-500">Coba ubah filter atau kata pencarian.</p></div>}
@@ -154,7 +154,7 @@ export const Orders: React.FC = () => {
           const unpaid = order.status === 'belum_dibayar';
           const paid = order.status === 'selesai';
           return (
-            <article key={order.id} className="rounded-[12px] bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-hidden">
+            <article key={order.id} className="order-ticket rounded-[12px] bg-white border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b-[2px] border-[#121212] bg-[#FFF8E7] px-3.5 py-2.5">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="font-mono-code font-black text-xs sm:text-sm">{order.nomor_struk}</span>

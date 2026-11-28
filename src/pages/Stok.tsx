@@ -317,7 +317,8 @@ export const Stok: React.FC = () => {
     try {
       const res = await apiRequest('save_nota_pembelian', { nota: { supplier: purchaseSupplier.trim(), nomor_nota: purchaseNoteNumber.trim(), tanggal: new Date(`${purchaseDate}T00:00:00`).toISOString(), catatan: purchaseNote.trim(), items } });
       if (!res.ok) throw new Error(res.error || 'Gagal menyimpan nota pembelian.');
-      const savedItems = new Map((res.data?.items || []).map((item: { bahan_id: string; stok_akhir: number; harga_rata_rata: number }) => [item.bahan_id, item]));
+      const savedRows: { bahan_id: string; stok_akhir: number; harga_rata_rata: number }[] = res.data?.items || [];
+      const savedItems = new Map(savedRows.map(item => [item.bahan_id, item]));
       setBahanList((items) => items.map((item) => {
         const saved = savedItems.get(item.id);
         return saved ? { ...item, stok_saat_ini: saved.stok_akhir, harga_rata_rata: saved.harga_rata_rata } : item;
@@ -536,7 +537,7 @@ export const Stok: React.FC = () => {
         <div>
           <h2 className="font-display font-black text-xl sm:text-2xl uppercase tracking-tight text-[#121212] flex items-center gap-2">
             <Boxes size={26} strokeWidth={2.5} />
-            <span>Manajemen Stok & Komposisi</span>
+            <span>Stok & resep</span>
           </h2>
           <p className="text-xs font-medium text-neutral-600 mt-0.5">
             Kelola inventaris bahan baku, formula resep, stok menu otomatis, dan riwayat mutasi.
@@ -570,7 +571,7 @@ export const Stok: React.FC = () => {
 
       {/* Segmented Sub-View Navigation Tabs */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="flex bg-white p-1 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-x-auto">
+        <div className="stock-tabs flex bg-white p-1 rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('bahan')}
@@ -675,7 +676,7 @@ export const Stok: React.FC = () => {
           {/* Bahan Grid Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredBahan.map((bahan) => (
-              <article key={bahan.id} className="flex flex-col gap-3 rounded-[12px] border-[2px] border-[#121212] bg-white p-4 shadow-[1px_1px_0_#121212]">
+              <article key={bahan.id} className="inventory-card flex flex-col gap-3 rounded-[12px] border-[2px] border-[#121212] bg-white p-4 shadow-[1px_1px_0_#121212]">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span className="rounded border border-[#121212] bg-[#FFF8E7] px-1.5 py-0.5 text-[9px] font-black uppercase">{bahan.kategori_nama || 'Tanpa Kategori'}</span>
@@ -713,7 +714,7 @@ export const Stok: React.FC = () => {
           </div>
           <CategoryScroll><Chip label="Semua" count={operasionalList.length} active={selectedOperasionalCategory === 'all'} activeColor="coral" onClick={() => setSelectedOperasionalCategory('all')} />{kategoriOperasionalList.map((category) => <Chip key={category.id} label={category.nama} count={operasionalList.filter((item) => item.kategori_id === category.id).length} active={selectedOperasionalCategory === category.id} activeColor="cobalt" onClick={() => setSelectedOperasionalCategory(category.id)} />)}</CategoryScroll>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredOperasional.map((item) => { const low = item.stok_saat_ini <= item.batas_minimum; return <article key={item.id} className="flex flex-col gap-3 rounded-[12px] border-[2px] border-[#121212] bg-white p-4 shadow-[1px_1px_0_#121212]"><div className="flex items-start justify-between gap-2"><div><span className="rounded border border-[#121212] bg-[#FFF8E7] px-1.5 py-0.5 text-[9px] font-black uppercase">{item.kategori_nama || 'Tanpa Kategori'}</span><h3 className="mt-2 font-display text-sm font-black">{item.nama}</h3></div><div className="flex shrink-0 gap-1">{canManageSettings && <button type="button" onClick={() => handleOpenOperasional(item)} aria-label={`Ubah ${item.nama}`} className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-white"><Edit size={13} /></button>}<button type="button" onClick={() => openItemLogs(item.id, item.nama, 'operasional')} aria-label={`Audit mutasi ${item.nama}`} title="Audit mutasi" className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-white"><History size={13} /></button>{canManageSettings && <button type="button" onClick={() => handleDeleteOperasional(item)} aria-label={`Hapus ${item.nama}`} className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-[#FFF1F2] text-[#BA1A1A]"><Trash2 size={13} /></button>}</div></div><div className="flex items-end justify-between rounded-[10px] border border-[#121212] bg-[#FFF8E7] p-2"><span className="text-[10px] font-bold uppercase text-neutral-500">Sisa stok</span><span className={`font-display text-lg font-black ${low ? 'text-[#BA1A1A]' : ''}`}>{item.stok_saat_ini} <small className="text-xs">{item.satuan}</small></span></div><p className="text-[10px] text-neutral-500">Minimum: {item.batas_minimum} {item.satuan}</p><div className="grid grid-cols-2 gap-2 border-t pt-2"><Button type="button" variant="primary" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('masuk'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Masuk</Button><Button type="button" variant="coral" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('keluar'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Keluar</Button></div></article>; })}
+            {filteredOperasional.map((item) => { const low = item.stok_saat_ini <= item.batas_minimum; return <article key={item.id} className="inventory-card flex flex-col gap-3 rounded-[12px] border-[2px] border-[#121212] bg-white p-4 shadow-[1px_1px_0_#121212]"><div className="flex items-start justify-between gap-2"><div><span className="rounded border border-[#121212] bg-[#FFF8E7] px-1.5 py-0.5 text-[9px] font-black uppercase">{item.kategori_nama || 'Tanpa Kategori'}</span><h3 className="mt-2 font-display text-sm font-black">{item.nama}</h3></div><div className="flex shrink-0 gap-1">{canManageSettings && <button type="button" onClick={() => handleOpenOperasional(item)} aria-label={`Ubah ${item.nama}`} className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-white"><Edit size={13} /></button>}<button type="button" onClick={() => openItemLogs(item.id, item.nama, 'operasional')} aria-label={`Audit mutasi ${item.nama}`} title="Audit mutasi" className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-white"><History size={13} /></button>{canManageSettings && <button type="button" onClick={() => handleDeleteOperasional(item)} aria-label={`Hapus ${item.nama}`} className="grid h-7 w-7 place-items-center rounded border border-[#121212] bg-[#FFF1F2] text-[#BA1A1A]"><Trash2 size={13} /></button>}</div></div><div className="flex items-end justify-between rounded-[10px] border border-[#121212] bg-[#FFF8E7] p-2"><span className="text-[10px] font-bold uppercase text-neutral-500">Sisa stok</span><span className={`font-display text-lg font-black ${low ? 'text-[#BA1A1A]' : ''}`}>{item.stok_saat_ini} <small className="text-xs">{item.satuan}</small></span></div><p className="text-[10px] text-neutral-500">Minimum: {item.batas_minimum} {item.satuan}</p><div className="grid grid-cols-2 gap-2 border-t pt-2"><Button type="button" variant="primary" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('masuk'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Masuk</Button><Button type="button" variant="coral" size="sm" onClick={() => { setOperasionalAdjustTarget(item); setOperasionalAdjustDirection('keluar'); setOperasionalAdjustAmount(''); setOperasionalAdjustNote(''); setIsOperasionalAdjustOpen(true); }}>Barang Keluar</Button></div></article>; })}
             {!filteredOperasional.length && <div className="col-span-full rounded-[12px] border-[2px] border-[#121212] bg-white p-10 text-center text-xs font-bold">Belum ada barang operasional.</div>}
           </div>
         </div>

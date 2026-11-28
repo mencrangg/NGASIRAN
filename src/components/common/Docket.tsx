@@ -73,11 +73,11 @@ export const Docket: React.FC<DocketProps> = ({
   return (
     <div className="flex flex-col h-full bg-[#FFFDF8] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] rounded-[12px] overflow-hidden select-none">
       {/* Docket Header */}
-      <div className="bg-[#FFEA00] px-4 py-3 border-b-[2.5px] border-[#121212] flex items-center justify-between">
+      <div className="bg-[#FFEA00] px-4 py-3 border-b border-[#121212] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShoppingBag size={20} className="text-[#121212]" strokeWidth={2.5} />
-          <h2 className="font-display font-black text-sm tracking-wide uppercase text-[#121212]">
-            DOKET PESANAN
+          <h2 className="font-display font-bold text-lg tracking-tight text-[#121212]">
+            Doket pesanan
           </h2>
           <span className="font-mono-code text-xs font-black bg-[#121212] text-[#FFEA00] px-2 py-0.5 rounded-full border border-[#121212]">
             {totalItemCount} ITEM

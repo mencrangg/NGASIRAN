@@ -25,9 +25,9 @@ export const Lainnya: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex-1 w-full p-3 sm:p-4 lg:px-8 lg:py-6 flex flex-col gap-4">
-      {/* User Header Profile Card */}
-      <div className="bg-white rounded-[12px] border-[2px] border-[#121212] p-4 shadow-[1px_1px_0_#121212] flex items-center justify-between">
+    <div className="directory-page">
+      <h1 className="directory-title">Lainnya</h1>
+      <div className="directory-profile">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-[10px] bg-[#FFEA00] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-lg">
             {user?.name?.charAt(0) || 'U'}
@@ -50,12 +50,12 @@ export const Lainnya: React.FC = () => {
       </div>
 
       {/* Main Available Modules (Phase 1) */}
-      <div className="bg-white rounded-[12px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] overflow-hidden">
+      <div className="directory-panel">
         <div className="bg-[#FFEA00] px-4 py-2.5 border-b-[2px] border-[#121212] font-display font-black text-xs uppercase tracking-wider">
           Menu Utama & Pengaturan
         </div>
 
-        <div className="divide-y divide-neutral-200">
+        <div className="directory-links">
           <button
             type="button"
             onClick={() => navigate('/menu')}
@@ -207,7 +207,7 @@ export const Lainnya: React.FC = () => {
       </div>
 
       {/* Logout Button */}
-      <div className="pt-2">
+      <div className="directory-logout">
         <Button
           type="button"
           variant="secondary"

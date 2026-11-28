@@ -6,10 +6,11 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { DEMO_USERS } from '../api/mock';
+import { Link } from 'react-router-dom';
+import { ReceiptIllustration } from '../components/common/ReceiptIllustration';
 import { toggleForceMockMode } from '../api/client';
 import { UserRole } from '../types';
-import { Store, User, Lock, ArrowRight, Sparkles, Shield, UserCheck, Check, ChevronLeft, CreditCard, Crown, Zap, Coffee, Package, ReceiptText, UtensilsCrossed } from 'lucide-react';
+import { Store, User, Lock, ArrowRight, Sparkles, Check, ChevronLeft, CreditCard, Crown, Zap } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 
@@ -70,38 +71,14 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-[#FFF8E7] bg-[linear-gradient(to_right,rgba(17,17,17,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(17,17,17,0.07)_1px,transparent_1px)] bg-[size:28px_28px] flex flex-col justify-center items-center p-4 selection:bg-[#FFEA00]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,230,0,0.32),transparent_33%),radial-gradient(circle_at_9%_82%,rgba(163,230,53,0.25),transparent_20%),radial-gradient(circle_at_91%_16%,rgba(37,99,235,0.16),transparent_23%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-4 border-[2px] border-[#121212]/10 rounded-[18px]" />
-      {/* Neo-brutalist POS decorations: desktop only, never overlap the form. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden xl:block overflow-hidden">
-        <div className="absolute left-[7%] top-[17%] w-48 bg-white border-[2px] border-[#121212] rounded-[10px] shadow-[1px_2px_0_#121212] -rotate-6 p-3">
-          <div className="flex items-center justify-between border-b-[2px] border-[#121212] pb-2"><span className="font-display font-black text-xs uppercase">Pesanan Baru</span><span className="w-3 h-3 bg-[#FF5C8A] border border-[#121212] rounded-full" /></div>
-          <div className="mt-3 flex items-center gap-2"><span className="w-9 h-9 bg-[#FFEA00] border-2 border-[#121212] rounded-[5px] flex items-center justify-center"><Coffee size={19} /></span><div><p className="font-display font-black text-xs">Iced Latte</p><p className="text-[10px] text-neutral-500">2x • Meja 04</p></div></div>
-          <div className="mt-3 bg-[#121212] text-white px-2 py-1 text-[10px] font-bold">Rp 56.000</div>
-        </div>
-        <div className="absolute left-[16%] bottom-[16%] w-28 h-28 bg-[#A3E635] border-[2px] border-[#121212] shadow-[2px_2px_0_#121212] rounded-[10px] rotate-6 flex flex-col items-center justify-center"><Package size={30} /><span className="mt-1 font-display font-black text-[10px] uppercase">Stok Aman</span></div>
-        <div className="absolute right-[8%] top-[20%] w-40 bg-[#2563EB] text-white border-[2px] border-[#121212] rounded-[10px] shadow-[1px_2px_0_#121212] rotate-6 p-3"><div className="flex items-center gap-2"><ReceiptText size={21} /><span className="font-display font-black text-xs uppercase">Struk #042</span></div><div className="my-3 border-t border-dashed border-white/70" /><p className="text-[10px]">Tunai</p><p className="font-display font-black text-lg">LUNAS</p></div>
-        <div className="absolute right-[18%] bottom-[15%] w-24 h-24 bg-[#FFEA00] border-[2px] border-[#121212] shadow-[2px_2px_0_#121212] rounded-full -rotate-12 flex items-center justify-center"><UtensilsCrossed size={35} /></div>
-        <div className="absolute left-[31%] top-[10%] text-[#FF5C8A] font-display font-black text-5xl rotate-12">+</div>
-        <div className="absolute right-[31%] bottom-[10%] text-[#2563EB] font-display font-black text-5xl -rotate-12">×</div>
-      </div>
-
-      {/* Brand Logo & Headline */}
-      <div className="relative z-10 text-center mb-6">
-        <div className="w-[76px] h-[76px] mx-auto mb-4 bg-[#FFEA00] border-[2px] border-[#121212] rounded-[12px] shadow-[2px_2px_0_#121212] flex items-center justify-center" aria-label="Logo N NGASIRAN">
-          <span className="font-black text-[56px] leading-none text-[#121212] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
-        </div>
-        <h1 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#121212]">
-          NGASIRAN POS
-        </h1>
-        <p className="text-xs sm:text-sm font-medium text-neutral-600 mt-1 max-w-sm mx-auto">
-          Sistem Kasir & Operasional Multi-Tenant untuk Kafe & Restoran Modern
-        </p>
-      </div>
-
-      {/* Main Login / Register Card */}
-      <div className="relative z-10 w-full max-w-md bg-white rounded-[10px] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] overflow-hidden">
+    <div className="auth-page">
+      <aside className="auth-brand">
+        <Link to="/" className="brand-lockup"><span className="brand-initial">N</span> NGASIRAN</Link>
+        <ReceiptIllustration />
+      </aside>
+      <main className="auth-content">
+        <h1>{mode === 'login' ? 'Masuk ke kasir' : 'Daftar usaha baru'}</h1>
+        <div className="auth-card">
         {/* Tab Header */}
         <div className="grid grid-cols-2 border-b-[2.5px] border-[#121212] bg-neutral-100">
           <button
@@ -315,6 +292,7 @@ export const Login: React.FC = () => {
           )}
         </div>
       </div>
+      </main>
     </div>
   );
 };

@@ -65,8 +65,8 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
           <h1 className="font-display font-black text-sm sm:text-base tracking-tight text-[#111111] leading-none uppercase truncate max-w-[100px] sm:max-w-[320px]">
             {businessName || tenant?.name || 'NGASIRAN POS'}
           </h1>
-          <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mt-0.5">
-            KASIR & POS DIGITAL
+          <p className="truncate text-[10px] font-bold text-neutral-600 tracking-wide mt-0.5">
+            Kasir & POS
           </p>
         </div>
       </div>

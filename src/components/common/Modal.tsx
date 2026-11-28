@@ -4,7 +4,7 @@
  * Neo-Brutalist Modal & BottomSheet Component
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalProps {
@@ -28,6 +28,7 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = 'md',
   asBottomSheetOnMobile = true,
 }) => {
+  const titleId = useId();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -66,6 +67,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
         className={`relative z-10 w-full bg-[#FFF8E7] border-[2px] border-[#121212] shadow-[1px_2px_0_#121212] flex flex-col max-h-[92vh] sm:max-h-[88vh] ${
           asBottomSheetOnMobile
             ? 'rounded-t-[16px] sm:rounded-[12px]'
@@ -80,9 +82,9 @@ export const Modal: React.FC<ModalProps> = ({
         )}
 
         {/* Header */}
-        <div className="px-5 py-4 border-b-[2.5px] border-[#121212] bg-[#FFEA00] flex items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#706c60] bg-[#fffdf7] flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-display font-black text-lg tracking-tight text-[#121212] uppercase">
+            <h3 id={titleId} className="font-display font-bold text-xl tracking-tight text-[#121212]">
               {title}
             </h3>
             {subtitle && (
@@ -94,7 +96,7 @@ export const Modal: React.FC<ModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-[10px] border-[2px] border-[#121212] bg-white hover:bg-neutral-100 active:translate-x-[1px] active:translate-y-[1px] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer transition-all"
+            className="shrink-0 w-10 h-10 rounded-[10px] border-[2px] border-[#121212] bg-white hover:bg-neutral-100 active:translate-x-[1px] active:translate-y-[1px] shadow-[1px_1px_0_#121212] flex items-center justify-center cursor-pointer transition-all"
             aria-label="Tutup"
           >
             <X size={20} strokeWidth={2.5} />
@@ -102,7 +104,7 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
 
         {/* Body Content */}
-        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1">{children}</div>
 
         {/* Footer */}
         {footer && (

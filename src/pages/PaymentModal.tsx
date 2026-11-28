@@ -129,8 +129,31 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       title="Pembayaran Transaksi"
       subtitle={`No. Struk: ${order.nomor_struk} • ${order.tipe === 'dine_in' ? `Meja ${order.nomor_meja || '-'}` : 'Take Away'}`}
       maxWidth="lg"
+      footer={(
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            className="flex-1"
+            disabled={isProcessing}
+          >
+            Batal
+          </Button>
+
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleSubmit}
+            className="flex-2 font-black text-base"
+            disabled={isProcessing || (method === 'tunai' && !isSufficient)}
+          >
+            {isProcessing ? 'Memproses...' : 'Konfirmasi & Bayar'}
+          </Button>
+        </>
+      )}
     >
-      <div className="flex flex-col gap-4">
+      <div className="checkout-body flex flex-col gap-4">
         {/* Payment Method Selector */}
         <div>
           <label className="font-display text-xs font-black uppercase tracking-wider text-[#121212] block mb-1.5">
@@ -139,6 +162,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
+              aria-pressed={method === 'tunai'}
               onClick={() => {
                 setMethod('tunai');
                 setAmountReceivedInput('');
@@ -155,6 +179,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
             <button
               type="button"
+              aria-pressed={method === 'qris'}
               onClick={() => setMethod('qris')}
               className={`h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 method === 'qris'
@@ -168,6 +193,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
             <button
               type="button"
+              aria-pressed={method === 'transfer'}
               onClick={() => setMethod('transfer')}
               className={`h-12 rounded-[10px] border-[2px] border-[#121212] font-display text-xs font-extrabold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                 method === 'transfer'
@@ -350,29 +376,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             ⚠️ {errorMessage}
           </div>
         )}
-
-        {/* Submit Action */}
-        <div className="flex gap-2.5 pt-2">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onClose}
-            className="flex-1"
-            disabled={isProcessing}
-          >
-            Batal
-          </Button>
-
-          <Button
-            type="button"
-            variant="primary"
-            onClick={handleSubmit}
-            className="flex-2 font-black text-base"
-            disabled={isProcessing || (method === 'tunai' && !isSufficient)}
-          >
-            {isProcessing ? 'Memproses...' : 'Konfirmasi & Bayar'}
-          </Button>
-        </div>
       </div>
     </Modal>
   );

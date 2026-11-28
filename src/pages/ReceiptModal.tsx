@@ -150,7 +150,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     >
       <div className="flex flex-col gap-4">
         {/* Success Alert Banner */}
-        <div className="bg-[#BBF7D0] border-[2px] border-[#111111] p-3 rounded-[6px] shadow-[1px_1px_0_#111111] flex items-center gap-2.5">
+        <div role="status" className="bg-[#e4f5da] border border-[#58734b] p-3 rounded-lg flex items-center gap-2.5">
           <CheckCircle2 size={22} className="text-[#111111] shrink-0" strokeWidth={2.5} />
           <div>
             <p className="font-display font-black text-xs uppercase tracking-wide text-[#111111]">
@@ -167,7 +167,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
         {/* Printable Receipt Paper Container */}
         <div
           id="printable-receipt"
-          className={`bg-white border-[2.5px] border-[#111111] rounded-[8px] p-5 shadow-[2px_2px_0_#111111] font-mono-code text-[#111111] space-y-2 select-text ${receiptBodyFontClass}`}
+          className={`bg-white border border-neutral-400 rounded-sm p-5 shadow-sm font-mono-code text-[#111111] space-y-2 select-text ${receiptBodyFontClass}`}
         >
           {/* Header */}
           <div className="text-center space-y-0.5 border-b-[2px] border-dashed border-[#111111] pb-3">
