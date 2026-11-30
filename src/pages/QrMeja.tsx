@@ -201,7 +201,7 @@ export const QrMeja: React.FC = () => {
             <div className="w-full flex items-center justify-between border-b-[2px] border-[#121212] pb-2 mb-3">
               <div className="flex items-center gap-1.5">
                 <div className="w-6 h-6 bg-[#FFEA00] rounded border border-[#121212] font-display font-black text-xs flex items-center justify-center">
-                  N
+                  <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
                 </div>
                 <span className="font-display font-black text-xs uppercase tracking-tight text-[#121212]">
                   {settings.nama_usaha || 'NGASIRAN'}

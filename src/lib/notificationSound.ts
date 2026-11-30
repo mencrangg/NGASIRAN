@@ -91,8 +91,8 @@ class NotificationSoundManager {
     if (Notification.permission === 'granted') {
       try {
         new Notification(title, {
-          icon: '/favicon.ico',
-          badge: '/favicon.ico',
+          icon: '/logo-192.png',
+          badge: '/logo-192.png',
           ...options,
         });
       } catch (err) {

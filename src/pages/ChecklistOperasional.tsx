@@ -419,7 +419,7 @@ export const ChecklistOperasional: React.FC = () => {
       {isLoading ? (
         <div className="bg-white rounded-[10px] border-[2.5px] border-[#121212] p-12 text-center shadow-[1px_1px_0_#121212]">
           <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] flex items-center justify-center font-display font-black text-lg mx-auto animate-spin">
-            N
+            <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
           </div>
           <p className="font-display font-bold text-xs uppercase tracking-wider text-[#121212] mt-3">
             Memuat daftar periksa operasional...

@@ -14,7 +14,7 @@ export function Landing() {
     <main className="welcome">
       <header className="welcome-nav">
         <Link to="/" className="brand-lockup" aria-label="Beranda NGASIRAN">
-          <span className="brand-initial">N</span> NGASIRAN
+          <span className="brand-initial"><img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" /></span> NGASIRAN
         </Link>
         <Link to="/login" className="landing-link landing-link-light">Masuk kasir <ArrowRight size={17} /></Link>
       </header>

@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
           aria-label="Buka kasir"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border-2 border-[#121212] bg-[#FFEA00] shadow-[1px_1px_0_#121212] cursor-pointer active:translate-x-[1px] active:translate-y-[1px]"
         >
-          <span className="font-black text-[30px] leading-none text-[#111111] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
+          <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
         </button>
 
         <div className="min-w-0">

@@ -39,7 +39,7 @@ const AppRoutes: React.FC = () => {
     return (
       <div className="min-h-screen bg-[#FFFDF5] flex flex-col items-center justify-center p-4">
         <div className="w-14 h-14 bg-[#FFEA00] rounded-[8px] border-[3px] border-[#111111] shadow-[2px_2px_0_#111111] flex items-center justify-center animate-pulse">
-          <span className="font-black text-[42px] leading-none text-[#111111] [font-family:'Arial_Black',Arial,sans-serif]">N</span>
+          <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
         </div>
         <p className="font-display font-black text-xs uppercase tracking-wider text-[#111111] mt-3">
           Memuat NGASIRAN POS...

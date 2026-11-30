@@ -73,7 +73,7 @@ export const Login: React.FC = () => {
   return (
     <div className="auth-page">
       <aside className="auth-brand">
-        <Link to="/" className="brand-lockup"><span className="brand-initial">N</span> NGASIRAN</Link>
+        <Link to="/" className="brand-lockup"><span className="brand-initial"><img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" /></span> NGASIRAN</Link>
         <ReceiptIllustration />
       </aside>
       <main className="auth-content">

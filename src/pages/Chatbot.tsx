@@ -447,7 +447,7 @@ export const Chatbot: React.FC = () => {
           <div className="flex flex-col items-start space-y-1">
             <div className="bg-[#FFF8E7] rounded-[12px] p-3 border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center gap-2.5 text-xs font-bold text-[#121212]">
               <div className="w-5 h-5 bg-[#FFEA00] rounded-[4px] border border-[#121212] flex items-center justify-center font-display font-black text-[10px] animate-spin">
-                N
+                <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
               </div>
               <span>
                 {activeToolName ? `Menjalankan Tool ${activeToolName}...` : 'Sedang berpikir & merangkum data...'}

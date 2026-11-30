@@ -186,7 +186,7 @@ export const QrCustomer: React.FC = () => {
       <header className="sticky top-0 z-40 bg-[#FFF8E7] border-b-[2.5px] border-[#121212] px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 bg-[#FFEA00] rounded-[10px] border-[2px] border-[#121212] shadow-[1px_1px_0_#121212] flex items-center justify-center font-display font-black text-lg">
-            N
+            <img src="/logo-192.png" alt="" className="w-full h-full object-cover rounded-[inherit]" />
           </div>
           <div>
             <h1 className="font-display font-black text-sm uppercase tracking-tight text-[#121212] truncate max-w-[200px]">
