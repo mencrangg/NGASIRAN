@@ -60,11 +60,18 @@ NGASIRAN adalah aplikasi POS berbasis web dengan dukungan multi-tenant, pengelol
 
 ```mermaid
 flowchart LR
-    U[Kasir / Pelanggan] --> F[React + TypeScript]
-    F --> A[Google Apps Script]
-    A --> S[(Google Sheets)]
-    F --> M[LocalStorage - Mock Mode]
-    F --> P[Printer BLE ESC/POS]
+    U["Kasir / Pelanggan"] --> F["React + TypeScript"]
+    F --> A["Google Apps Script"]
+    A --> S[("Google Sheets")]
+    F --> M["LocalStorage - Mock Mode"]
+    F --> P["Printer BLE ESC/POS"]
+
+    style U fill:#FFEA00,stroke:#111,color:#111
+    style F fill:#2458D3,stroke:#111,color:#fff
+    style A fill:#FFEA00,stroke:#111,color:#111
+    style S fill:#22C55E,stroke:#111,color:#111
+    style M fill:#FFF8E1,stroke:#111,color:#111
+    style P fill:#FFF8E1,stroke:#111,color:#111
 ```
 
 ## Jalankan lokal
