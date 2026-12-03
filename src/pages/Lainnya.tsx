@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Bot, Calendar, CheckSquare, LogOut, QrCode, Settings, Users, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, Bot, Calendar, CheckSquare, LogOut, QrCode, Settings, Users, UtensilsCrossed, Award } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/common/Button';
 
@@ -16,6 +16,7 @@ export const Lainnya: React.FC = () => {
     { path: '/jadwal', title: 'Jadwal Shift & Tugas Masak', description: 'Susun jadwal shift dan pembagian tugas masak tim.', icon: Calendar, color: 'green' },
     { path: '/checklist', title: 'Checklist Operasional Harian', description: 'Pantau daftar tugas buka dan tutup resto setiap hari.', icon: CheckSquare, color: 'blue' },
     { path: '/chatbot', title: 'AI Chatbot Assistant', description: 'Tanyakan stok bahan, omzet kasir, dan menu terlaris.', icon: Bot, color: 'yellow', restricted: true },
+    { path: '/promethee', title: 'Menu Unggulan', description: 'Menentukan menu terunggul menggunakan metode PROMETHEE II.', icon: Award, color: 'purple', restricted: true },
   ];
 
   return (

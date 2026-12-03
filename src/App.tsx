@@ -25,6 +25,7 @@ import { StaffManagement } from './pages/StaffManagement';
 import { JadwalShift } from './pages/JadwalShift';
 import { ChecklistOperasional } from './pages/ChecklistOperasional';
 import { Chatbot } from './pages/Chatbot';
+import { Promethee } from './pages/Promethee';
 
 const AppRoutes: React.FC = () => {
   const { user, isLoading, canManageSettings } = useAuth();
@@ -68,6 +69,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/jadwal" element={<JadwalShift />} />
         <Route path="/checklist" element={<ChecklistOperasional />} />
         <Route path="/chatbot" element={canManageSettings ? <Chatbot /> : <Navigate to="/lainnya" replace />} />
+        <Route path="/promethee" element={canManageSettings ? <Promethee /> : <Navigate to="/lainnya" replace />} />
         <Route path="/lainnya" element={<Lainnya />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

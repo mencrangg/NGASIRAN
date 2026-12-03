@@ -74,9 +74,8 @@ export const Header: React.FC<HeaderProps> = ({ businessName }) => {
       {/* Right Zone: Mock Tag & Role Profile Button */}
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 relative">
         {isMockMode && (
-          <div className="hidden sm:inline-flex items-center gap-1 bg-[#BBF7D0] text-[#111111] px-2 py-0.5 rounded-full border-[1.5px] border-[#111111] text-[10px] font-extrabold tracking-wider uppercase">
-            <Sparkles size={11} />
-            <span>Mock Mode</span>
+          <div aria-label="Mode demo aktif" title="Mode demo aktif" className="hidden sm:inline-flex items-center justify-center bg-[#BBF7D0] text-[#111111] px-2 py-0.5 rounded-full border-[1.5px] border-[#111111]">
+            <Sparkles size={11} aria-hidden="true" />
           </div>
         )}
 

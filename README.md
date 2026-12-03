@@ -37,6 +37,7 @@ NGASIRAN adalah aplikasi POS berbasis web dengan dukungan multi-tenant, pengelol
 | QR ordering | QR meja dan pemesanan mandiri pelanggan |
 | Operasional | Staff, shift, tugas masak dan checklist harian |
 | Asisten | Pertanyaan terkait stok, penjualan dan aktivitas tim |
+| Menu unggulan | Simulasi PROMETHEE II, preset dan skenario tersimpan di browser, serta ekspor Excel |
 
 ## Application preview
 
